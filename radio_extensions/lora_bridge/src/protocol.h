@@ -1,0 +1,183 @@
+// Pure logic of the node (no Arduino): tested on the host with `pio test -e native`.
+//
+// Phone side: 0x46 0x4D | u16be length | frame   (same as StreamFramer.kt)
+// Air side, identical on LoRa and Wi-Fi, little-endian:
+//   data: 'F' 'X' | src u16 | frame id u16 | part u8 | parts u8 | up to 240 bytes
+//   test: 'F' 'T' | as data; body byte i = i * 7 + frame id. Checked and logged, never given to a phone
+//   ping: 'F' 'P' | src u16 | seq u16 | heard u16 | heardRssi i16
+// Parts heard on either radio complete the same frame; a finished frame is delivered once.
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+constexpr size_t MAX_FRAME = 4096;  // the app was seen sending 2.9 KB (2027-01-01)
+constexpr size_t PART_MAX = 240;  // + header fits both ESP-NOW (250) and LoRa (255)
+constexpr size_t MAX_PARTS = (MAX_FRAME + PART_MAX - 1) / PART_MAX;
+
+struct __attribute__((packed)) DataHdr {
+  uint8_t m0, m1;
+  uint16_t src, id;
+  uint8_t part, parts;
+};
+struct __attribute__((packed)) Ping {
+  uint8_t m0, m1;
+  uint16_t src, seq;
+  uint16_t heard;     // node this sender hears on the same radio, 0 = none
+  int16_t heardRssi;  // and how strongly
+};
+constexpr size_t PACKET_MAX = sizeof(DataHdr) + PART_MAX;
+
+inline size_t partsOf(size_t len) { return (len + PART_MAX - 1) / PART_MAX; }
+
+inline uint8_t testByte(size_t i, uint16_t id) { return i * 7 + id; }
+
+inline size_t buildPart(uint8_t *out, uint16_t src, uint16_t id, const uint8_t *f, size_t len, size_t part,
+                        bool test = false) {
+  DataHdr h = {'F', (uint8_t)(test ? 'T' : 'X'), src, id, (uint8_t)part, (uint8_t)partsOf(len)};
+  size_t off = part * PART_MAX, n = len - off < PART_MAX ? len - off : PART_MAX;
+  memcpy(out, &h, sizeof h);
+  memcpy(out + sizeof h, f + off, n);
+  return sizeof h + n;
+}
+
+// Byte stream from the phone -> frames: M0 -> M1 -> LenHi -> LenLo -> Body -> M0.
+class FrameParser {
+ public:
+  uint8_t data[MAX_FRAME];
+  size_t len = 0;
+  void reset() { st_ = 0; }
+  bool feed(uint8_t b) {  // true: data/len hold a whole frame
+    switch (st_) {
+      case 0: st_ = b == 0x46; break;
+      case 1: st_ = b == 0x4D ? 2 : b == 0x46 ? 1 : 0; break;
+      case 2: len = (size_t)b << 8; st_ = 3; break;
+      case 3: len |= b; got_ = 0; st_ = len >= 1 && len <= MAX_FRAME ? 4 : 0; break;
+      default:
+        data[got_++] = b;
+        if (got_ == len) { st_ = 0; return true; }
+    }
+    return false;
+  }
+
+ private:
+  int st_ = 0;
+  size_t got_ = 0;
+};
+
+// Parts -> frames. Unfinished frames die after TIMEOUT_MS or when a newer one needs the slot.
+class Reassembler {
+ public:
+  static constexpr uint32_t TIMEOUT_MS = 60000;
+  // Returns the whole frame once (len set), else nullptr.
+  const uint8_t *add(const uint8_t *p, size_t n, uint32_t now, size_t &len) {
+    DataHdr h;
+    if (n <= sizeof h || n > PACKET_MAX) return nullptr;
+    memcpy(&h, p, sizeof h);
+    size_t body = n - sizeof h;
+    if (h.m0 != 'F' || (h.m1 != 'X' && h.m1 != 'T') || h.parts < 1 || h.parts > MAX_PARTS || h.part >= h.parts) return nullptr;
+    bool last = h.part == h.parts - 1;
+    if ((!last && body != PART_MAX) || h.part * PART_MAX + body > MAX_FRAME) return nullptr;
+    uint32_t key = (uint32_t)h.src << 16 | h.id;
+    for (size_t i = 0; i < doneN_; i++) if (done_[i] == key) return nullptr;
+    Slot *s = nullptr;
+    for (auto &x : slots_) if (x.used && x.key == key) s = &x;
+    if (s && s->parts != h.parts) return nullptr;
+    if (!s) {
+      s = &slots_[0];
+      for (auto &x : slots_) {
+        if (!x.used || now - x.born > TIMEOUT_MS) { s = &x; break; }
+        if (now - x.born > now - s->born) s = &x;
+      }
+      s->used = true; s->key = key; s->parts = h.parts; s->mask = 0; s->born = now; s->len = 0;
+    }
+    memcpy(s->data + h.part * PART_MAX, p + sizeof h, body);
+    s->mask |= 1u << h.part;
+    if (last) s->len = h.part * PART_MAX + body;
+    if (s->mask != (1u << s->parts) - 1) return nullptr;
+    s->used = false;
+    done_[doneAt_] = key;
+    doneAt_ = (doneAt_ + 1) % DONE;
+    if (doneN_ < DONE) doneN_++;
+    len = s->len;
+    return s->data;
+  }
+
+ private:
+  static constexpr size_t DONE = 32;
+  struct Slot { bool used; uint32_t key, born, mask; uint8_t parts; size_t len; uint8_t data[MAX_FRAME]; };
+  Slot slots_[3] = {};
+  uint32_t done_[DONE] = {};
+  size_t doneN_ = 0, doneAt_ = 0;
+};
+
+// Who is heard, one table per radio: unknown -> found (any packet) -> lost (silent) -> found...
+struct Peer { uint16_t id; bool present; uint32_t last; int16_t rssi; int8_t snr; int16_t hearsMe; };
+class Peers {
+ public:
+  static constexpr size_t N = 8;
+  Peer p[N] = {};
+  Peer *heard(uint16_t id, int16_t rssi, int8_t snr, uint32_t now, bool &found) {
+    Peer *s = nullptr;
+    for (auto &x : p) if (x.id == id) s = &x;
+    if (!s) {
+      for (auto &x : p) if (!x.present) { s = &x; break; }
+      if (!s) return nullptr;
+      *s = Peer{};
+      s->id = id;
+    }
+    found = !s->present;
+    s->present = true; s->rssi = rssi; s->snr = snr; s->last = now;
+    return s;
+  }
+  Peer *nextLost(uint32_t now, uint32_t silentMs) {
+    for (auto &x : p) if (x.present && now - x.last > silentMs) { x.present = false; x.hearsMe = 0; return &x; }
+    return nullptr;
+  }
+  const Peer *best() const {
+    const Peer *b = nullptr;
+    for (auto &x : p) if (x.present && (!b || x.rssi > b->rssi)) b = &x;
+    return b;
+  }
+};
+
+// When a node may start a LoRa packet: free -> (busy heard) waiting -> free; sent -> quiet -> free.
+// A packet already on the air when we start listening cannot be detected (its preamble is missed), so
+// after its own packet a node stays quiet for longer than the longest packet (~1.1 s).
+class ChannelAccess {
+ public:
+  static constexpr uint32_t QUIET_MIN_MS = 1200, QUIET_MAX_MS = 2000, BUSY_MAX_MS = 3000;
+  bool quiet(uint32_t now) const { return sent_ && now - sentAt_ < quietMs_; }
+  bool mayStart(bool busy, uint32_t now) {
+    if (quiet(now)) return false;
+    if (!busy) { waiting_ = false; return true; }
+    if (!waiting_) { waiting_ = true; busyAt_ = now; }
+    return now - busyAt_ >= BUSY_MAX_MS;  // longer than any packet: noise, not a node
+  }
+  void onSent(uint32_t now, uint32_t quietMs) { sent_ = true; waiting_ = false; sentAt_ = now; quietMs_ = quietMs; }
+
+ private:
+  bool sent_ = false, waiting_ = false;
+  uint32_t sentAt_ = 0, quietMs_ = 0, busyAt_ = 0;
+};
+
+// 10 % duty cycle of the 433 MHz band, with up to a minute of airtime saved up.
+class DutyBudget {
+ public:
+  // Milliseconds of airtime that may be used now.
+  uint32_t available(uint32_t now) {
+    uint32_t add = (now - last_) / 10;
+    last_ += add * 10;
+    have_ = have_ + add > CAP ? CAP : have_ + add;
+    return have_;
+  }
+  bool take(uint32_t airMs, uint32_t now) {
+    if (airMs > available(now)) return false;
+    have_ -= airMs;
+    return true;
+  }
+
+ private:
+  static constexpr uint32_t CAP = 60000;
+  uint32_t have_ = CAP, last_ = 0;
+};

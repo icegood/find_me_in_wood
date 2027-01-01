@@ -1,3 +1,8 @@
+---
+paths:
+  - "transport/wifidirect/**"
+---
+
 # transport/wifidirect/
 
 Group lifecycle: the state machine in `WifiDirectTransport`'s class comment; every change
@@ -18,9 +23,9 @@ goes through `moveState` (logged as `wifi direct: A -> B`).
   under the new one when the last socket closes. Before this fix the link dropped every hour.
 - **Several groups per phone** (3+ members on Wi-Fi Direct, FR-3.5b): a phone that hosts
   one pair and joins another, or joins two hosts, serves them in turn (`rotate`, 15 s after a
-  link, or without one 25 s hosting and 12 s joining). Each phone rotates on its own clock, so a joiner often arrives
-  while its host is away in another group: links flap every few seconds. Seen with a
-  forgotten third member (Pixel) lying nearby with the app running.
+  link, or without one 25 s hosting and 12 s joining). Each phone rotates on its own clock, so
+  a joiner often arrives while its host is away in another group: links flap every few
+  seconds. Seen with a forgotten third member (Pixel) lying nearby with the app running.
 - **Channel sweep was the slow part of a join.** Without a channel, the VOG-L29 swept
   2.4 + 5 GHz (`for join with frequency 0`), ~1.5 s per pass, and needed 8.7 s to find a
   host next to it. Groups now run on `GroupCredentials.frequency` (from the secret);

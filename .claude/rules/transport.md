@@ -1,3 +1,8 @@
+---
+paths:
+  - "transport/**"
+---
+
 # transport/
 
 - `api/`: the `Transport` interface every radio implements (constitution P3), `TransportEvent`,
@@ -10,4 +15,4 @@
 - Time-driven transitions run from a poll; constants for timeouts live in the companion
   object, `internal var` where tests shorten them. Each constant's comment says why that
   value, from field observations; update it when a value changes.
-- `wifidirect/` has its own notes: `transport/wifidirect/CLAUDE.md`.
+- `wifidirect/` has its own notes: `wifi-direct.md`.

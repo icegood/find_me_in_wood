@@ -1,3 +1,8 @@
+---
+paths:
+  - "app/**"
+---
+
 # app/
 
 - `FmiwApp` plugs `DebugLog` into `Log.d` only when `BuildConfig.DEBUG`.

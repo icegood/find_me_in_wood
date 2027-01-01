@@ -111,7 +111,7 @@ Scripted version: `scripts/e2e/discovery_join.py`.
 
 ## Reading a Wi-Fi Direct problem
 
-Notes on platform behaviour and log signatures: `transport/wifidirect/CLAUDE.md`. Grep the
+Notes on platform behaviour and log signatures: `.claude/rules/wifi-direct.md`. Grep the
 dump for `wpa_supplicant` (`P2P-GROUP-STARTED … freq=`, `GROUP-REMOVED … reason=`,
 `for join with frequency`, `Scan included frequencies`, `ASSOC-REJECT`) next to the app's
 `wifi direct: A -> B` transitions and `rx WIFI_DIRECT from <id>` lines.

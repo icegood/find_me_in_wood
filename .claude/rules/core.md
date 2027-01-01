@@ -1,3 +1,8 @@
+---
+paths:
+  - "core/**"
+---
+
 # core/
 
 - `model`, `crypto`, `session` are pure Kotlin and JVM-tested (constitution P6). No Android
