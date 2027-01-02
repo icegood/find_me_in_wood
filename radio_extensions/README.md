@@ -23,7 +23,7 @@ DevKit + Ra-02); pins are chosen at boot by chip model. Boards: the `device-*` s
 - The same place in the app shows the signal now / how the other node hears us, its average and lowest, and
   the frames in/out of the last `window` minutes (a setting, 10 at first).
 - The OLED (LILYGO) turns a page every `page_time` seconds (a setting, 1-60, 5 at first): 1 = this node (phone and its signal, power, nodes heard, frames
-  in/out), then one page per node heard within the window (up to 5): which radio reaches it (LoRa, WiFi, both
+  in/out), 2 = its settings, log lines kept and free memory, then one page per node heard within the window (up to 5): which radio reaches it (LoRa, WiFi, both
   or lost), signal now / how it hears us, average and lowest per radio. `screen` in a USB terminal prints
   the pages.
 - A ping names one node its sender hears, each in turn, so with several nodes around every one learns how it

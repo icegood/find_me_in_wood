@@ -33,7 +33,7 @@ constexpr int LORA_SF = 9;
 constexpr uint8_t WIFI_CHANNEL = 1;
 constexpr int WIFI_POWER_MAX_DBM = 18;  // + 2 dBi antenna = 20 dBm EIRP
 constexpr int LORA_POWER_MAX_DBM = 10;  // the band allows 10 mW ERP
-constexpr int FIRMWARE = 4;
+constexpr int FIRMWARE = 5;
 constexpr uint32_t LORA_PING_MS = 10000, LORA_LOST_MS = 45000;  // 4 pings missed
 constexpr uint32_t WIFI_PING_MS = 1000, WIFI_LOST_MS = 10000;
 constexpr uint32_t HEARTBEAT_MS = 10000;  // LoraTransport drops a node silent for 30 s
@@ -515,7 +515,7 @@ static String describe(const Peers &peers, bool ok) {
   return s;
 }
 
-// The display turns a page every pageTime, its numbers are fresh every second: this node and its phone, then a page per node heard.
+// The display turns a page every pageTime, its numbers are fresh every second: this node and its phone, its settings, then a page per node heard.
 constexpr int PAGE_LINES = 6;
 static int countPeers(const Peers &peers) {
   int n = 0;
@@ -536,7 +536,15 @@ static void ownPage(String *l) {
   l[3] = air("WiFi", wifiOk, wifiPower, wifiPeers);
   recent.traffic(window.value, millis(), in, sent);
   l[4] = String(window.value) + " min: in " + String(in) + "  out " + String(sent);
-  l[5] = "firmware " + String(FIRMWARE);
+  l[5] = "";
+}
+static void settingsPage(String *l) {
+  l[0] = "Settings, firmware " + String(FIRMWARE);
+  l[1] = "LoRa " + String(loraPower.value) + " dBm  " + String(LORA_MHZ, 1) + " SF" + String(LORA_SF);
+  l[2] = "WiFi " + String(wifiPower.value) + " dBm  ch " + String(WIFI_CHANNEL);
+  l[3] = "page " + String(pageTime.value) + " s, stats " + String(window.value) + " min";
+  l[4] = "log " + String(ring.next() - ring.first()) + " of " + String(LogRing::LINES) + " lines";
+  l[5] = "memory free " + String(ESP.getFreeHeap() / 1024) + " KB";
 }
 static void peerPage(const PeerHistory::Entry &e, int number, String *l) {
   char id[5];
@@ -557,11 +565,12 @@ static void peerPage(const PeerHistory::Entry &e, int number, String *l) {
   radioLines("WiFi", WIFI, wifiPeers, l + 3);
   l[5] = String(window.value) + " min: " + String(frames) + " msgs from it";
 }
-// False: no such page. Page 0 always exists.
+// False: no such page. The first two always exist.
 static bool makePage(int n, String *l) {
   if (n == 0) { ownPage(l); return true; }
-  const PeerHistory::Entry *e = history.shown(n - 1, window.value, millis());
-  if (e) peerPage(*e, n, l);
+  if (n == 1) { settingsPage(l); return true; }
+  const PeerHistory::Entry *e = history.shown(n - 2, window.value, millis());
+  if (e) peerPage(*e, n - 1, l);
   return e;
 }
 static void showPage() {
