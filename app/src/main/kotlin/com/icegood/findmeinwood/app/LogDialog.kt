@@ -78,6 +78,7 @@ internal fun LogDialog(onDismiss: () -> Unit) {
                             selected = k == kind,
                             onClick = { kind = k },
                             shape = SegmentedButtonDefaults.itemShape(i, kinds.size),
+                            icon = {}, // the check mark cuts longer names off on narrow screens
                         ) {
                             Text(
                                 when (k) {
