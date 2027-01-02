@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">บลูทูธ</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">แอปแชท</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">ผ่านสมาชิกคนอื่น</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi ปิดอยู่</string>
     <string name="wifi_direct_needs_location">ตำแหน่งปิดอยู่: Wi-Fi Direct ต้องใช้ตำแหน่งบนโทรศัพท์นี้</string>
     <string name="no_lora_node">ไม่ได้เชื่อมต่ออุปกรณ์วิทยุ</string>
+    <string name="no_device_radio">ไม่มีอุปกรณ์ที่เชื่อมต่ออยู่เครื่องใดมีวิทยุนี้</string>
     <string name="cannot_approve">รับไม่ได้: อุปกรณ์นี้ไม่มีรหัสลับของเครือข่าย</string>
     <string name="approved_compare">รับแล้ว — เทียบรหัส %1$s</string>
     <string name="channel_active_network">เครือข่ายที่ใช้งาน</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">อุปกรณ์วิทยุ</string>
     <string name="lora_auto">อัตโนมัติ: เครื่องแรกที่พบ</string>
     <string name="choose_node">เลือกอุปกรณ์</string>
+    <string name="add_device">เพิ่มอุปกรณ์</string>
     <string name="node_hidden_hint">อุปกรณ์ที่โทรศัพท์เครื่องอื่นใช้อยู่จะไม่แสดงที่นี่</string>
     <string name="node_connected">เชื่อมต่อแล้ว</string>
     <string name="node_not_connected">ไม่ได้เชื่อมต่อ</string>

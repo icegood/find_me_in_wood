@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">블루투스</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">메신저</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">다른 멤버를 통해</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi가 꺼져 있음</string>
     <string name="wifi_direct_needs_location">위치가 꺼져 있음: 이 휴대폰에서 Wi-Fi Direct를 쓰려면 위치가 필요합니다</string>
     <string name="no_lora_node">연결된 무선 장치 없음</string>
+    <string name="no_device_radio">연결된 기기 중 이 무선 기능이 있는 기기가 없습니다</string>
     <string name="cannot_approve">수락할 수 없음: 이 기기에 네트워크 비밀이 없습니다</string>
     <string name="approved_compare">수락됨 — 코드 %1$s를 비교하세요</string>
     <string name="channel_active_network">활성 네트워크</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">무선 장치</string>
     <string name="lora_auto">자동: 처음 찾은 장치</string>
     <string name="choose_node">장치 선택</string>
+    <string name="add_device">기기 추가</string>
     <string name="node_hidden_hint">다른 휴대전화가 사용 중인 장치는 여기에 표시되지 않습니다.</string>
     <string name="node_connected">연결됨</string>
     <string name="node_not_connected">연결 안 됨</string>

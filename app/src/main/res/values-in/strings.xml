@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Aplikasi pesan</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">lewat anggota lain</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi mati</string>
     <string name="wifi_direct_needs_location">Lokasi nonaktif: Wi-Fi Direct memerlukannya di ponsel ini</string>
     <string name="no_lora_node">tidak ada perangkat radio yang terhubung</string>
+    <string name="no_device_radio">tidak ada perangkat terhubung yang punya radio ini</string>
     <string name="cannot_approve">tidak bisa menerima: perangkat ini tidak punya rahasia jaringan</string>
     <string name="approved_compare">diterima — cocokkan kode %1$s</string>
     <string name="channel_active_network">Jaringan aktif</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Perangkat radio</string>
     <string name="lora_auto">otomatis: yang pertama ditemukan</string>
     <string name="choose_node">Pilih perangkat</string>
+    <string name="add_device">Tambah perangkat</string>
     <string name="node_hidden_hint">Perangkat yang sedang dipakai ponsel tidak muncul di sini.</string>
     <string name="node_connected">terhubung</string>
     <string name="node_not_connected">tidak terhubung</string>

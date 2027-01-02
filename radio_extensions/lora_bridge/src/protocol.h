@@ -1,9 +1,10 @@
 // Pure logic of the node (no Arduino): tested on the host with `pio test -e native`.
 //
 // Phone side: 0x46 0x4D | u16be length | frame   (same as StreamFramer.kt)
+//             0x46 0x4C | ... as 0x4D, for LoRa only; 0x46 0x57: for Wi-Fi only (0x4D: both radios)
 //             0x46 0x43 | u16be length | text    control channel, see Control (NodeControl.kt in the app).
-// The node sends control text only as an answer, and text never holds "FM": an app or a firmware without
-// the control channel skips it as noise.
+// The node sends control text as an answer, and "via <radio>" before each frame: the radio it came over.
+// Text never holds "FM": an app or a firmware without the control channel skips it as noise.
 // Air side, identical on LoRa and Wi-Fi, little-endian:
 //   data: 'F' 'X' | src u16 | frame id u16 | part u8 | parts u8 | up to 240 bytes
 //   test: 'F' 'T' | as data; body byte i = i * 7 + frame id. Checked and logged, never given to a phone
@@ -49,18 +50,23 @@ inline size_t buildPart(uint8_t *out, uint16_t src, uint16_t id, const uint8_t *
 }
 
 // Byte stream from the phone -> frames: M0 -> M1 -> LenHi -> LenLo -> Body -> M0.
-// `control` tells a control text from an app frame.
+// `control` tells a control text from an app frame, `lora` and `wifi` the radios the frame is for.
 class FrameParser {
  public:
   uint8_t data[MAX_FRAME];
   size_t len = 0;
-  bool control = false;
+  bool control = false, lora = true, wifi = true;
   void reset() { st_ = 0; }
   bool idle() const { return st_ == 0; }
   bool feed(uint8_t b) {  // true: data/len hold a whole frame
     switch (st_) {
       case 0: st_ = b == 0x46; break;
-      case 1: control = b == 0x43; st_ = b == 0x4D || b == 0x43 ? 2 : b == 0x46 ? 1 : 0; break;
+      case 1:
+        control = b == 0x43;
+        lora = b != 0x57;
+        wifi = b != 0x4C;
+        st_ = b == 0x4D || b == 0x43 || b == 0x4C || b == 0x57 ? 2 : b == 0x46 ? 1 : 0;
+        break;
       case 2: len = (size_t)b << 8; st_ = 3; break;
       case 3: len |= b; got_ = 0; st_ = len >= 1 && len <= (control ? CONTROL_MAX : MAX_FRAME) ? 4 : 0; break;
       default:

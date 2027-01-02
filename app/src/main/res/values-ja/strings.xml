@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">メッセンジャー</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">他のメンバー経由</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi がオフです</string>
     <string name="wifi_direct_needs_location">位置情報がオフです: この端末の Wi-Fi Direct には位置情報が必要です</string>
     <string name="no_lora_node">無線機器が接続されていません</string>
+    <string name="no_device_radio">接続中の機器にこの無線はありません</string>
     <string name="cannot_approve">承認できません: この端末にはネットワークの秘密鍵がありません</string>
     <string name="approved_compare">承認しました — コード %1$s を照合してください</string>
     <string name="channel_active_network">使用中のネットワーク</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">無線機器</string>
     <string name="lora_auto">自動: 最初に見つかったもの</string>
     <string name="choose_node">機器を選択</string>
+    <string name="add_device">機器を追加</string>
     <string name="node_hidden_hint">ほかのスマートフォンが使用中の機器はここに表示されません。</string>
     <string name="node_connected">接続済み</string>
     <string name="node_not_connected">未接続</string>

@@ -11,6 +11,9 @@ enum class NodeLinkState { CONNECTING, READY, DOWN }
 interface LoraNodeLink {
     val mtuPayload: Int
 
+    /** Address of the node last connected to; null when none was, or the link has no such thing. */
+    val address: String? get() = null
+
     /** Brings the link up; state + incoming bytes flow until [disconnect]. */
     fun connect(): Flow<NodeLinkEvent>
 

@@ -22,8 +22,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
-private fun dummyContext(): android.content.Context =
-    org.mockito.Mockito.mock(android.content.Context::class.java)
+/** The LoRa channel of a phone with one device behind [link]. */
+private fun transport(link: LoraNodeLink, timers: DeviceTimers = DeviceTimers(describeMs = 20)): com.icegood.findmeinwood.transport.api.Transport =
+    runBlocking { RadioDevices(timers) { link }.apply { use(listOf("a")) }.transports().first { it.id == TransportId.LORA } }
 
 /** Fakes only the hardware byte-pipe border (LoraNodeLink). */
 private class FakeNodeLink : LoraNodeLink {
@@ -66,7 +67,9 @@ class LoraTransportTest {
     @Test
     fun `control channel greets the node, polls it and is not mixed with frames`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(dummyContext(), link, controlPollMs = 50)
+        val devices = RadioDevices(DeviceTimers(controlPollMs = 50)) { link }.apply { use(listOf("a")) }
+        val control = devices.view.value.single().control
+        val t = devices.transports().last()
         t.start(cfg)
         suspend fun until(cond: () -> Boolean) = withTimeout(5_000) { while (!cond()) kotlinx.coroutines.delay(10) }
         fun sentTexts(): List<String> {
@@ -78,11 +81,11 @@ class LoraTransportTest {
         link.emit(NodeLinkState.READY)
         until { "hello" in sentTexts() }
         link.events.tryEmit(LoraNodeLink.NodeLinkEvent.Bytes(StreamFramer.control("node 62DE 2 77")))
-        until { t.control.info.value?.id == "62DE" }
-        t.control.onLog = {}
+        until { control.info.value?.id == "62DE" }
+        control.onLog = {}
         until { "log 0 0" in sentTexts() }
         link.emit(NodeLinkState.DOWN)
-        until { t.control.info.value == null }
+        until { control.info.value == null }
         assertTrue(link.written.isEmpty())
         t.stop()
     }
@@ -90,7 +93,7 @@ class LoraTransportTest {
     @Test
     fun `start scans then ready and flushes queued frames in order`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(dummyContext(), link)
+        val t = transport(link)
         val states = mutableListOf<RadioState>()
         val collector = kotlinx.coroutines.CoroutineScope(
             kotlinx.coroutines.Dispatchers.Default + kotlinx.coroutines.SupervisorJob(),
@@ -120,7 +123,7 @@ class LoraTransportTest {
     @Test
     fun `garbage frame does not stop reception`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(dummyContext(), link)
+        val t = transport(link)
         val events = t.start(cfg)
         link.emit(NodeLinkState.READY)
         // framed but not a valid wire frame, then a good one
@@ -136,20 +139,20 @@ class LoraTransportTest {
     @Test
     fun `tx queue keeps only last five while down`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(dummyContext(), link)
+        val t = transport(link)
         t.start(cfg)
         repeat(7) { assertIs<SendResult.Failed>(t.send(wire(it.toUInt()))) }
         link.emit(NodeLinkState.READY)
-        withTimeout(5_000) { while (link.written.size < LoraTransport.TX_QUEUE) kotlinx.coroutines.delay(10) }
+        withTimeout(5_000) { while (link.written.size < RadioDevice.TX_QUEUE) kotlinx.coroutines.delay(10) }
         kotlinx.coroutines.delay(100) // let any extra flush attempt fail
-        assertEquals(LoraTransport.TX_QUEUE, link.written.size)
+        assertEquals(RadioDevice.TX_QUEUE, link.written.size)
         t.stop()
     }
 
     @Test
     fun `node down propagates and send after stop fails`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(dummyContext(), link)
+        val t = transport(link)
         val events = t.start(cfg)
         val first = withTimeout(5_000) { events.first() } as TransportEvent.StateChanged
         assertEquals(RadioState.SCANNING, first.state)
@@ -167,7 +170,7 @@ class LoraTransportTest {
     @Test
     fun `incoming node bytes become frame events`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(dummyContext(), link)
+        val t = transport(link)
         val events = t.start(cfg)
         link.emit(NodeLinkState.READY)
         val packet = StreamFramer.packet(wire(42u))
@@ -244,10 +247,7 @@ class LoraTimersTest {
     @Test
     fun `watchdog declares node down after silence`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(
-            dummyContext(), link,
-            reconnectDelayMs = 20, watchdogPeriodMs = 30, watchdogTimeoutMs = 40,
-        )
+        val t = transport(link, DeviceTimers(reconnectDelayMs = 20, watchdogPeriodMs = 30, watchdogTimeoutMs = 40, describeMs = 5))
         val events = t.start(dummyConfig())
         link.emit(NodeLinkState.READY)
         // no bytes -> watchdog must flip to LINK_DOWN quickly
@@ -261,10 +261,7 @@ class LoraTimersTest {
     @Test
     fun `reconnect backoff retries the link`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(
-            dummyContext(), link,
-            reconnectDelayMs = 25, watchdogPeriodMs = 60_000, watchdogTimeoutMs = 120_000,
-        )
+        val t = transport(link, DeviceTimers(reconnectDelayMs = 25, watchdogPeriodMs = 60_000, watchdogTimeoutMs = 120_000, describeMs = 5))
         val events = t.start(dummyConfig())
         link.emit(NodeLinkState.READY)
         link.emit(NodeLinkState.DOWN)
@@ -277,10 +274,7 @@ class LoraTimersTest {
     @Test
     fun `each failed reconnect in a row waits twice as long, up to the cap, and Ready resets it`() = runBlocking<Unit> {
         val link = FakeNodeLink()
-        val t = LoraTransport(
-            dummyContext(), link,
-            reconnectDelayMs = 40, maxReconnectDelayMs = 160, watchdogPeriodMs = 60_000, watchdogTimeoutMs = 120_000,
-        )
+        val t = transport(link, DeviceTimers(reconnectDelayMs = 40, maxReconnectDelayMs = 160, watchdogPeriodMs = 60_000, watchdogTimeoutMs = 120_000, describeMs = 5))
         t.start(dummyConfig())
         kotlinx.coroutines.delay(50)
         suspend fun failAndTime(): Long {

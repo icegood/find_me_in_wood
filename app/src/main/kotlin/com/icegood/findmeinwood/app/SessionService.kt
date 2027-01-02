@@ -35,7 +35,7 @@ import com.icegood.findmeinwood.transport.bluetooth.BluetoothTransport
 import com.icegood.findmeinwood.transport.lora.BleNodeLink
 import com.icegood.findmeinwood.transport.lora.UsbSerialLink
 import com.icegood.findmeinwood.core.model.MemberLogCodec
-import com.icegood.findmeinwood.transport.lora.LoraTransport
+import com.icegood.findmeinwood.transport.lora.RadioDevices
 import com.icegood.findmeinwood.transport.share.ShareInbox
 import com.icegood.findmeinwood.transport.share.ShareTransport
 import com.icegood.findmeinwood.transport.wifidirect.WifiDirectTransport
@@ -146,18 +146,16 @@ class SessionService : Service() {
             setPreferGroupOwner(Prefs.p2pGroupOwner(this@SessionService))
         }
         activeWifiDirect = wifiDirect
-        val pinnedNode = Prefs.loraNode(this)
-        val lora = LoraTransport(
-            this, if (pinnedNode == UsbSerialLink.PINNED) UsbSerialLink(this) else BleNodeLink(this, pinnedNode),
-        )
-        activeLora = lora
+        val devices = RadioDevices { key -> if (key == UsbSerialLink.PINNED) UsbSerialLink(this) else BleNodeLink(this, key) }
+        // Nothing is linked yet, so this returns at once.
+        kotlinx.coroutines.runBlocking { devices.use(Prefs.devices(this@SessionService)) }
+        SessionBus.publishDevicePicks(Prefs.devicePicks(this))
+        activeDevices = devices
         val transports = listOf<Transport>(
             // link timeout tracks the beacon cadence: 3 missed beacons = dead link
             bluetooth,
             wifiDirect,
-            lora,
-            ShareTransport(this),
-        )
+        ) + devices.transports() + ShareTransport(this)
         val identityPair = IdentityHolder.keyPair(this)
         val netHex = profile.networkId.bytes.joinToString("") { "%02x".format(it) }
         val boxPair = IdentityHolder.boxPair(this)
@@ -183,6 +181,7 @@ class SessionService : Service() {
                 )
                 // The band this user chose for the group this phone hosts.
                 links.setBand(Prefs.wifiBand(this))
+                devices.wanted = { t -> DevicePicks.wanted(SessionBus.devicePicks.value, links.all(), t) }
                 links.onDecided = {
                     Prefs.setLinkDecisions(this, netHex, links.decisions().mapKeys { (id, _) -> id.bytes.joinToString("") { "%02x".format(it) } })
                 }
@@ -219,9 +218,14 @@ class SessionService : Service() {
             val sampler = LinkLogSampler(this, log, manager, bluetooth, wifiDirect, { lastFix }, deltaMs)
             manager.onLinkSwitch = sampler::onLinkSwitch
             sampler.start(scope, deltaMs)
-            runNodeLog(log, lora, manager)
+            runNodeLog(log, devices, manager)
         }
-        scope.launch { lora.control.info.collect { SessionBus.publishNode(it) } }
+        scope.launch {
+            devices.view.collect { all ->
+                SessionBus.publishDevices(all)
+                all.forEach { d -> d.key?.let { key -> d.info?.let { Prefs.setDeviceName(this@SessionService, key, it.name) } } }
+            }
+        }
         DiscoveryBridge.onRequestJoin = { netId ->
             val wire = discovery.buildJoinRequest(netId, Prefs.currentDisplayName(this@SessionService))
             // A listening phone holds no links: open one to a phone advertising the network,
@@ -347,15 +351,17 @@ class SessionService : Service() {
     }
 
     /**
-     * Debug builds: the log of this phone's LoRa node goes into [log], and in small batches to
+     * Debug builds: the logs of this phone's radio devices go into [log], and in small batches to
      * the master, whose log so holds the nodes of everyone. Sent only while the master is heard.
      */
-    private fun runNodeLog(log: LinkLog, lora: LoraTransport, manager: SessionManager) {
+    private fun runNodeLog(log: LinkLog, devices: RadioDevices, manager: SessionManager) {
         val outbox = NodeLogOutbox()
         val inbox = NodeLogInbox()
-        lora.control.onLog = { lines ->
-            lines.forEach { log.writeNode(null, it.node, it.atMs, it.seq, it.text) }
-            if (manager.book?.isMaster != true) outbox.add(lines)
+        devices.eachDevice { control ->
+            control.onLog = { lines ->
+                lines.forEach { log.writeNode(null, it.node, it.atMs, it.seq, it.text) }
+                if (manager.book?.isMaster != true) outbox.add(lines)
+            }
         }
         manager.onMemberLog = { members, sender ->
             if (manager.book?.isMaster == true) {
@@ -382,7 +388,7 @@ class SessionService : Service() {
     private val smsLinkBudget = SmsBudget(maxPerHour = 10)
 
     /**
-     * Keeps this phone's offers current (radio on/off, LoRa node, SMS allowed) and sends a
+     * Keeps this phone's offers current (radio on/off, radio devices, SMS allowed) and sends a
      * position SMS to every peer whose active rung is SMS, once per SMS interval.
      */
     private fun runLinks(manager: SessionManager, links: LinkNegotiator) {
@@ -437,7 +443,8 @@ class SessionService : Service() {
                 bluetoothOn = bluetoothOn(),
                 wifiOn = wifiOn(),
                 locationOn = locationOn(),
-                lora = manager.radioStates.value[TransportId.LORA],
+                devices = RadioDevices.CHANNELS.associateWith { activeDevices?.carriers(it).orEmpty() },
+                deviceLinked = SessionBus.devices.value.any { it.ready },
                 phoneNumber = Prefs.myPhoneNumber(this@SessionService),
                 smsPermitted = smsPermitted(),
                 sdk = android.os.Build.VERSION.SDK_INT,
@@ -526,7 +533,7 @@ class SessionService : Service() {
         activeManager = null
         activeNetworkId = null
         activeWifiDirect = null
-        activeLora = null
+        activeDevices = null
         activeBook = null
         activeDiscovery = null
         DiscoveryBridge.onRequestJoin = null
@@ -631,9 +638,33 @@ class SessionService : Service() {
         @Volatile var activeWifiDirect: WifiDirectTransport? = null
             private set
 
-        /** The running session's LoRa link, for its node's settings. */
-        @Volatile var activeLora: LoraTransport? = null
+        /** The running session's radio devices. */
+        @Volatile var activeDevices: RadioDevices? = null
             private set
+
+        /** One more device; the one found automatically until now stays. */
+        fun addDevice(context: Context, key: String) =
+            useDevices(context, Prefs.devices(context).ifEmpty { SessionBus.devices.value.filter { it.ready }.mapNotNull { it.key } } + key)
+
+        fun removeDevice(context: Context, key: String) {
+            setPicks(context, DevicePicks.without(Prefs.devicePicks(context), key))
+            useDevices(context, Prefs.devices(context) - key)
+        }
+
+        private fun useDevices(context: Context, keys: List<String>) {
+            Prefs.setDevices(context, keys)
+            val running = activeDevices ?: return
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { running.use(Prefs.devices(context)) }
+        }
+
+        /** The device that carries [t] to [member]; null = automatic. */
+        fun pickDevice(context: Context, member: MemberId, t: TransportId, key: String?) =
+            setPicks(context, DevicePicks.pick(Prefs.devicePicks(context), member, t, key))
+
+        private fun setPicks(context: Context, picks: Map<String, Map<String, String>>) {
+            Prefs.setDevicePicks(context, picks)
+            SessionBus.publishDevicePicks(picks)
+        }
 
         /** The running network's member list (null while listening or stopped). */
         @Volatile var activeBook: com.icegood.findmeinwood.core.session.MemberBook? = null

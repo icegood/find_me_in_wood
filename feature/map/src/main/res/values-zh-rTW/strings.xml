@@ -90,6 +90,8 @@
     <string name="via_bluetooth">藍牙</string>
     <string name="via_wifi_direct">Wi-Fi Direct</string>
     <string name="via_lora">LoRa</string>
+    <string name="via_wifi_long">Wi-Fi Long Range</string>
+    <string name="device_auto">自動：最先找到的裝置</string>
     <string name="via_sms">簡訊</string>
     <string name="via_messenger">通訊應用程式</string>
     <string name="age_s">%1$d 秒</string>

@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Mesajlaşma</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">diğer üyeler üzerinden</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi kapalı</string>
     <string name="wifi_direct_needs_location">Konum kapalı: Wi-Fi Direct bu telefonda konuma ihtiyaç duyar</string>
     <string name="no_lora_node">bağlı radyo cihazı yok</string>
+    <string name="no_device_radio">bağlı cihazların hiçbirinde bu radyo yok</string>
     <string name="cannot_approve">kabul edilemiyor: bu cihazda ağın sırrı yok</string>
     <string name="approved_compare">kabul edildi — %1$s kodunu karşılaştırın</string>
     <string name="channel_active_network">Etkin ağ</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Radyo cihazı</string>
     <string name="lora_auto">otomatik: ilk bulunan</string>
     <string name="choose_node">Cihaz seç</string>
+    <string name="add_device">Cihaz ekle</string>
     <string name="node_hidden_hint">Bir telefonun kullandığı cihaz burada görünmez.</string>
     <string name="node_connected">bağlı</string>
     <string name="node_not_connected">bağlı değil</string>

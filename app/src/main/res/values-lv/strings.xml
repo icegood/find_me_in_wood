@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Ziņojumapmaiņa</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">caur citiem dalībniekiem</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi ir izslēgts</string>
     <string name="wifi_direct_needs_location">Atrašanās vieta ir izslēgta: Wi-Fi Direct tā šajā tālrunī ir vajadzīga</string>
     <string name="no_lora_node">nav pievienota neviena radioierīce</string>
+    <string name="no_device_radio">nevienai pievienotajai ierīcei nav šāda radio</string>
     <string name="cannot_approve">nevar pieņemt: šai ierīcei nav tīkla noslēpuma</string>
     <string name="approved_compare">pieņemts — salīdziniet kodu %1$s</string>
     <string name="channel_active_network">Aktīvs tīkls</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Radioierīce</string>
     <string name="lora_auto">automātiski: pirmā atrastā</string>
     <string name="choose_node">Izvēlēties ierīci</string>
+    <string name="add_device">Pievienot ierīci</string>
     <string name="node_hidden_hint">Ierīce, ko izmanto tālrunis, šeit netiek rādīta.</string>
     <string name="node_connected">pievienota</string>
     <string name="node_not_connected">nav pievienota</string>

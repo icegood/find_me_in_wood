@@ -34,4 +34,9 @@ class LinkHeardTest {
         val ev = events.first { it is TransportEvent.FrameReceived } as TransportEvent.FrameReceived
         assertEquals("AA:01", ev.link)
     }
+
+    @Test
+    fun `a radio relays what came in on any other one unless it says otherwise`() {
+        kotlin.test.assertTrue(FakeTransport(TransportId.LORA).relaysFrom(TransportId.BLUETOOTH))
+    }
 }

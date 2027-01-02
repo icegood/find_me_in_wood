@@ -90,6 +90,8 @@
     <string name="via_bluetooth">블루투스</string>
     <string name="via_wifi_direct">Wi-Fi Direct</string>
     <string name="via_lora">LoRa</string>
+    <string name="via_wifi_long">Wi-Fi Long Range</string>
+    <string name="device_auto">자동: 처음 찾은 장치</string>
     <string name="via_sms">SMS</string>
     <string name="via_messenger">메신저</string>
     <string name="age_s">%1$d초</string>

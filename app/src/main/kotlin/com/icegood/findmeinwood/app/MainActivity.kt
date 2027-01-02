@@ -38,6 +38,8 @@ import com.icegood.findmeinwood.core.auth.UserProfile
 import com.icegood.findmeinwood.core.chat.ChatRepository
 import com.icegood.findmeinwood.core.p2p.MultiProtocolP2PManager
 import com.icegood.findmeinwood.transport.lora.BleNodeLink
+import com.icegood.findmeinwood.transport.lora.DeviceView
+import com.icegood.findmeinwood.transport.lora.NodeControl
 import com.icegood.findmeinwood.transport.lora.NodeRadio
 import com.icegood.findmeinwood.transport.lora.NodeSetting
 import com.icegood.findmeinwood.transport.lora.UsbSerialLink
@@ -321,6 +323,10 @@ class MainActivity : ComponentActivity() {
                         onAllowLink = { id, t, on -> SessionService.activeManager?.allowLink(id, t, on) },
                         onPickHost = { id, me -> SessionService.activeManager?.pickWifiDirectHost(id, me) },
                         linkStatuses = SessionBus.linkStatuses.collectAsState().value,
+                        devicePicks = SessionBus.devicePicks.collectAsState().value.let { picks ->
+                            { id, t -> DevicePicks.of(picks, id, t) }
+                        },
+                        onPickDevice = { id, t, key -> SessionService.pickDevice(this@MainActivity, id, t, key) },
                         onLinkFix = { fix ->
                             when (fix) {
                                 com.icegood.findmeinwood.core.model.LinkFix.TURN_ON_BLUETOOTH ->
@@ -713,7 +719,8 @@ class MainActivity : ComponentActivity() {
         val snackbar = remember { SnackbarHostState() }
         val uiScope = rememberCoroutineScope()
         val diag by SessionBus.diagnostics.collectAsState()
-        val node by SessionBus.node.collectAsState()
+        val devices by SessionBus.devices.collectAsState()
+        var addedDevices by remember { mutableStateOf(Prefs.devices(this@MainActivity)) }
 
         Scaffold(
             topBar = { TopAppBar(title = { Text(stringResource(R.string.tab_settings)) }) },
@@ -839,26 +846,18 @@ class MainActivity : ComponentActivity() {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(R.string.lora_node), style = MaterialTheme.typography.titleSmall)
-                        val radioStates by SessionBus.radioStates.collectAsState()
-                        val linked = radioStates[com.icegood.findmeinwood.core.model.TransportId.LORA] ==
-                            com.icegood.findmeinwood.transport.api.RadioState.READY
-                        val chosen = Prefs.loraNode(this@MainActivity)
-                        Text(
-                            (node?.name ?: chosenDeviceName(chosen)) + " · " +
-                                stringResource(if (linked) R.string.node_connected else R.string.node_not_connected),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        TextButton(onClick = { showNodePicker = true }) { Text(stringResource(R.string.choose_node)) }
-                        node?.let { n ->
-                            NodeStatsRows(n.radios)
-                            val lastPower = n.settings.lastOrNull { it.key.endsWith("_power") }
-                            n.settings.forEach {
-                                NodeSettingRow(it)
-                                if (it == lastPower) {
-                                    Text(stringResource(R.string.node_power_hint), style = MaterialTheme.typography.bodySmall)
-                                }
-                            }
+                        if (addedDevices.isEmpty()) {
+                            Text(stringResource(R.string.lora_auto), style = MaterialTheme.typography.bodySmall)
+                            devices.filter { !it.pinned }.forEach { d -> DeviceRows(d.key, d, onRemove = null) }
                         }
+                        addedDevices.forEach { key ->
+                            DeviceRows(key, devices.firstOrNull { it.key == key }) {
+                                SessionService.removeDevice(this@MainActivity, key)
+                                addedDevices = Prefs.devices(this@MainActivity)
+                            }
+                            HorizontalDivider()
+                        }
+                        TextButton(onClick = { showNodePicker = true }) { Text(stringResource(R.string.add_device)) }
                     }
                 }
                 Card(Modifier.fillMaxWidth()) {
@@ -956,7 +955,8 @@ class MainActivity : ComponentActivity() {
             NodePickerDialog(
                 onDismiss = { showNodePicker = false },
                 onPick = { addr ->
-                    Prefs.setLoraNode(this@MainActivity, addr)
+                    SessionService.addDevice(this@MainActivity, addr)
+                    addedDevices = Prefs.devices(this@MainActivity)
                     showNodePicker = false
                 },
             )
@@ -1013,10 +1013,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** One radio device: its state and, while linked, its radios and settings. */
+    @Composable
+    private fun DeviceRows(key: String?, d: DeviceView?, onRemove: (() -> Unit)?) {
+        val linked = d?.ready == true
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                listOfNotNull(
+                    d?.info?.name ?: key?.let { deviceName(it) },
+                    stringResource(if (linked) R.string.node_connected else R.string.node_not_connected),
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            onRemove?.let { TextButton(onClick = it) { Text(stringResource(R.string.remove)) } }
+        }
+        val info = d?.info ?: return
+        NodeStatsRows(d.control, info.radios)
+        val lastPower = info.settings.lastOrNull { it.key.endsWith("_power") }
+        info.settings.forEach {
+            NodeSettingRow(d.control, it)
+            if (it == lastPower) Text(stringResource(R.string.node_power_hint), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+
     /** What the linked device has: each radio with its signal, and the traffic of the last minutes, fresh while on screen. */
     @Composable
-    private fun NodeStatsRows(radios: List<NodeRadio>) {
-        val control = SessionService.activeLora?.control ?: return
+    private fun NodeStatsRows(control: NodeControl, radios: List<NodeRadio>) {
         val stats by control.stats.collectAsState()
         LaunchedEffect(control) {
             while (true) {
@@ -1055,8 +1078,8 @@ class MainActivity : ComponentActivity() {
 
     /** One setting of the linked node, as the node describes it; shows what the node confirmed. */
     @Composable
-    private fun NodeSettingRow(s: NodeSetting) {
-        var value by remember(s) { mutableFloatStateOf(s.value.toFloat()) }
+    private fun NodeSettingRow(control: NodeControl, s: NodeSetting) {
+        var value by remember(control, s) { mutableFloatStateOf(s.value.toFloat()) }
         val name = when (s.key) {
             "lora_power" -> stringResource(R.string.node_lora_power)
             "wifi_power" -> stringResource(R.string.node_wifi_power)
@@ -1073,7 +1096,7 @@ class MainActivity : ComponentActivity() {
         Slider(
             value = value,
             onValueChange = { value = it },
-            onValueChangeFinished = { SessionService.activeLora?.control?.set(s.key, Math.round(value)) },
+            onValueChangeFinished = { control.set(s.key, Math.round(value)) },
             valueRange = s.min.toFloat()..s.max.toFloat(),
             steps = (s.max - s.min - 1).coerceAtLeast(0),
             modifier = Modifier.semantics { contentDescription = name },
@@ -1096,11 +1119,8 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun chosenDeviceName(chosen: String?): String = when (chosen) {
-        null -> stringResource(R.string.lora_auto)
-        UsbSerialLink.PINNED -> stringResource(R.string.node_usb)
-        else -> chosen
-    }
+    private fun deviceName(key: String): String =
+        if (key == UsbSerialLink.PINNED) stringResource(R.string.node_usb) else Prefs.deviceName(this, key) ?: key
 
     /** Devices in reach, each with the radios it says it has. */
     @Composable

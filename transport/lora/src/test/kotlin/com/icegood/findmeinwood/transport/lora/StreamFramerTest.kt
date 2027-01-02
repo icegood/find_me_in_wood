@@ -43,4 +43,19 @@ class StreamFramerTest {
         assertContentEquals(f1, out[0])
         assertContentEquals(f2, out[1])
     }
+
+    @Test
+    fun `a frame names the radio it is for, and the radio it came over`() {
+        val lora = com.icegood.findmeinwood.core.model.TransportId.LORA
+        val wifi = com.icegood.findmeinwood.core.model.TransportId.WIFI_LONG
+        val kinds = listOf(null, lora, wifi).map { StreamFramer.packet(byteArrayOf(1), it)[1].toInt().toChar() }
+        kotlin.test.assertEquals(listOf('M', 'L', 'W'), kinds)
+        val texts = mutableListOf<String>()
+        val got = mutableListOf<Pair<Int, String?>>()
+        val stream = StreamFramer.control("via LoRa") + StreamFramer.packet(byteArrayOf(1)) + StreamFramer.control("node 62DE 7 1") +
+            StreamFramer.control("via Wi-Fi") + StreamFramer.packet(byteArrayOf(2)) + StreamFramer.packet(byteArrayOf(3))
+        StreamFramer { texts += it }.offer(stream) { f, via -> got += f[0].toInt() to via }
+        kotlin.test.assertEquals(listOf(1 to "LoRa", 2 to "Wi-Fi", 3 to null), got)
+        kotlin.test.assertEquals(listOf("node 62DE 7 1"), texts)
+    }
 }

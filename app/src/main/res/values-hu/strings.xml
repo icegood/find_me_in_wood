@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Üzenetküldő</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">más tagokon át</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">A Wi-Fi ki van kapcsolva</string>
     <string name="wifi_direct_needs_location">A helymeghatározás ki van kapcsolva: a Wi-Fi Directnek szüksége van rá ezen a telefonon</string>
     <string name="no_lora_node">nincs rádiós eszköz csatlakoztatva</string>
+    <string name="no_device_radio">egyik csatlakoztatott eszközben sincs ilyen rádió</string>
     <string name="cannot_approve">nem fogadható el: ezen az eszközön nincs meg a hálózat titka</string>
     <string name="approved_compare">elfogadva — hasonlítsd össze a kódot: %1$s</string>
     <string name="channel_active_network">Aktív hálózat</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Rádiós eszköz</string>
     <string name="lora_auto">automatikus: az elsőként talált</string>
     <string name="choose_node">Eszköz kiválasztása</string>
+    <string name="add_device">Eszköz hozzáadása</string>
     <string name="node_hidden_hint">A telefon által használt eszköz itt nem jelenik meg.</string>
     <string name="node_connected">csatlakozva</string>
     <string name="node_not_connected">nincs csatlakozva</string>

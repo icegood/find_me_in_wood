@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Messenger</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">via other members</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi is off</string>
     <string name="wifi_direct_needs_location">Location is off: Wi-Fi Direct needs it on this phone</string>
     <string name="no_lora_node">no radio device connected</string>
+    <string name="no_device_radio">no connected device has this radio</string>
     <string name="cannot_approve">cannot approve: this device does not hold the network secret</string>
     <string name="approved_compare">approved — compare the code %1$s</string>
     <string name="channel_active_network">Active network</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Radio device</string>
     <string name="lora_auto">automatic: the first one found</string>
     <string name="choose_node">Select device</string>
+    <string name="add_device">Add device</string>
     <string name="node_hidden_hint">A device in use by a phone does not show up here.</string>
     <string name="node_connected">connected</string>
     <string name="node_not_connected">not connected</string>

@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Meddelandeapp</string>
     <string name="transport_sms">Sms</string>
     <string name="via_other_members">via andra medlemmar</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi är av</string>
     <string name="wifi_direct_needs_location">Plats är av: Wi-Fi Direct behöver den på den här telefonen</string>
     <string name="no_lora_node">ingen radioenhet ansluten</string>
+    <string name="no_device_radio">ingen ansluten enhet har den här radion</string>
     <string name="cannot_approve">kan inte godkänna: enheten har inte nätverkets hemlighet</string>
     <string name="approved_compare">godkänd — jämför koden %1$s</string>
     <string name="channel_active_network">Aktivt nätverk</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Radioenhet</string>
     <string name="lora_auto">automatiskt: den första som hittas</string>
     <string name="choose_node">Välj enhet</string>
+    <string name="add_device">Lägg till enhet</string>
     <string name="node_hidden_hint">En enhet som används av en telefon visas inte här.</string>
     <string name="node_connected">ansluten</string>
     <string name="node_not_connected">inte ansluten</string>

@@ -55,7 +55,9 @@ class LinkNegotiator(
 ) {
     companion object {
         /** Standard order, cheapest and fastest first. */
-        val RUNGS = listOf(TransportId.BLUETOOTH, TransportId.WIFI_DIRECT, TransportId.LORA, TransportId.SMS)
+        val RUNGS = listOf(
+            TransportId.BLUETOOTH, TransportId.WIFI_DIRECT, TransportId.WIFI_LONG, TransportId.LORA, TransportId.SMS,
+        )
 
         /** Link control rides on every Nth beacon even when nothing changed. */
         const val OFFERS_EVERY = 5
@@ -273,7 +275,9 @@ class LinkNegotiator(
         p.lastAnyMs = nowMs()
         if (direct && source in RUNGS) {
             val now = nowMs()
-            p.heard[source] = now
+            // A member whose app or device cannot tell its two radios apart sends on both as LoRa.
+            val both = source == TransportId.WIFI_LONG && p.offers?.none { it.t == TransportId.WIFI_LONG } == true
+            p.heard[if (both) TransportId.LORA else source] = now
             p.lastHeardMs = now
         }
         if (ctl != null && ctl.v == 3) {

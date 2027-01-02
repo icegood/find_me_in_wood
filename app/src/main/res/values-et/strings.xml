@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Sõnumirakendus</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">teiste liikmete kaudu</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi on väljas</string>
     <string name="wifi_direct_needs_location">Asukoht on väljas: Wi-Fi Direct vajab seda selles telefonis</string>
     <string name="no_lora_node">ühtegi raadioseadet pole ühendatud</string>
+    <string name="no_device_radio">ühelgi ühendatud seadmel pole seda raadiot</string>
     <string name="cannot_approve">ei saa vastu võtta: seadmel pole võrgu saladust</string>
     <string name="approved_compare">vastu võetud — võrrelge koodi %1$s</string>
     <string name="channel_active_network">Aktiivne võrk</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Raadioseade</string>
     <string name="lora_auto">automaatne: esimene leitud</string>
     <string name="choose_node">Vali seade</string>
+    <string name="add_device">Lisa seade</string>
     <string name="node_hidden_hint">Telefoni kasutuses olevat seadet siin ei näidata.</string>
     <string name="node_connected">ühendatud</string>
     <string name="node_not_connected">pole ühendatud</string>

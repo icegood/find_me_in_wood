@@ -95,10 +95,15 @@ object SessionBus {
         _lastWireFrame.value = lastWire
     }
 
-    private val _node = MutableStateFlow<com.icegood.findmeinwood.transport.lora.NodeInfo?>(null)
-    /** The LoRa node this phone is linked to, when it has a control channel. */
-    val node: StateFlow<com.icegood.findmeinwood.transport.lora.NodeInfo?> = _node
-    fun publishNode(n: com.icegood.findmeinwood.transport.lora.NodeInfo?) { _node.value = n }
+    private val _devices = MutableStateFlow<List<com.icegood.findmeinwood.transport.lora.DeviceView>>(emptyList())
+    /** This phone's radio devices, linked or looked for, while a session runs. */
+    val devices: StateFlow<List<com.icegood.findmeinwood.transport.lora.DeviceView>> = _devices
+    fun publishDevices(d: List<com.icegood.findmeinwood.transport.lora.DeviceView>) { _devices.value = d }
+
+    private val _devicePicks = MutableStateFlow<Map<String, Map<String, String>>>(emptyMap())
+    /** The user's picks of a device per member ([DevicePicks]). */
+    val devicePicks: StateFlow<Map<String, Map<String, String>>> = _devicePicks
+    fun publishDevicePicks(p: Map<String, Map<String, String>>) { _devicePicks.value = p }
 
     fun publishDiagnostics(d: Diagnostics) { _diagnostics.value = d }
 
@@ -118,7 +123,7 @@ object SessionBus {
         _peers.value = emptyMap()
         _lastWireFrame.value = null
         _diagnostics.value = Diagnostics()
-        _node.value = null
+        _devices.value = emptyList()
         _sessionRunning.value = false
         _listening.value = false
         _discovered.value = emptyList()

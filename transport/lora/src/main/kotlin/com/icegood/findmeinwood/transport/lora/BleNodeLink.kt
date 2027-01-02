@@ -42,6 +42,9 @@ class BleNodeLink(
     @Volatile private var gatt: BluetoothGatt? = null
     @Volatile private var running = false
     @Volatile private var scanning = false
+    @Volatile private var stopScan: () -> Unit = {}
+    @Volatile override var address: String? = pinnedAddress
+        private set
 
     private val writeQueue = ArrayDeque<ByteArray>()
     private var writePending = false
@@ -62,6 +65,8 @@ class BleNodeLink(
 
     override suspend fun disconnect() {
         running = false
+        scanning = false
+        runCatching { stopScan() } // a device that was never found would be looked for forever
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null
         events.tryEmit(LoraNodeLink.NodeLinkEvent.State(NodeLinkState.DOWN))
@@ -89,26 +94,29 @@ class BleNodeLink(
         } else {
             ScanFilter.Builder().setServiceUuid(ParcelUuid(NUS_SERVICE)).build()
         }
+        val callback = object : android.bluetooth.le.ScanCallback() {
+            override fun onScanResult(callbackType: Int, result: android.bluetooth.le.ScanResult) {
+                // Results keep coming for a moment after stopScan. Two connections to one node
+                // deliver every packet twice, which scrambles all frames longer than a packet.
+                if (!running || !scanning || gatt != null) return
+                scanning = false
+                scanner.stopScan(this)
+                address = result.device.address
+                try {
+                    // Kept from here on, not only once connected: a reconnect must not open another.
+                    gatt = result.device.connectGatt(
+                        context, false, gattCallback, android.bluetooth.BluetoothDevice.TRANSPORT_LE,
+                    )
+                } catch (e: SecurityException) {
+                    events.tryEmit(LoraNodeLink.NodeLinkEvent.State(NodeLinkState.DOWN))
+                }
+            }
+        }
+        stopScan = { scanner.stopScan(callback) }
         scanner.startScan(
             listOf(filter),
             ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),
-            object : android.bluetooth.le.ScanCallback() {
-                override fun onScanResult(callbackType: Int, result: android.bluetooth.le.ScanResult) {
-                    // Results keep coming for a moment after stopScan. Two connections to one node
-                    // deliver every packet twice, which scrambles all frames longer than a packet.
-                    if (!running || !scanning || gatt != null) return
-                    scanning = false
-                    scanner.stopScan(this)
-                    try {
-                        // Kept from here on, not only once connected: a reconnect must not open another.
-                        gatt = result.device.connectGatt(
-                            context, false, gattCallback, android.bluetooth.BluetoothDevice.TRANSPORT_LE,
-                        )
-                    } catch (e: SecurityException) {
-                        events.tryEmit(LoraNodeLink.NodeLinkEvent.State(NodeLinkState.DOWN))
-                    }
-                }
-            },
+            callback,
         )
     }
 

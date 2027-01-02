@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">بلوتوث</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">تطبيق المراسلة</string>
     <string name="transport_sms">رسائل SMS</string>
     <string name="via_other_members">عبر أعضاء آخرين</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi متوقف</string>
     <string name="wifi_direct_needs_location">الموقع متوقف: يحتاجه Wi-Fi Direct على هذا الهاتف</string>
     <string name="no_lora_node">لا يوجد جهاز راديو متصل</string>
+    <string name="no_device_radio">لا يوجد جهاز متصل به هذا الراديو</string>
     <string name="cannot_approve">تعذّر القبول: لا يملك هذا الجهاز سرّ الشبكة</string>
     <string name="approved_compare">تم القبول — قارن الرمز %1$s</string>
     <string name="channel_active_network">الشبكة النشطة</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">جهاز الراديو</string>
     <string name="lora_auto">تلقائي: أول جهاز يُعثر عليه</string>
     <string name="choose_node">اختيار الجهاز</string>
+    <string name="add_device">إضافة جهاز</string>
     <string name="node_hidden_hint">الجهاز الذي يستخدمه هاتف لا يظهر هنا.</string>
     <string name="node_connected">متصل</string>
     <string name="node_not_connected">غير متصل</string>

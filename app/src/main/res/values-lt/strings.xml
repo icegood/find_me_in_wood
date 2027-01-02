@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Pokalbių programa</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">per kitus narius</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi išjungtas</string>
     <string name="wifi_direct_needs_location">Vieta išjungta: šiame telefone Wi-Fi Direct jos reikia</string>
     <string name="no_lora_node">radijo įrenginys neprijungtas</string>
+    <string name="no_device_radio">nė vienas prijungtas įrenginys neturi šio radijo</string>
     <string name="cannot_approve">negalima priimti: šiame įrenginyje nėra tinklo paslapties</string>
     <string name="approved_compare">priimta — palyginkite kodą %1$s</string>
     <string name="channel_active_network">Aktyvus tinklas</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Radijo įrenginys</string>
     <string name="lora_auto">automatiškai: pirmas rastas</string>
     <string name="choose_node">Pasirinkti įrenginį</string>
+    <string name="add_device">Pridėti įrenginį</string>
     <string name="node_hidden_hint">Telefono naudojamas įrenginys čia nerodomas.</string>
     <string name="node_connected">prijungtas</string>
     <string name="node_not_connected">neprijungtas</string>

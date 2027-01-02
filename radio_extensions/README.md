@@ -9,7 +9,8 @@ DevKit + Ra-02); pins are chosen at boot by chip model. Boards: the `device-*` s
 - **Phone:** Nordic UART Service, as `BleNodeLink` expects. BLE name `FMIW-<node id>`. A zero byte every
   10 s keeps the app's 30 s watchdog quiet. On USB the board prints a text log, until a phone there (`UsbSerialLink`) speaks
   first: then USB carries frames like BLE, until the phone is silent for 90 s.
-- **Frames:** never read. Cut into 240-byte parts, sent twice over LoRa (once when
+- **Frames:** never read. The phone sends each for one radio (`0x46 0x4C` LoRa, `0x46 0x57` Wi-Fi) or both (`0x46 0x4D`);
+  towards the phone `via LoRa` or `via Wi-Fi` goes before each. Cut into 240-byte parts, sent twice over LoRa (once when
   longer than 960 bytes or when little legal airtime is left) and 4 times over Wi-Fi.
   A node never starts a LoRa packet over one it hears, and after its own
   packet stays quiet for 1.2-2 s, longer than any packet (`ChannelAccess`). First copies go before repeats.
@@ -19,7 +20,7 @@ DevKit + Ra-02); pins are chosen at boot by chip model. Boards: the `device-*` s
 - **Radio:** LoRa 434.5 MHz, SF9, 125 kHz, sync 0x12, at most 10 % duty cycle. Wi-Fi: ESP-NOW broadcast,
   Espressif Long Range 250 kbit/s, channel 1. The same on every node.
 - Power is a setting, kept in flash: LoRa 2-10 dBm (first value `LORA_POWER_DBM` in `platformio.ini`),
-  Wi-Fi 2-18 dBm. Change it in the app (Settings -> LoRa node) or over USB.
+  Wi-Fi 2-18 dBm. Change it in the app (Settings -> Radio device) or over USB.
 - The same place in the app shows the signal now / how the other node hears us, its average and lowest, and
   the frames in/out of the last `window` minutes (a setting, 10 at first).
 - The OLED (LILYGO) turns a page every `page_time` seconds (a setting, 1-60, 5 at first): 1 = this node (phone and its signal, power, nodes heard, frames
@@ -51,10 +52,10 @@ master every 5 min while they hear it, encrypted and without positions, so the m
 
 ## Connect a phone
 
-In the app, not in Android's Bluetooth settings: Settings -> LoRa node -> Choose node -> `FMIW-<id>`, a
-different node for each phone ("auto" may put both phones on one node). The choice is read when the
-session starts, so restart the app. Then Peers -> the link menu of the peer -> allow LoRa on both phones;
-allow nothing else to be sure the traffic goes through the nodes.
+In the app, not in Android's Bluetooth settings: Settings -> Radio device -> Add device -> `FMIW-<id>`. A
+phone can have several; a board serves one phone. Then Peers -> the link menu of the peer -> allow LoRa or
+Wi-Fi Long Range on both phones, and with several devices pick there which one carries it; allow nothing
+else to be sure the traffic goes through the nodes.
 
 ## Commands
 

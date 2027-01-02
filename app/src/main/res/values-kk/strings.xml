@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Мессенджер</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">басқа мүшелер арқылы</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi өшірулі</string>
     <string name="wifi_direct_needs_location">Орналасу өшірулі: бұл телефонда Wi-Fi Direct үшін ол қажет</string>
     <string name="no_lora_node">радиоқұрылғы қосылмаған</string>
+    <string name="no_device_radio">қосылған құрылғылардың ешқайсысында мұндай радио жоқ</string>
     <string name="cannot_approve">қабылдау мүмкін емес: бұл құрылғыда желі құпиясы жоқ</string>
     <string name="approved_compare">қабылданды — %1$s кодын салыстырыңыз</string>
     <string name="channel_active_network">Белсенді желі</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Радиоқұрылғы</string>
     <string name="lora_auto">автоматты: бірінші табылғаны</string>
     <string name="choose_node">Құрылғыны таңдау</string>
+    <string name="add_device">Құрылғы қосу</string>
     <string name="node_hidden_hint">Телефон пайдаланып тұрған құрылғы мұнда көрінбейді.</string>
     <string name="node_connected">қосылған</string>
     <string name="node_not_connected">қосылмаған</string>

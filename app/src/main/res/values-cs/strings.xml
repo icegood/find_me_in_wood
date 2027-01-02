@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Komunikátor</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">přes ostatní členy</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi je vypnutá</string>
     <string name="wifi_direct_needs_location">Poloha je vypnutá: Wi-Fi Direct ji na tomto telefonu potřebuje</string>
     <string name="no_lora_node">není připojeno žádné rádiové zařízení</string>
+    <string name="no_device_radio">žádné připojené zařízení nemá toto rádio</string>
     <string name="cannot_approve">nelze přijmout: toto zařízení nemá tajemství sítě</string>
     <string name="approved_compare">přijato — porovnejte kód %1$s</string>
     <string name="channel_active_network">Aktivní síť</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Rádiové zařízení</string>
     <string name="lora_auto">automaticky: první nalezené</string>
     <string name="choose_node">Vybrat zařízení</string>
+    <string name="add_device">Přidat zařízení</string>
     <string name="node_hidden_hint">Zařízení, které používá telefon, se zde nezobrazí.</string>
     <string name="node_connected">připojeno</string>
     <string name="node_not_connected">nepřipojeno</string>

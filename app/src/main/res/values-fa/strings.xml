@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">بلوتوث</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">پیام‌رسان</string>
     <string name="transport_sms">پیامک</string>
     <string name="via_other_members">از طریق اعضای دیگر</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi خاموش است</string>
     <string name="wifi_direct_needs_location">موقعیت مکانی خاموش است: Wi-Fi Direct در این گوشی به آن نیاز دارد</string>
     <string name="no_lora_node">هیچ دستگاه رادیویی وصل نیست</string>
+    <string name="no_device_radio">هیچ دستگاه متصلی این رادیو را ندارد</string>
     <string name="cannot_approve">پذیرش ممکن نیست: این دستگاه رمز شبکه را ندارد</string>
     <string name="approved_compare">پذیرفته شد — کد %1$s را مقایسه کنید</string>
     <string name="channel_active_network">شبکهٔ فعال</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">دستگاه رادیویی</string>
     <string name="lora_auto">خودکار: نخستین دستگاه یافت‌شده</string>
     <string name="choose_node">انتخاب دستگاه</string>
+    <string name="add_device">افزودن دستگاه</string>
     <string name="node_hidden_hint">دستگاهی که گوشی دیگری از آن استفاده می‌کند اینجا دیده نمی‌شود.</string>
     <string name="node_connected">وصل</string>
     <string name="node_not_connected">وصل نیست</string>

@@ -6,7 +6,7 @@ paths:
 
 # LoRa node (transport/lora)
 
-The phone never touches LoRa. `LoraTransport` talks through `LoraNodeLink` (a byte pipe) to
+The phone never touches LoRa. `RadioDevice` (one per device; `RadioDevices` holds them all) talks through `LoraNodeLink` (a byte pipe) to
 the member's own node, which runs Meshtastic or RadioLib firmware and owns modulation,
 addressing, meshing and retries (constitution P3, opaque pipe). Hardware choices below are for
 whoever builds or buys a node; app code must not depend on them.
@@ -19,6 +19,10 @@ whoever builds or buys a node; app code must not depend on them.
   one packet (seen on a JAD-LX9, 2027-01-02: 28 frames delivered, none decoded).
 - `UsbSerialLink`: usb-serial-for-android (CH340, CP210x, FTDI, CDC-ACM), 115200 8N1.
 - `StreamFramer`: `0x464D` magic + `[u16be len][frame]`, lets the stream resync after reconnects.
+- `RadioDevices.transports()`: one transport per radio kind (`LORA`, `WIFI_LONG`) whichever device carries it;
+  `wanted` = the devices the user picked per member (`DevicePicks` in the app).
+- `TransportId.WIFI_LONG` is unknown to apps before v0.3.110, which drop a whole beacon naming it: it goes
+  only in `LinkCtl.xOffers` / `xSel` / `LinkAck.x` (`forWire`). Any further transport must do the same.
 - `NodeControl`: control texts on the same link (magic `0x4643`): settings the node describes itself, and its
   log. Keep the app free of radio knowledge; commands are in `radio_extensions/README.md`.
 - Watchdog, backoff reconnect and bounded TX queue: `specs/001-secure-network-gnss-beacons/transport-protocols.md`.

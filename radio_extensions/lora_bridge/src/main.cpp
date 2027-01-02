@@ -1,8 +1,9 @@
 // Radio node for find me in wood:
 //   phone <-BLE Nordic UART-> node <-LoRa 434.5 MHz and Wi-Fi Long Range-> node <-BLE-> phone
 //
-// App frames are already encrypted: they are cut into parts and sent on BOTH radios, never read.
-// The other node joins parts from either radio and hands each frame to its phone once.
+// App frames are already encrypted: they are cut into parts and sent on the radio the phone names (or on
+// both), never read. The other node joins parts from either radio and hands each frame to its phone once,
+// saying which radio completed it.
 // Discovery: each node pings on both radios. Hearing any packet = found, silence = lost.
 // The phone (or a terminal) also has a control channel: settings and the node's log, see Control.
 // USB (115200) carries the log: found/lost at once, a summary every 10 s. Typed there: the control
@@ -33,7 +34,7 @@ constexpr int LORA_SF = 9;
 constexpr uint8_t WIFI_CHANNEL = 1;
 constexpr int WIFI_POWER_MAX_DBM = 18;  // + 2 dBi antenna = 20 dBm EIRP
 constexpr int LORA_POWER_MAX_DBM = 10;  // the band allows 10 mW ERP
-constexpr int FIRMWARE = 6;
+constexpr int FIRMWARE = 7;  // 7: a frame can be for one radio, NodeInfo.RADIO_CHOICE in the app
 constexpr uint32_t LORA_PING_MS = 10000, LORA_LOST_MS = 45000;  // 4 pings missed
 constexpr uint32_t WIFI_PING_MS = 1000, WIFI_LOST_MS = 10000;
 constexpr uint32_t HEARTBEAT_MS = 10000;  // LoraTransport drops a node silent for 30 s
@@ -51,9 +52,17 @@ struct Pins { int sck, miso, mosi, nss, rst, dio0; };
 constexpr Pins PINS_T3 = {5, 19, 27, 18, 23, 26};
 constexpr Pins PINS_RA02 = {4, 16, 17, 5, 15, 2};  // 16/17 are flash on the T3's PICO-D4
 
-struct Frame { uint16_t len; uint8_t data[MAX_FRAME]; };
+// A frame from the phone, on the heap in its real size; the queue and then a TxSlot own it.
+struct Frame { uint16_t len; bool lora, wifi, test; uint8_t data[]; };
+constexpr size_t HEAP_RESERVE = 12 * 1024;  // left for Bluetooth and Wi-Fi: below it frames are dropped
+static Frame *newFrame(size_t len) {
+  if (ESP.getFreeHeap() < HEAP_RESERVE + len) return nullptr;
+  Frame *f = (Frame *)malloc(sizeof(Frame) + len);
+  if (f) *f = Frame{(uint16_t)len, true, true, false};
+  return f;
+}
 struct AirPacket { int8_t rssi; uint8_t len; uint8_t data[250]; };
-struct TxSlot { bool used, test, viaWifi, viaLora; uint16_t id; uint32_t born, wifiNext, loraNext; size_t wifiSent, loraSent; Frame f; };
+struct TxSlot { Frame *f; uint16_t id; uint32_t born, wifiNext, loraNext; size_t wifiSent, loraSent; };  // f null = free
 
 static const char *NUS_SVC = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 static const char *NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";  // phone -> node
@@ -69,7 +78,7 @@ static QueueHandle_t phoneQ, airQ, controlQ;
 static NimBLECharacteristic *txChar;
 static volatile bool phoneOn;
 static volatile uint16_t phoneMtu = 23, phoneConn;
-static TxSlot tx[4];
+static TxSlot tx[8];  // a message for each radio on its own takes two
 static uint16_t nextId;
 static Reassembler joiner;
 static Peers loraPeers, wifiPeers;
@@ -136,9 +145,19 @@ static void queueControl(const FrameParser &p) {
   memcpy(t.text, p.data, p.len);
   xQueueSend(controlQ, &t, 0);
 }
+static void queueFrame(const FrameParser &p) {
+  Frame *f = newFrame(p.len);
+  if (f) {
+    f->lora = p.lora;
+    f->wifi = p.wifi;
+    memcpy(f->data, p.data, p.len);
+    if (xQueueSend(phoneQ, &f, 0) == pdTRUE) return;
+    free(f);
+  }
+  queueDrops = queueDrops + 1;
+}
 class RxCb : public NimBLECharacteristicCallbacks {
   FrameParser parser;
-  Frame f;
   uint16_t conn = 0xFFFF;
   void onWrite(NimBLECharacteristic *c, NimBLEConnInfo &info) override {
     if (info.getConnHandle() != conn || !phoneOn) { conn = info.getConnHandle(); parser.reset(); }
@@ -146,9 +165,7 @@ class RxCb : public NimBLECharacteristicCallbacks {
     for (size_t i = 0; i < v.size(); i++)
       if (parser.feed(v.data()[i])) {
         if (parser.control) { queueControl(parser); continue; }
-        f.len = parser.len;
-        memcpy(f.data, parser.data, parser.len);
-        if (xQueueSend(phoneQ, &f, 0) != pdTRUE) queueDrops = queueDrops + 1;
+        queueFrame(parser);
       }
   }
 };
@@ -191,8 +208,18 @@ static void notifyPhone(const uint8_t *d, size_t n) {
   }
 }
 
-static void deliver(const uint8_t *f, size_t len) {
+static size_t controlFrame(uint8_t *out, const char *text) {
+  size_t n = min(strlen(text), CONTROL_MAX);
+  out[0] = 0x46; out[1] = 0x43; out[2] = n >> 8; out[3] = n;
+  memcpy(out + 4, text, n);
+  return n + 4;
+}
+static void deliver(const uint8_t *f, size_t len, bool lora) {
   static uint8_t out[MAX_FRAME + 4];
+  uint8_t via[16];
+  size_t n = controlFrame(via, lora ? "via LoRa" : "via Wi-Fi");
+  if (usbPhone) Serial.write(via, n);
+  if (phoneOn) notifyPhone(via, n);
   out[0] = 0x46; out[1] = 0x4D; out[2] = len >> 8; out[3] = len;
   memcpy(out + 4, f, len);
   if (usbPhone) Serial.write(out, len + 4);
@@ -201,12 +228,6 @@ static void deliver(const uint8_t *f, size_t len) {
 }
 
 // ---- control channel ----
-static size_t controlFrame(uint8_t *out, const char *text) {
-  size_t n = min(strlen(text), CONTROL_MAX);
-  out[0] = 0x46; out[1] = 0x43; out[2] = n >> 8; out[3] = n;
-  memcpy(out + 4, text, n);
-  return n + 4;
-}
 static void answerBle(const char *text) {
   uint8_t b[CONTROL_MAX + 4];
   notifyPhone(b, controlFrame(b, text));
@@ -299,7 +320,7 @@ static void onPacket(bool lora, const uint8_t *d, size_t n, int16_t rssi, int8_t
   } else if (f) {
     say("[%.1f] frame from %04X, %u bytes, completed by %s\n", millis() / 1000.0, src, (unsigned)len, name);
     if (past) past->out(millis());
-    deliver(f, len);
+    deliver(f, len, lora);
   }
 }
 
@@ -417,27 +438,24 @@ static void loraReceive() {
 }
 
 // ---- sending ----
-static TxSlot *newSlot(size_t len, bool viaWifi, bool viaLora) {
+static TxSlot *newSlot(Frame *f) {
   TxSlot *s = &tx[0];
   for (auto &t : tx) {
-    if (!t.used) { s = &t; break; }
+    if (!t.f) { s = &t; break; }
     if ((int32_t)(t.born - s->born) < 0) s = &t;  // all busy: the oldest gives way
   }
-  s->used = true;
+  free(s->f);
+  s->f = f;
   s->id = nextId++;
   s->born = s->wifiNext = s->loraNext = millis();
   s->wifiSent = s->loraSent = 0;
-  s->f.len = len;
-  s->viaWifi = viaWifi;
-  s->viaLora = viaLora;
-  s->test = false;
   return s;
 }
 
 static void acceptFromPhone() {
-  static Frame f;
+  Frame *f;
   while (xQueueReceive(phoneQ, &f, 0) == pdTRUE) {
-    memcpy(newSlot(f.len, true, true)->f.data, f.data, f.len);
+    newSlot(f);
     fromPhone++;
     recent.in(millis());
   }
@@ -447,7 +465,6 @@ static void usbInput() {
   static char line[64];
   static size_t n = 0;
   static FrameParser parser;
-  static Frame f;
   if (usbPhone && millis() - usbHeard > USB_PHONE_MS) usbPhone = false;
   while (Serial.available()) {
     char c = Serial.read();
@@ -459,9 +476,7 @@ static void usbInput() {
         char t[64] = {};
         if (parser.len < sizeof t) { memcpy(t, parser.data, parser.len); runControl(t, answerUsb); }
       } else if (usbPhone) {
-        f.len = parser.len;
-        memcpy(f.data, parser.data, parser.len);
-        if (xQueueSend(phoneQ, &f, 0) != pdTRUE) queueDrops = queueDrops + 1;
+        queueFrame(parser);
       }
       continue;
     }
@@ -472,9 +487,13 @@ static void usbInput() {
     int len = atoi(line + 1);
     if (!strchr("wlb", line[0]) || line[1] != ' ') { runControl(line, answerUsb); continue; }
     if (len < 1 || len > (int)MAX_FRAME) continue;
-    TxSlot *s = newSlot(len, line[0] != 'l', line[0] != 'w');
-    s->test = true;
-    for (int i = 0; i < len; i++) s->f.data[i] = testByte(i, s->id);
+    Frame *f = newFrame(len);
+    if (!f) { say("no memory for a test\n"); continue; }
+    f->wifi = line[0] != 'l';
+    f->lora = line[0] != 'w';
+    f->test = true;
+    TxSlot *s = newSlot(f);
+    for (int i = 0; i < len; i++) f->data[i] = testByte(i, s->id);
     say("TEST SENT id %u, %d bytes, Wi-Fi on air: ping %lu us / full packet %lu us\n", s->id, len, pingAirUs, fullAirUs);
   }
 }
@@ -483,26 +502,26 @@ static void pumpFrames() {
   uint8_t buf[PACKET_MAX];
   TxSlot *oldest = nullptr;
   for (auto &t : tx) {
-    if (!t.used) continue;
-    size_t k = partsOf(t.f.len);
-    if (wifiOk && t.viaWifi && t.wifiSent < k * WIFI_REPEATS && due(t.wifiNext)) {
-      size_t n = buildPart(buf, myId, t.id, t.f.data, t.f.len, t.wifiSent % k, t.test);
+    if (!t.f) continue;
+    size_t k = partsOf(t.f->len);
+    if (wifiOk && t.f->wifi && t.wifiSent < k * WIFI_REPEATS && due(t.wifiNext)) {
+      size_t n = buildPart(buf, myId, t.id, t.f->data, t.f->len, t.wifiSent % k, t.f->test);
       if (wifiSend(buf, n)) t.wifiSent++;
       t.wifiNext = millis() + random(WIFI_GAP_MS / 2, WIFI_GAP_MS * 3 / 2);
     }
     if (t.loraSent == k && (k > LORA_REPEAT_MAX_PARTS || duty.available(millis()) < LORA_REPEAT_MIN_BUDGET_MS)) t.loraSent = k * LORA_REPEATS;
-    bool wifiDone = !wifiOk || !t.viaWifi || t.wifiSent >= k * WIFI_REPEATS;
-    bool loraDone = !loraOk || !t.viaLora || t.loraSent >= k * LORA_REPEATS;
-    if (wifiDone && loraDone) { t.used = false; continue; }
+    bool wifiDone = !wifiOk || !t.f->wifi || t.wifiSent >= k * WIFI_REPEATS;
+    bool loraDone = !loraOk || !t.f->lora || t.loraSent >= k * LORA_REPEATS;
+    if (wifiDone && loraDone) { free(t.f); t.f = nullptr; continue; }
     if (loraDone || !due(t.loraNext)) continue;
     // First copies go before repeats, then the oldest frame first.
-    bool repeat = t.loraSent >= k, bestRepeat = oldest && oldest->loraSent >= partsOf(oldest->f.len);
+    bool repeat = t.loraSent >= k, bestRepeat = oldest && oldest->loraSent >= partsOf(oldest->f->len);
     if (!oldest || (repeat != bestRepeat ? bestRepeat : (int32_t)(t.born - oldest->born) < 0)) oldest = &t;
   }
   // One LoRa packet per pass: it blocks for up to ~1.5 s.
   if (oldest) {
-    size_t k = partsOf(oldest->f.len);
-    size_t n = buildPart(buf, myId, oldest->id, oldest->f.data, oldest->f.len, oldest->loraSent % k, oldest->test);
+    size_t k = partsOf(oldest->f->len);
+    size_t n = buildPart(buf, myId, oldest->id, oldest->f->data, oldest->f->len, oldest->loraSent % k, oldest->f->test);
     if (loraSend(buf, n) && ++oldest->loraSent == k) oldest->loraNext = millis() + random(200, 1000);
   }
 }
@@ -659,7 +678,7 @@ void setup() {
   snprintf(idText, sizeof idText, "%04X", myId);
   control.begin(idText, FIRMWARE, esp_random());
   loadSettings();
-  phoneQ = xQueueCreate(3, sizeof(Frame));
+  phoneQ = xQueueCreate(8, sizeof(Frame *));
   controlQ = xQueueCreate(6, sizeof(ControlText));
   airQ = xQueueCreate(24, sizeof(AirPacket));
   if (isT3) {

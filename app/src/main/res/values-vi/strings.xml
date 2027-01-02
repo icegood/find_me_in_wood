@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Ứng dụng nhắn tin</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">qua thành viên khác</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi đang tắt</string>
     <string name="wifi_direct_needs_location">Vị trí đang tắt: Wi-Fi Direct cần vị trí trên điện thoại này</string>
     <string name="no_lora_node">chưa kết nối thiết bị vô tuyến</string>
+    <string name="no_device_radio">không có thiết bị đã kết nối nào có sóng này</string>
     <string name="cannot_approve">không thể chấp nhận: thiết bị này không có bí mật của mạng</string>
     <string name="approved_compare">đã chấp nhận — so sánh mã %1$s</string>
     <string name="channel_active_network">Mạng đang hoạt động</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Thiết bị vô tuyến</string>
     <string name="lora_auto">tự động: thiết bị tìm thấy đầu tiên</string>
     <string name="choose_node">Chọn thiết bị</string>
+    <string name="add_device">Thêm thiết bị</string>
     <string name="node_hidden_hint">Thiết bị đang được một điện thoại sử dụng sẽ không hiện ở đây.</string>
     <string name="node_connected">đã kết nối</string>
     <string name="node_not_connected">chưa kết nối</string>

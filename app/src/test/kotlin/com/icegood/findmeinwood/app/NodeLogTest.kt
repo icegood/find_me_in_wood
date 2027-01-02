@@ -60,9 +60,10 @@ class NodeLogTest {
 
     @Test
     fun `the linked node shows until the session ends`() {
-        SessionBus.publishNode(NodeInfo("62DE", 2))
-        assertEquals("62DE", SessionBus.node.value?.id)
+        val control = com.icegood.findmeinwood.transport.lora.NodeControl({ 0 }) {}
+        SessionBus.publishDevices(listOf(com.icegood.findmeinwood.transport.lora.DeviceView("a", true, true, NodeInfo("62DE", 2), control)))
+        assertEquals("FMIW-62DE", SessionBus.devices.value.single().name)
         SessionBus.clear()
-        assertNull(SessionBus.node.value)
+        assertTrue(SessionBus.devices.value.isEmpty())
     }
 }

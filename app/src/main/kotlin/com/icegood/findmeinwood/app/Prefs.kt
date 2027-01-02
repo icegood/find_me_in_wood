@@ -9,6 +9,9 @@ import java.util.Base64
 object Prefs {
     private const val FILE = "prefs"
     private const val KEY_LORA_NODE = "lora_node"
+    private const val KEY_DEVICES = "devices"
+    private const val KEY_DEVICE_NAME_PREFIX = "device_name_"
+    private const val KEY_DEVICE_PICKS = "device_picks"
     private const val KEY_CURRENT_UID = "current_uid"
     private const val KEY_CURRENT_NAME = "current_display_name"
     private const val KEY_MY_NAME = "my_display_name"
@@ -36,6 +39,7 @@ object Prefs {
             if (networkIdHex == null) remove(KEY_ACTIVE_NETWORK) else putString(KEY_ACTIVE_NETWORK, networkIdHex)
         }.apply()
 
+    private val picksSerializer = kotlinx.serialization.serializer<Map<String, Map<String, String>>>()
     private val decisionsSerializer = kotlinx.serialization.serializer<Map<String, Map<String, Boolean>>>()
 
     /**
@@ -75,14 +79,32 @@ object Prefs {
             .putLong(KEY_INTERVAL_MS, ms.coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS)).apply()
     }
 
-    fun loraNode(ctx: Context): String? =
-        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_LORA_NODE, null)
-
-    fun setLoraNode(ctx: Context, address: String?) {
-        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().apply {
-            if (address == null) remove(KEY_LORA_NODE) else putString(KEY_LORA_NODE, address)
-        }.apply()
+    /** The radio devices the user added, by address, in order; none = the first one found. */
+    fun devices(ctx: Context): List<String> {
+        val p = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        // Up to v0.3.109 there was one.
+        return p.getString(KEY_DEVICES, null)?.split(',')?.filter { it.isNotEmpty() } ?: listOfNotNull(p.getString(KEY_LORA_NODE, null))
     }
+
+    fun setDevices(ctx: Context, keys: List<String>) =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY_DEVICES, keys.distinct().joinToString(",")).apply()
+
+    /** What a device called itself when last linked: shown while it is away. */
+    fun deviceName(ctx: Context, key: String): String? =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_DEVICE_NAME_PREFIX + key, null)
+
+    fun setDeviceName(ctx: Context, key: String, name: String) =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY_DEVICE_NAME_PREFIX + key, name).apply()
+
+    /** Member (hex) -> transport -> the device picked to carry it; no entry = automatic. */
+    fun devicePicks(ctx: Context): Map<String, Map<String, String>> =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_DEVICE_PICKS, null)
+            ?.let { runCatching { kotlinx.serialization.json.Json.decodeFromString(picksSerializer, it) }.getOrNull() }
+            .orEmpty()
+
+    fun setDevicePicks(ctx: Context, picks: Map<String, Map<String, String>>) =
+        ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+            .putString(KEY_DEVICE_PICKS, kotlinx.serialization.json.Json.encodeToString(picksSerializer, picks)).apply()
 
     /**
      * FR-8.3: the owner needs the network secret to seal it for approved joiners. Kept in

@@ -514,6 +514,31 @@ class LinkNegotiatorTest {
         a.onFrame(idB, BLUETOOTH, true, LinkCtl(offers = theirs, acks = listOf(legacy)))
         assertEquals(listOf(BLUETOOTH, WIFI_DIRECT), a.all().single().agreed)
     }
+
+    @Test
+    fun `the device's Wi-Fi is agreed apart from its LoRa and comes before it`() {
+        val both = listOf(LinkOffer(BLUETOOTH), LinkOffer(LORA), LinkOffer(TransportId.WIFI_LONG))
+        a.setOffers(both); b.setOffers(both)
+        exchange()
+        a.allow(idB, TransportId.WIFI_LONG, true); a.allow(idB, BLUETOOTH, false); a.allow(idB, LORA, false)
+        b.confirm(idA)
+        repeat(2) { exchange() }
+        assertEquals(listOf(TransportId.WIFI_LONG), a.all().single().agreed)
+        assertEquals(TransportId.WIFI_LONG, b.link(idA))
+        assertEquals(setOf(TransportId.WIFI_LONG), a.radios())
+        b.onFrame(idA, TransportId.WIFI_LONG, true, null)
+        assertTrue(TransportId.WIFI_LONG in b.all().single().heard)
+    }
+
+    @Test
+    fun `a member that cannot tell its device's radios apart is heard over LoRa`() {
+        a.setOffers(listOf(LinkOffer(BLUETOOTH), LinkOffer(LORA), LinkOffer(TransportId.WIFI_LONG)))
+        b.setOffers(listOf(LinkOffer(BLUETOOTH), LinkOffer(LORA)))
+        exchange()
+        now += 10 * beacon
+        a.onFrame(idB, TransportId.WIFI_LONG, true, null)
+        assertEquals(listOf(LORA), a.all().single().heard)
+    }
 }
 
 class WifiDirectSecretTest {

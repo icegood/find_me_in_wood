@@ -17,7 +17,7 @@ class TransportTypesTest {
     @Test
     fun `all transports ids and radio states exist`() {
         assertEquals(
-            setOf("WIFI_DIRECT", "BLUETOOTH", "LORA", "INTERNET", "SMS"),
+            setOf("WIFI_DIRECT", "BLUETOOTH", "LORA", "INTERNET", "SMS", "WIFI_LONG"),
             TransportId.entries.map { it.name }.toSet(),
         )
         assertEquals(

@@ -1,6 +1,15 @@
 package com.icegood.findmeinwood.core.model
 
-enum class TransportId { WIFI_DIRECT, BLUETOOTH, LORA, INTERNET, SMS }
+/** [LORA] and [WIFI_LONG] (Wi-Fi Long Range) are radios of a device linked to the phone, the others the phone's own. */
+enum class TransportId {
+    WIFI_DIRECT, BLUETOOTH, LORA, INTERNET, SMS, WIFI_LONG;
+
+    /**
+     * Every app version knows it. An older app fails on a whole message naming one it does not
+     * know: the others go by name in fields it skips ([LinkCtl.forWire]), or not at all.
+     */
+    val inEveryApp: Boolean get() = this != WIFI_LONG
+}
 
 /** Explicit UI theme: follow the system, or force light / dark regardless of it. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -86,7 +95,12 @@ data class LinkStatus(
     val fix: LinkFix? = null,
     /** What a peer needs to reach us on [transport] (SMS: our number). */
     val addr: String? = null,
+    /** This phone's devices that have such a radio: any of them can carry the link. */
+    val devices: List<LinkDevice> = emptyList(),
 )
+
+/** A device of this phone as a carrier of a link: [key] is its address, [name] what people see. */
+data class LinkDevice(val key: String, val name: String, val ready: Boolean)
 
 /**
  * LNP/3 handshake: the transports this user allowed for one peer, bound to both addresses
@@ -102,6 +116,8 @@ data class LinkAck(
     val t: List<TransportId>? = null,
     /** The [h] of the peer's last ack received here; null = none yet. */
     val e: Int? = null,
+    /** On the wire: allowed transports an older app does not know, by name. */
+    val x: List<String> = emptyList(),
 )
 
 /** LNP/3: the transport selected for the link with one peer (within the agreed set). */
@@ -113,6 +129,10 @@ data class LinkSel(
     /** Per-pair selection counter: the higher one is current; equal: lower member id wins. */
     val e: Int,
 )
+
+/** [LinkSel] on the wire for a transport an older app does not know. */
+@kotlinx.serialization.Serializable
+data class LinkSelNamed(val p: ByteArray, val t: String, val e: Int)
 
 /** Who hosts the pair's Wi-Fi Direct group, picked by one of the two (FR-3.5b). */
 @kotlinx.serialization.Serializable
@@ -150,7 +170,32 @@ data class LinkCtl(
      * host's group meet there, relayed by the host, and need no group of their own.
      */
     val hubs: List<LinkHub> = emptyList(),
-)
+    /** On the wire: offers and selections of transports an older app does not know, by name. */
+    val xOffers: List<String> = emptyList(),
+    val xSel: List<LinkSelNamed> = emptyList(),
+) {
+    /** As sent: what an older app cannot read moved to the fields it skips. */
+    fun forWire(): LinkCtl = copy(
+        offers = offers.filter { it.t.inEveryApp },
+        xOffers = offers.filter { !it.t.inEveryApp }.map { it.t.name },
+        acks = acks.map { a ->
+            a.copy(t = a.t?.filter { it.inEveryApp }, x = a.t.orEmpty().filter { !it.inEveryApp }.map { it.name })
+        },
+        sel = sel.filter { it.t.inEveryApp },
+        xSel = sel.filter { !it.t.inEveryApp }.map { LinkSelNamed(it.p, it.t.name, it.e) },
+    )
+
+    /** The reverse of [forWire]; a name this app does not know is left out. */
+    fun fromWire(): LinkCtl = copy(
+        offers = offers + xOffers.mapNotNull(::known).map { LinkOffer(it) },
+        xOffers = emptyList(),
+        acks = acks.map { a -> a.copy(t = a.t?.plus(a.x.mapNotNull(::known)), x = emptyList()) },
+        sel = sel + xSel.mapNotNull { s -> known(s.t)?.let { LinkSel(s.p, it, s.e) } },
+        xSel = emptyList(),
+    )
+
+    private fun known(name: String) = TransportId.entries.firstOrNull { it.name == name }
+}
 
 /** A Wi-Fi Direct group the sender is in for sure: a pair whose host was picked, or an owner's pair. */
 @kotlinx.serialization.Serializable

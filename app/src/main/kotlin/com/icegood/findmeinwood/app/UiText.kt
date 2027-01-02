@@ -3,6 +3,7 @@ package com.icegood.findmeinwood.app
 import android.content.Context
 import com.icegood.findmeinwood.core.model.TransportId
 import com.icegood.findmeinwood.transport.api.RadioState
+import com.icegood.findmeinwood.transport.lora.RadioDevices
 
 /** Plain-language status strings for the screens, from the app's string resources. */
 internal object UiText {
@@ -11,6 +12,7 @@ internal object UiText {
             TransportId.BLUETOOTH -> R.string.transport_bluetooth
             TransportId.WIFI_DIRECT -> R.string.transport_wifi_direct
             TransportId.LORA -> R.string.transport_lora
+            TransportId.WIFI_LONG -> R.string.transport_wifi_long
             TransportId.INTERNET -> R.string.transport_messenger
             TransportId.SMS -> R.string.transport_sms
         },
@@ -31,12 +33,12 @@ internal object UiText {
     )
 
     /**
-     * One line per radio, Bluetooth first. LoRa (optional external node) is only listed once
-     * it works, so a missing node is not an error; the messenger carrier is not a radio.
+     * One line per radio, Bluetooth first. Those of a device (optional) are only listed once
+     * they work, so a missing device is not an error; the messenger carrier is not a radio.
      */
     fun radios(ctx: Context, states: Map<TransportId, RadioState>): List<String> =
         states.entries
-            .filter { (t, s) -> t != TransportId.INTERNET && t != TransportId.SMS && (t != TransportId.LORA || s == RadioState.READY) }
+            .filter { (t, s) -> t != TransportId.INTERNET && t != TransportId.SMS && (t !in RadioDevices.CHANNELS || s == RadioState.READY) }
             .sortedBy { it.key.ordinal.let { o -> if (it.key == TransportId.BLUETOOTH) -1 else o } }
             .map { (t, s) -> ctx.getString(R.string.radio_line, name(ctx, t), state(ctx, s)) }
 

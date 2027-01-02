@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">藍牙</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">通訊應用程式</string>
     <string name="transport_sms">簡訊</string>
     <string name="via_other_members">經由其他成員</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi 已關閉</string>
     <string name="wifi_direct_needs_location">定位已關閉：本機的 Wi-Fi Direct 需要開啟定位</string>
     <string name="no_lora_node">未連接無線電裝置</string>
+    <string name="no_device_radio">已連接的裝置都沒有這種無線電</string>
     <string name="cannot_approve">無法核准：這部裝置沒有網路密鑰</string>
     <string name="approved_compare">已核准 — 請核對代碼 %1$s</string>
     <string name="channel_active_network">使用中的網路</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">無線電裝置</string>
     <string name="lora_auto">自動：最先找到的裝置</string>
     <string name="choose_node">選擇裝置</string>
+    <string name="add_device">新增裝置</string>
     <string name="node_hidden_hint">正由手機使用的裝置不會顯示在這裡。</string>
     <string name="node_connected">已連線</string>
     <string name="node_not_connected">未連線</string>

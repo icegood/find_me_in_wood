@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Месинџер</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">преко других чланова</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi је искључен</string>
     <string name="wifi_direct_needs_location">Локација је искључена: Wi-Fi Direct је треба на овом телефону</string>
     <string name="no_lora_node">ниједан радио-уређај није повезан</string>
+    <string name="no_device_radio">ниједан повезани уређај нема овај радио</string>
     <string name="cannot_approve">не може да се прихвати: овај уређај нема тајну мреже</string>
     <string name="approved_compare">прихваћено — упоредите код %1$s</string>
     <string name="channel_active_network">Активна мрежа</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Радио-уређај</string>
     <string name="lora_auto">аутоматски: први пронађени</string>
     <string name="choose_node">Изабери уређај</string>
+    <string name="add_device">Додај уређај</string>
     <string name="node_hidden_hint">Уређај који користи неки телефон овде се не приказује.</string>
     <string name="node_connected">повезан</string>
     <string name="node_not_connected">није повезан</string>

@@ -10,10 +10,10 @@ object PayloadCodec {
     private val lenient = Cbor { ignoreUnknownKeys = true }
 
     fun encode(payload: BeaconPayload): ByteArray =
-        Cbor.encodeToByteArray(BeaconPayload.serializer(), payload)
+        Cbor.encodeToByteArray(BeaconPayload.serializer(), payload.copy(link = payload.link?.forWire()))
 
     fun decode(bytes: ByteArray): BeaconPayload =
-        lenient.decodeFromByteArray(BeaconPayload.serializer(), bytes)
+        lenient.decodeFromByteArray(BeaconPayload.serializer(), bytes).let { it.copy(link = it.link?.fromWire()) }
 
     fun encodeHello(payload: HelloPayload): ByteArray = Cbor.encodeToByteArray(HelloPayload.serializer(), payload)
 

@@ -90,6 +90,8 @@
     <string name="via_bluetooth">Bluetooth</string>
     <string name="via_wifi_direct">Wi-Fi Direct</string>
     <string name="via_lora">LoRa</string>
+    <string name="via_wifi_long">Wi-Fi Long Range</string>
+    <string name="device_auto">automaatne: esimene leitud</string>
     <string name="via_sms">SMS</string>
     <string name="via_messenger">sõnumirakendus</string>
     <string name="age_s">%1$d s</string>

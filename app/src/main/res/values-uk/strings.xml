@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Месенджер</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">через інших учасників</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi вимкнено</string>
     <string name="wifi_direct_needs_location">Геолокацію вимкнено: Wi-Fi Direct на цьому телефоні без неї не працює</string>
     <string name="no_lora_node">радіопристрій не під’єднано</string>
+    <string name="no_device_radio">жоден під’єднаний пристрій не має такого радіо</string>
     <string name="cannot_approve">не вдається прийняти: на цьому пристрої немає секрету мережі</string>
     <string name="approved_compare">прийнято — порівняйте код %1$s</string>
     <string name="channel_active_network">Активна мережа</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Радіопристрій</string>
     <string name="lora_auto">автоматично: перший знайдений</string>
     <string name="choose_node">Вибрати пристрій</string>
+    <string name="add_device">Додати пристрій</string>
     <string name="node_hidden_hint">Пристрій, яким уже користується телефон, тут не видно.</string>
     <string name="node_connected">під’єднано</string>
     <string name="node_not_connected">не під’єднано</string>

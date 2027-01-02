@@ -216,6 +216,11 @@ frame is encrypted and authenticated with the network's key.
   settings (name, value, limits, unit), e.g. LoRa power; the app shows them and the node keeps them.
   Signal (now, average, lowest) and frames in/out of the last X minutes show in the app and on the node's
   display; X is such a setting, 10 by default.
+- FR-7.9 A phone may have several devices linked at once. Each says which radios it has (LoRa, Wi-Fi Long
+  Range) and every working one is a transport members allow and select like the phone's own (FR-3.5).
+  Members agree on the radio; which of their own devices carries it, per member, each user picks for
+  themselves (automatic: the first that has it). The device's Bluetooth is for its phone only. Devices that
+  cannot send on one radio alone (firmware below 7) are one LoRa transport.
 - FR-7.8 Debug builds read the node's own log into the link log. Members pass its events to the master as an
   encrypted payload without positions, at most once per 5 min, so the master's log covers every node.
 

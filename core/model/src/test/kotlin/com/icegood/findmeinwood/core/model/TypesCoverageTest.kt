@@ -9,7 +9,8 @@ import kotlin.test.assertNull
 class TypesCoverageTest {
     @Test
     fun `transport id and join policy enumerations`() {
-        assertEquals(5, TransportId.entries.size)
+        assertEquals(6, TransportId.entries.size)
+        assertEquals(listOf(TransportId.WIFI_LONG), TransportId.entries.filter { !it.inEveryApp })
         assertEquals(listOf(JoinPolicy.PRIVATE), JoinPolicy.entries, "one join policy (FR-2.1)")
     }
 

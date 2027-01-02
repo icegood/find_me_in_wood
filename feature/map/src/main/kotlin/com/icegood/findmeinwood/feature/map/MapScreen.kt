@@ -860,9 +860,11 @@ fun PeerList(
     linkStatuses: List<com.icegood.findmeinwood.core.model.LinkStatus> = emptyList(),
     onLinkFix: ((com.icegood.findmeinwood.core.model.LinkFix) -> Unit)? = null,
     onPickHost: ((MemberId, Boolean) -> Unit)? = null,
+    devicePicks: (MemberId, com.icegood.findmeinwood.core.model.TransportId) -> String? = { _, _ -> null },
+    onPickDevice: ((MemberId, com.icegood.findmeinwood.core.model.TransportId, String?) -> Unit)? = null,
 ) {
     val me = rememberDeviceFix(LocalContext.current)?.location
-    PeerList(peers, me, modifier, findTarget, onFind, emptyText, onRename, onSelectLink, onAllowLink, linkStatuses, onLinkFix, onPickHost)
+    PeerList(peers, me, modifier, findTarget, onFind, emptyText, onRename, onSelectLink, onAllowLink, linkStatuses, onLinkFix, onPickHost, devicePicks, onPickDevice)
 }
 
 /** FR-6.4: mapless alternative — distance and bearing to each peer. */
@@ -886,6 +888,9 @@ fun PeerList(
     onLinkFix: ((com.icegood.findmeinwood.core.model.LinkFix) -> Unit)? = null,
     /** This user picks who hosts the pair's Wi-Fi Direct group (true = this phone). */
     onPickHost: ((MemberId, Boolean) -> Unit)? = null,
+    /** The device of this phone picked to carry a transport to a member; null = automatic. */
+    devicePicks: (MemberId, com.icegood.findmeinwood.core.model.TransportId) -> String? = { _, _ -> null },
+    onPickDevice: ((MemberId, com.icegood.findmeinwood.core.model.TransportId, String?) -> Unit)? = null,
 ) {
     val ps by peers.collectAsState()
     val ctx = LocalContext.current
@@ -928,7 +933,7 @@ fun PeerList(
                     TextButton(onClick = { onFind(peer.memberId) }) { Text(stringResource(R.string.find)) }
                 }
             }
-            LinkRow(peer, ps, onSelectLink, onAllowLink, linkStatuses, onLinkFix, onPickHost)
+            LinkRow(peer, ps, onSelectLink, onAllowLink, linkStatuses, onLinkFix, onPickHost, devicePicks, onPickDevice)
         }
     }
     renaming?.let { peer ->
@@ -1003,6 +1008,9 @@ private fun LinkRow(
     statuses: List<com.icegood.findmeinwood.core.model.LinkStatus>,
     onFix: ((com.icegood.findmeinwood.core.model.LinkFix) -> Unit)?,
     onPickHost: ((MemberId, Boolean) -> Unit)? = null,
+    /** The device of this phone picked to carry a transport to a member; null = automatic. */
+    devicePicks: (MemberId, com.icegood.findmeinwood.core.model.TransportId) -> String? = { _, _ -> null },
+    onPickDevice: ((MemberId, com.icegood.findmeinwood.core.model.TransportId, String?) -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val them = peer.nickname ?: stringResource(R.string.them)
@@ -1076,6 +1084,21 @@ private fun LinkRow(
                         // Tapping an agreed transport selects it for the pair at once.
                         onClick = { if (agreed && onSelect != null) { open = false; onSelect(peer.memberId, t) } },
                     )
+                    // Which of this phone's devices carries it: a pick only where there is a choice.
+                    deviceChoices(statuses, t, devicePicks(peer.memberId, t)).forEach { c ->
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = {
+                                Text(
+                                    (if (c.picked) "✓ " else "") + (c.device?.name ?: stringResource(R.string.device_auto)),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (c.device?.ready == false) Color.Gray else Color.Unspecified,
+                                    modifier = Modifier.padding(start = 24.dp),
+                                )
+                            },
+                            enabled = c.selectable && onPickDevice != null,
+                            onClick = { onPickDevice?.invoke(peer.memberId, t, c.device?.key) },
+                        )
+                    }
                 }
                 // FR-3.5b: either of the pair may swap who hosts their Wi-Fi Direct group.
                 if (onPickHost != null) wifiDirectHostLine(peer, peers)?.let { h ->
@@ -1237,6 +1260,23 @@ private fun TransportDecision(
     }
 }
 
+/** One line under a transport: a device of this phone that can carry it ([device] null = automatic). */
+internal data class DeviceChoice(val device: com.icegood.findmeinwood.core.model.LinkDevice?, val picked: Boolean, val selectable: Boolean)
+
+/** With one device just its name; with more "automatic" and each; a picked one that is away stays listed. */
+internal fun deviceChoices(
+    statuses: List<com.icegood.findmeinwood.core.model.LinkStatus>,
+    t: com.icegood.findmeinwood.core.model.TransportId,
+    pick: String?,
+): List<DeviceChoice> {
+    val linked = statuses.firstOrNull { it.transport == t }?.devices.orEmpty()
+    val away = pick?.takeIf { p -> linked.none { it.key == p } }
+        ?.let { com.icegood.findmeinwood.core.model.LinkDevice(it, it, ready = false) }
+    val all = linked + listOfNotNull(away)
+    if (all.size < 2 && pick == null) return all.map { DeviceChoice(it, picked = false, selectable = false) }
+    return listOf(DeviceChoice(null, pick == null, true)) + all.map { DeviceChoice(it, it.key == pick, true) }
+}
+
 /**
  * The supported links this member cannot be reached on, with why: off or not set up on
  * this phone, or not offered by them. Notes such as satellite (carried by SMS) come last.
@@ -1277,6 +1317,7 @@ internal fun viaLabel(ctx: Context, t: com.icegood.findmeinwood.core.model.Trans
         com.icegood.findmeinwood.core.model.TransportId.BLUETOOTH -> R.string.via_bluetooth
         com.icegood.findmeinwood.core.model.TransportId.WIFI_DIRECT -> R.string.via_wifi_direct
         com.icegood.findmeinwood.core.model.TransportId.LORA -> R.string.via_lora
+        com.icegood.findmeinwood.core.model.TransportId.WIFI_LONG -> R.string.via_wifi_long
         com.icegood.findmeinwood.core.model.TransportId.SMS -> R.string.via_sms
         com.icegood.findmeinwood.core.model.TransportId.INTERNET -> R.string.via_messenger
     },

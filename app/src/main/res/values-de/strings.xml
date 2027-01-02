@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Messenger</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">über andere Mitglieder</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">WLAN ist aus</string>
     <string name="wifi_direct_needs_location">Standort ist aus: Wi-Fi Direct braucht ihn auf diesem Telefon</string>
     <string name="no_lora_node">kein Funkgerät verbunden</string>
+    <string name="no_device_radio">kein verbundenes Gerät hat dieses Funkmodul</string>
     <string name="cannot_approve">Annahme nicht möglich: dieses Gerät hat das Netzwerkgeheimnis nicht</string>
     <string name="approved_compare">angenommen — Code %1$s vergleichen</string>
     <string name="channel_active_network">Aktives Netzwerk</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Funkgerät</string>
     <string name="lora_auto">automatisch: das erste gefundene</string>
     <string name="choose_node">Gerät auswählen</string>
+    <string name="add_device">Gerät hinzufügen</string>
     <string name="node_hidden_hint">Ein Gerät, das gerade ein Telefon nutzt, erscheint hier nicht.</string>
     <string name="node_connected">verbunden</string>
     <string name="node_not_connected">nicht verbunden</string>

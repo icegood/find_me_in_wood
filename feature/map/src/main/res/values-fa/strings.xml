@@ -90,6 +90,8 @@
     <string name="via_bluetooth">بلوتوث</string>
     <string name="via_wifi_direct">Wi-Fi Direct</string>
     <string name="via_lora">LoRa</string>
+    <string name="via_wifi_long">Wi-Fi Long Range</string>
+    <string name="device_auto">خودکار: نخستین دستگاه یافت‌شده</string>
     <string name="via_sms">پیامک</string>
     <string name="via_messenger">پیام‌رسان</string>
     <string name="age_s">%1$d ثانیه</string>

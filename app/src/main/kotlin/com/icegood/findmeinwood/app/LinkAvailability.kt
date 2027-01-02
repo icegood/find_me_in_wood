@@ -1,11 +1,11 @@
 package com.icegood.findmeinwood.app
 
 import android.content.Context
+import com.icegood.findmeinwood.core.model.LinkDevice
 import com.icegood.findmeinwood.core.model.LinkFix
 import com.icegood.findmeinwood.core.model.LinkOffer
 import com.icegood.findmeinwood.core.model.LinkStatus
 import com.icegood.findmeinwood.core.model.TransportId
-import com.icegood.findmeinwood.transport.api.RadioState
 
 /**
  * Every supported link on this phone, usable or greyed with the reason.
@@ -17,7 +17,10 @@ internal object LinkAvailability {
         val wifiOn: Boolean,
         /** Location switched on (Wi-Fi Direct needs it up to Android 12). */
         val locationOn: Boolean = true,
-        val lora: RadioState?,
+        /** This phone's linked devices per radio of theirs. */
+        val devices: Map<TransportId, List<LinkDevice>>,
+        /** Some device is linked, whatever radios it has. */
+        val deviceLinked: Boolean = devices.values.any { it.isNotEmpty() },
         val phoneNumber: String,
         val smsPermitted: Boolean,
         val sdk: Int,
@@ -41,7 +44,17 @@ internal object LinkAvailability {
         }
         val bt = s(R.string.transport_bluetooth)
         val wd = s(R.string.transport_wifi_direct)
-        val lora = s(R.string.transport_lora)
+        fun device(label: Int, t: TransportId): LinkStatus {
+            val with = i.devices[t].orEmpty()
+            return LinkStatus(
+                s(label), t, devices = with,
+                reason = when {
+                    with.isNotEmpty() -> null
+                    i.deviceLinked -> s(R.string.no_device_radio)
+                    else -> s(R.string.no_lora_node)
+                },
+            )
+        }
         return listOf(
             if (i.bluetoothOn) LinkStatus(bt, TransportId.BLUETOOTH)
             else LinkStatus(bt, TransportId.BLUETOOTH, s(R.string.bluetooth_is_off), LinkFix.TURN_ON_BLUETOOTH),
@@ -52,8 +65,8 @@ internal object LinkAvailability {
                     LinkStatus(wd, TransportId.WIFI_DIRECT, s(R.string.wifi_direct_needs_location), LinkFix.TURN_ON_LOCATION)
                 else -> LinkStatus(wd, TransportId.WIFI_DIRECT)
             },
-            if (i.lora == RadioState.READY) LinkStatus(lora, TransportId.LORA)
-            else LinkStatus(lora, TransportId.LORA, s(R.string.no_lora_node)),
+            device(R.string.transport_wifi_long, TransportId.WIFI_LONG),
+            device(R.string.transport_lora, TransportId.LORA),
             sms,
             LinkStatus(
                 s(R.string.satellite), null,

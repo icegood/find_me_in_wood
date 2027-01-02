@@ -547,19 +547,23 @@ class LinkAvailabilityTest {
     private val ctx = EnglishTexts.context
 
     private val all = LinkAvailability.Inputs(
-        bluetoothOn = true, wifiOn = true, lora = com.icegood.findmeinwood.transport.api.RadioState.READY,
+        bluetoothOn = true, wifiOn = true, devices = mapOf(
+            com.icegood.findmeinwood.core.model.TransportId.WIFI_LONG to listOf(com.icegood.findmeinwood.core.model.LinkDevice("a", "FMIW-62DE", true)),
+            com.icegood.findmeinwood.core.model.TransportId.LORA to listOf(com.icegood.findmeinwood.core.model.LinkDevice("a", "FMIW-62DE", true)),
+        ),
         phoneNumber = " +380001 ", smsPermitted = true, sdk = 35, onSatellite = false,
     )
 
     @Test
     fun `every supported link is listed, the usable ones are offered`() {
         val s = LinkAvailability.statuses(ctx, all)
-        assertEquals(listOf("Bluetooth", "Wi-Fi Direct", "LoRa", "SMS", "Satellite"), s.map { it.label })
+        assertEquals(listOf("Bluetooth", "Wi-Fi Direct", "Wi-Fi Long Range", "LoRa", "SMS", "Satellite"), s.map { it.label })
         val offers = LinkAvailability.offers(s)
         assertEquals(
             listOf(
                 com.icegood.findmeinwood.core.model.TransportId.BLUETOOTH,
                 com.icegood.findmeinwood.core.model.TransportId.WIFI_DIRECT,
+                com.icegood.findmeinwood.core.model.TransportId.WIFI_LONG,
                 com.icegood.findmeinwood.core.model.TransportId.LORA,
                 com.icegood.findmeinwood.core.model.TransportId.SMS,
             ),
@@ -572,12 +576,13 @@ class LinkAvailabilityTest {
 
     @Test
     fun `unusable links are kept, greyed with the reason and the fix`() {
-        val s = LinkAvailability.statuses(ctx, all.copy(bluetoothOn = false, wifiOn = false, lora = null, phoneNumber = "", sdk = 29))
+        val s = LinkAvailability.statuses(ctx, all.copy(bluetoothOn = false, wifiOn = false, devices = emptyMap(), deviceLinked = false, phoneNumber = "", sdk = 29))
         assertTrue(LinkAvailability.offers(s).isEmpty())
         assertEquals(
             listOf(
                 com.icegood.findmeinwood.core.model.LinkFix.TURN_ON_BLUETOOTH,
                 com.icegood.findmeinwood.core.model.LinkFix.TURN_ON_WIFI,
+                null,
                 null,
                 com.icegood.findmeinwood.core.model.LinkFix.SET_PHONE_NUMBER,
                 null,
@@ -585,11 +590,14 @@ class LinkAvailabilityTest {
             s.map { it.fix },
         )
         assertEquals("no radio device connected", s[2].reason)
-        assertEquals("not supported before Android 15", s[4].reason)
+        assertEquals("not supported before Android 15", s[5].reason)
+        val loraOnly = LinkAvailability.statuses(ctx, all.copy(devices = all.devices - com.icegood.findmeinwood.core.model.TransportId.WIFI_LONG))
+        assertEquals(listOf("no connected device has this radio", null), loraOnly.slice(2..3).map { it.reason })
+        assertEquals("FMIW-62DE", loraOnly[3].devices.single().name)
         val noPerm = LinkAvailability.statuses(ctx, all.copy(smsPermitted = false))
-        assertEquals(com.icegood.findmeinwood.core.model.LinkFix.ALLOW_SMS, noPerm[3].fix)
-        assertEquals("goes by SMS: set SMS up first", noPerm[4].reason)
         assertEquals(com.icegood.findmeinwood.core.model.LinkFix.ALLOW_SMS, noPerm[4].fix)
+        assertEquals("goes by SMS: set SMS up first", noPerm[5].reason)
+        assertEquals(com.icegood.findmeinwood.core.model.LinkFix.ALLOW_SMS, noPerm[5].fix)
     }
 
     @Test

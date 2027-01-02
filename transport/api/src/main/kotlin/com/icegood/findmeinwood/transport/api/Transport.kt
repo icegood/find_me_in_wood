@@ -98,6 +98,9 @@ interface Transport {
      */
     suspend fun relay(wireFrame: ByteArray, except: String): SendResult? = null
 
+    /** Frames that came in on [source], another radio, are relayed here. */
+    fun relaysFrom(source: TransportId): Boolean = true
+
     /**
      * Network info to advertise to new people (BleAdvert.Info bytes), or null to stop
      * being findable. Members reach each other either way.

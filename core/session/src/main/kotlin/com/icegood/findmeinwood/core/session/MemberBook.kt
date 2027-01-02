@@ -91,7 +91,8 @@ class MemberBook(
 
     /** Publishes this phone's own card when its name or offers changed. */
     @Synchronized
-    fun updateMyCard(name: String?, offers: List<LinkOffer>, now: Long): Boolean {
+    fun updateMyCard(name: String?, myOffers: List<LinkOffer>, now: Long): Boolean {
+        val offers = myOffers.filter { it.t.inEveryApp } // any member may have an older app
         val cur = cards[myId]
         if (cur != null && cur.name == name && cur.offers == offers && cur.box.contentEquals(myBox)) return false
         cards[myId] = sign(MemberCard(myId.bytes, me.public.encoded, name, offers, now, box = myBox))

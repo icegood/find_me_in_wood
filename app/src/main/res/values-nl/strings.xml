@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Messenger</string>
     <string name="transport_sms">Sms</string>
     <string name="via_other_members">via andere leden</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wifi staat uit</string>
     <string name="wifi_direct_needs_location">Locatie staat uit: Wi-Fi Direct heeft die nodig op deze telefoon</string>
     <string name="no_lora_node">geen radioapparaat verbonden</string>
+    <string name="no_device_radio">geen verbonden apparaat heeft deze radio</string>
     <string name="cannot_approve">kan niet toelaten: dit apparaat heeft het netwerkgeheim niet</string>
     <string name="approved_compare">toegelaten — vergelijk code %1$s</string>
     <string name="channel_active_network">Actief netwerk</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Radioapparaat</string>
     <string name="lora_auto">automatisch: het eerste dat wordt gevonden</string>
     <string name="choose_node">Apparaat kiezen</string>
+    <string name="add_device">Apparaat toevoegen</string>
     <string name="node_hidden_hint">Een apparaat dat door een telefoon wordt gebruikt, staat hier niet.</string>
     <string name="node_connected">verbonden</string>
     <string name="node_not_connected">niet verbonden</string>

@@ -805,7 +805,7 @@ class SessionManager(
             val relayed = f.copy(ttl = (f.ttl - 1u).toUByte())
             val wire = FrameCodec.encode(relayed)
             routed().filter { only == null || it.id in only }.forEach { t ->
-                if (t.id != source) t.send(wire) else if (link != null) t.relay(wire, except = link)
+                if (t.id != source) { if (t.relaysFrom(source)) t.send(wire) } else if (link != null) t.relay(wire, except = link)
             }
             bump { it.copy(relayed = it.relayed + 1) }
         }

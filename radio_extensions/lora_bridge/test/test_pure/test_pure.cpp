@@ -89,6 +89,20 @@ void parser_tells_control_from_frames() {
   TEST_ASSERT_TRUE(p.idle());
 }
 
+void parser_tells_the_radio_a_frame_is_for() {
+  FrameParser p;
+  int want[][2] = {{1, 1}, {1, 0}, {0, 1}};
+  int i = 0;
+  for (uint8_t kind : {0x4D, 0x4C, 0x57}) {
+    bool whole = false;
+    for (uint8_t b : {(uint8_t)0x46, kind, (uint8_t)0, (uint8_t)1, (uint8_t)9}) whole = p.feed(b);
+    TEST_ASSERT_TRUE(whole);
+    TEST_ASSERT_FALSE(p.control);
+    TEST_ASSERT_EQUAL(want[i][0], p.lora);
+    TEST_ASSERT_EQUAL(want[i++][1], p.wifi);
+  }
+}
+
 void control_describes_and_changes_settings() {
   static LogRing log;
   Setting s[] = {{"lora_power", "dBm", 2, 10, 2}, {"wifi_power", "dBm", 2, 18, 18}};
@@ -227,6 +241,7 @@ int main() {
   RUN_TEST(malformed_parts_are_ignored);
   RUN_TEST(peers_found_lost_found);
   RUN_TEST(parser_tells_control_from_frames);
+  RUN_TEST(parser_tells_the_radio_a_frame_is_for);
   RUN_TEST(control_describes_and_changes_settings);
   RUN_TEST(log_is_read_in_pieces_and_restarts_after_a_reboot);
   RUN_TEST(recent_counts_only_the_window);

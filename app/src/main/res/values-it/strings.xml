@@ -4,6 +4,7 @@
     <string name="transport_bluetooth">Bluetooth</string>
     <string name="transport_wifi_direct">Wi-Fi Direct</string>
     <string name="transport_lora">LoRa</string>
+    <string name="transport_wifi_long">Wi-Fi Long Range</string>
     <string name="transport_messenger">Messaggistica</string>
     <string name="transport_sms">SMS</string>
     <string name="via_other_members">tramite altri membri</string>
@@ -37,6 +38,7 @@
     <string name="wifi_is_off">Wi-Fi spento</string>
     <string name="wifi_direct_needs_location">La posizione è disattivata: Wi-Fi Direct ne ha bisogno su questo telefono</string>
     <string name="no_lora_node">nessun dispositivo radio collegato</string>
+    <string name="no_device_radio">nessun dispositivo collegato ha questa radio</string>
     <string name="cannot_approve">impossibile accettare: questo dispositivo non ha il segreto della rete</string>
     <string name="approved_compare">accettato — confronta il codice %1$s</string>
     <string name="channel_active_network">Rete attiva</string>
@@ -187,6 +189,7 @@
     <string name="lora_node">Dispositivo radio</string>
     <string name="lora_auto">automatico: il primo trovato</string>
     <string name="choose_node">Scegli dispositivo</string>
+    <string name="add_device">Aggiungi dispositivo</string>
     <string name="node_hidden_hint">Un dispositivo in uso da un telefono non compare qui.</string>
     <string name="node_connected">collegato</string>
     <string name="node_not_connected">non collegato</string>
