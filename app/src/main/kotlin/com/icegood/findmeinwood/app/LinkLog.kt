@@ -55,7 +55,7 @@ internal class LinkLog private constructor(private val out: OutputStream, val fi
             fields()
         }
         val line = entry.toString()
-        LogBook.add(LogBook.kindOf(entry), now, LogBook.readable(entry))
+        LogBook.add(now, entry)
         runCatching {
             out.write((line + "\n").toByteArray())
             out.flush()

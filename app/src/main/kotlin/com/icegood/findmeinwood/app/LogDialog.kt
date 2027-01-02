@@ -1,5 +1,6 @@
 package com.icegood.findmeinwood.app
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -21,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,15 +46,20 @@ import java.util.Locale
 internal fun LogDialog(onDismiss: () -> Unit) {
     var kind by remember { mutableStateOf(LogBook.Kind.NODE) }
     var filter by remember { mutableStateOf("") }
+    val peers by SessionBus.peers.collectAsState()
+    val names = peers.values.associate { p -> p.memberId.bytes.take(4).joinToString("") { "%02x".format(it) } to p.nickname }
+    var member by remember { mutableStateOf<String?>(null) }
+    var general by remember { mutableStateOf(false) }
+    val about = member?.let { LogBook.About(it, names.keys - it, general) }
     var lines by remember { mutableStateOf(emptyList<LogBook.Line>()) }
     val list = rememberLazyListState()
     val clock = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
-    LaunchedEffect(kind, filter) {
+    LaunchedEffect(kind, filter, about) {
         list.scrollToItem(0)
         while (true) {
             // Follows new lines at the top; scrolled down, the lines being read stay in place.
             val following = list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0
-            lines = LogBook.newest(kind, filter)
+            lines = LogBook.newest(kind, filter, about)
             if (following) list.requestScrollToItem(0)
             delay(1_000)
         }
@@ -80,6 +89,19 @@ internal fun LogDialog(onDismiss: () -> Unit) {
                             )
                         }
                     }
+                }
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(member == null, { member = null }, { Text("Everyone") })
+                    // The chosen one stays listed even if the session stops meanwhile.
+                    (names.keys + setOfNotNull(member)).sortedBy { names[it] ?: it }.forEach { id ->
+                        FilterChip(member == id, { member = id }, { Text(listOfNotNull(names[id], id.take(4)).joinToString(" · ")) })
+                    }
+                }
+                if (member != null && kind != LogBook.Kind.NODE) {
+                    FilterChip(general, { general = !general }, { Text("Also lines about no member") })
                 }
                 OutlinedTextField(
                     filter, { filter = it }, Modifier.fillMaxWidth(),
