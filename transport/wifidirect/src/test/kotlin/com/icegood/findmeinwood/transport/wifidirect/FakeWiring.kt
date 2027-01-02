@@ -49,11 +49,11 @@ internal open class FakeWiring : WifiDirectWiring(
         infoCallbacks += info
     }
 
-    val joins = mutableListOf<GroupCredentials>()
-    val created = mutableListOf<GroupCredentials>()
+    val joins = java.util.concurrent.CopyOnWriteArrayList<GroupCredentials>()
+    val created = java.util.concurrent.CopyOnWriteArrayList<GroupCredentials>()
     /** Per request: on the group's channel only (true) or its band. */
-    val joinExact = mutableListOf<Boolean>()
-    val createExact = mutableListOf<Boolean>()
+    val joinExact = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
+    val createExact = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
     var failJoin = false
 
     override fun join(channel: WifiP2pManager.Channel?, creds: GroupCredentials, exact: Boolean, done: (P2pResult) -> Unit) {

@@ -7,8 +7,8 @@ DevKit + Ra-02); pins are chosen at boot by chip model. Boards: the `device-*` s
 ## How it works
 
 - **Phone:** Nordic UART Service, as `BleNodeLink` expects. BLE name `FMIW-<node id>`. A zero byte every
-  10 s keeps the app's 30 s watchdog quiet. USB carries only the log, so `UsbSerialLink` does not work
-  with this firmware.
+  10 s keeps the app's 30 s watchdog quiet. On USB the board prints a text log, until a phone there (`UsbSerialLink`) speaks
+  first: then USB carries frames like BLE, until the phone is silent for 90 s.
 - **Frames:** never read. Cut into 240-byte parts, sent twice over LoRa (once when
   longer than 960 bytes or when little legal airtime is left) and 4 times over Wi-Fi.
   A node never starts a LoRa packet over one it hears, and after its own
@@ -18,7 +18,26 @@ DevKit + Ra-02); pins are chosen at boot by chip model. Boards: the `device-*` s
   means lost (LoRa 45 s, Wi-Fi 10 s).
 - **Radio:** LoRa 434.5 MHz, SF9, 125 kHz, sync 0x12, at most 10 % duty cycle. Wi-Fi: ESP-NOW broadcast,
   Espressif Long Range 250 kbit/s, channel 1. The same on every node.
-- LoRa power is 2 dBm (`LORA_POWER_DBM` in `platformio.ini`); up to 10 for the field.
+- Power is a setting, kept in flash: LoRa 2-10 dBm (first value `LORA_POWER_DBM` in `platformio.ini`),
+  Wi-Fi 2-18 dBm. Change it in the app (Settings -> LoRa node) or over USB.
+
+## Control channel
+
+Text commands beside the app frames (`0x46 0x43 | u16be length | text`), over BLE or USB; in a USB terminal
+type them as plain lines. Code: `Control` in `protocol.h`, `NodeControl.kt` in the app.
+
+| Command | Answer |
+|---|---|
+| `hello` | `node <id> <firmware> <boot>`, then a `setting` line for each setting |
+| `set lora_power 10` | `setting lora_power 10 2 10 dBm` (value, min, max, unit) or `error ...` |
+| `log <boot> <from>` | `line <number> <uptime ms> <text>` ..., `end <next> <newest> <uptime ms> <boot>` |
+
+A new setting needs only a row in `settings[]` and its effect in `runControl`; the app shows it by itself.
+BLE has no pairing: anyone near the node can change its settings, within their limits.
+
+Logs: the node keeps its last 64 lines. Debug builds of the app read them every 30 s into the link log
+(`Download/FindMeInWood`, event `node`). Members send events and the newest `stat` line to the network's
+master every 5 min while they hear it, encrypted and without positions, so the master's log has every node.
 
 ## Connect a phone
 

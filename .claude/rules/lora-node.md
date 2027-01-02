@@ -17,6 +17,8 @@ whoever builds or buys a node; app code must not depend on them.
   requested ≥185 B; smaller MTU falls back to 2-byte length-prefix chunking (`specs/001-secure-network-gnss-beacons/plan.md`).
 - `UsbSerialLink`: usb-serial-for-android (CH340, CP210x, FTDI, CDC-ACM), 115200 8N1.
 - `StreamFramer`: `0x464D` magic + `[u16be len][frame]`, lets the stream resync after reconnects.
+- `NodeControl`: control texts on the same link (magic `0x4643`): settings the node describes itself, and its
+  log. Keep the app free of radio knowledge; commands are in `radio_extensions/README.md`.
 - Watchdog, backoff reconnect and bounded TX queue: `specs/001-secure-network-gnss-beacons/transport-protocols.md`.
 
 ## Node hardware (reference, from a general ESP32 + LoRa guide)

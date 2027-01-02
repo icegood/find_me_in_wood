@@ -159,6 +159,7 @@ val gateIncludes = listOf(
     "com/icegood/findmeinwood/transport/lora/FrameChunker*",
     "com/icegood/findmeinwood/transport/lora/LoraTransport*",
     "com/icegood/findmeinwood/transport/lora/LoraNodeLink*",
+    "com/icegood/findmeinwood/transport/lora/Node*",
     "com/icegood/findmeinwood/transport/bluetooth/FrameFramer*",
     "com/icegood/findmeinwood/transport/bluetooth/BluetoothTransport.class",
     
@@ -167,6 +168,8 @@ val gateIncludes = listOf(
     "com/icegood/findmeinwood/transport/share/ShareTransport\$Companion*",
     "com/icegood/findmeinwood/transport/wifidirect/WifiDirectTransport*",
     "com/icegood/findmeinwood/app/SessionBus*",
+    "com/icegood/findmeinwood/app/NodeEvent*",
+    "com/icegood/findmeinwood/app/NodeLog*",
     "com/icegood/findmeinwood/app/ProfileStore*",
     "com/icegood/findmeinwood/app/IdentityHolder*",
     // Pure app logic (JVM-tested): link-loss detection and SMS link rules.

@@ -187,6 +187,10 @@
     <string name="lora_node">Nod LoRa</string>
     <string name="lora_auto">automatik (cari mengikut UUID perkhidmatan)</string>
     <string name="choose_node">Pilih nod…</string>
+    <string name="node_usb">Kabel USB</string>
+    <string name="node_lora_power">Kuasa LoRa</string>
+    <string name="node_wifi_power">Kuasa Wi-Fi</string>
+    <string name="node_power_hint">Kuasa lebih tinggi sampai lebih jauh dan menggunakan lebih banyak bateri. Hanya dengan antena dipasang.</string>
     <string name="p2p_host_hint">telefon ini menjadi hos kumpulan (pelayan, 192.168.49.1)</string>
     <string name="p2p_auto_hint">peranan ditentukan sistem</string>
     <string name="wd_band_24_hint">2.4 GHz: jarak paling jauh (lalai)</string>

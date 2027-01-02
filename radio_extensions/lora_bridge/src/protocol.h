@@ -1,6 +1,9 @@
 // Pure logic of the node (no Arduino): tested on the host with `pio test -e native`.
 //
 // Phone side: 0x46 0x4D | u16be length | frame   (same as StreamFramer.kt)
+//             0x46 0x43 | u16be length | text    control channel, see Control (NodeControl.kt in the app).
+// The node sends control text only as an answer, and text never holds "FM": an app or a firmware without
+// the control channel skips it as noise.
 // Air side, identical on LoRa and Wi-Fi, little-endian:
 //   data: 'F' 'X' | src u16 | frame id u16 | part u8 | parts u8 | up to 240 bytes
 //   test: 'F' 'T' | as data; body byte i = i * 7 + frame id. Checked and logged, never given to a phone
@@ -9,9 +12,12 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 constexpr size_t MAX_FRAME = 4096;  // the app was seen sending 2.9 KB (2027-01-01)
+constexpr size_t CONTROL_MAX = 512;  // less than two text characters read as a length (0x2020)
 constexpr size_t PART_MAX = 240;  // + header fits both ESP-NOW (250) and LoRa (255)
 constexpr size_t MAX_PARTS = (MAX_FRAME + PART_MAX - 1) / PART_MAX;
 
@@ -42,17 +48,20 @@ inline size_t buildPart(uint8_t *out, uint16_t src, uint16_t id, const uint8_t *
 }
 
 // Byte stream from the phone -> frames: M0 -> M1 -> LenHi -> LenLo -> Body -> M0.
+// `control` tells a control text from an app frame.
 class FrameParser {
  public:
   uint8_t data[MAX_FRAME];
   size_t len = 0;
+  bool control = false;
   void reset() { st_ = 0; }
+  bool idle() const { return st_ == 0; }
   bool feed(uint8_t b) {  // true: data/len hold a whole frame
     switch (st_) {
       case 0: st_ = b == 0x46; break;
-      case 1: st_ = b == 0x4D ? 2 : b == 0x46 ? 1 : 0; break;
+      case 1: control = b == 0x43; st_ = b == 0x4D || b == 0x43 ? 2 : b == 0x46 ? 1 : 0; break;
       case 2: len = (size_t)b << 8; st_ = 3; break;
-      case 3: len |= b; got_ = 0; st_ = len >= 1 && len <= MAX_FRAME ? 4 : 0; break;
+      case 3: len |= b; got_ = 0; st_ = len >= 1 && len <= (control ? CONTROL_MAX : MAX_FRAME) ? 4 : 0; break;
       default:
         data[got_++] = b;
         if (got_ == len) { st_ = 0; return true; }
@@ -180,4 +189,98 @@ class DutyBudget {
  private:
   static constexpr uint32_t CAP = 60000;
   uint32_t have_ = CAP, last_ = 0;
+};
+
+// The last log lines, kept for the phone: each has a number, so a phone asks only for what it has not read.
+class LogRing {
+ public:
+  static constexpr size_t LINES = 64, WIDTH = 160;
+  void add(uint32_t upMs, const char *text) {
+    Line &l = lines_[next_ % LINES];
+    l.up = upMs;
+    snprintf(l.text, WIDTH, "%s", text);
+    next_++;
+  }
+  uint32_t next() const { return next_; }
+  uint32_t first() const { return next_ > LINES ? next_ - LINES : 0; }
+  const char *get(uint32_t seq, uint32_t &upMs) const {
+    if (seq < first() || seq >= next_) return nullptr;
+    upMs = lines_[seq % LINES].up;
+    return lines_[seq % LINES].text;
+  }
+
+ private:
+  struct Line { uint32_t up; char text[WIDTH]; };
+  Line lines_[LINES] = {};
+  uint32_t next_ = 0;
+};
+
+// What a phone or a terminal may change. The node describes its settings itself, so the app needs no
+// knowledge of the radios.
+struct Setting { const char *key, *unit; int min, max, value; };
+
+// Control channel, one text per frame (or per line typed on USB):
+//   hello                  -> node <id> <firmware> <boot>, then every setting
+//   set <key> <value>      -> setting <key> <value> <min> <max> <unit>   or   error <why>
+//   log <boot> <from>      -> line <number> <uptime ms> <text> ..., end <next> <newest> <uptime ms> <boot>
+// Asked with another boot number (the node restarted since), log starts from the oldest line kept.
+class Control {
+ public:
+  static constexpr int LINES_PER_ANSWER = 16;
+  using Out = void (*)(const char *text);
+  Control(Setting *s, size_t n, LogRing &log) : s_(s), n_(n), log_(log) {}
+  void begin(const char *id, int firmware, uint32_t boot) { id_ = id; fw_ = firmware; boot_ = boot; }
+
+  // Returns the setting that was changed, for the caller to apply and store; nullptr when none was.
+  const Setting *handle(const char *text, uint32_t upMs, Out out) {
+    char key[24], b[LogRing::WIDTH + 48];
+    int value;
+    unsigned long boot, from;
+    char rest;
+    if (!strcmp(text, "hello")) {
+      snprintf(b, sizeof b, "node %s %d %lu", id_, fw_, (unsigned long)boot_);
+      out(b);
+      for (size_t i = 0; i < n_; i++) describe(s_[i], out);
+    } else if (sscanf(text, "set %23s %d %c", key, &value, &rest) == 2) {
+      for (size_t i = 0; i < n_; i++) {
+        if (strcmp(s_[i].key, key)) continue;
+        if (value < s_[i].min || value > s_[i].max) {
+          snprintf(b, sizeof b, "error %s takes %d to %d", key, s_[i].min, s_[i].max);
+          out(b);
+          return nullptr;
+        }
+        s_[i].value = value;
+        describe(s_[i], out);
+        return &s_[i];
+      }
+      out("error no such setting");
+    } else if (sscanf(text, "log %lu %lu %c", &boot, &from, &rest) == 2) {
+      uint32_t seq = boot == boot_ && from >= log_.first() && from <= log_.next() ? from : log_.first();
+      for (int i = 0; i < LINES_PER_ANSWER && seq < log_.next(); i++, seq++) {
+        uint32_t at = 0;
+        const char *l = log_.get(seq, at);
+        snprintf(b, sizeof b, "line %lu %lu %s", (unsigned long)seq, (unsigned long)at, l);
+        out(b);
+      }
+      snprintf(b, sizeof b, "end %lu %lu %lu %lu", (unsigned long)seq, (unsigned long)log_.next(), (unsigned long)upMs,
+               (unsigned long)boot_);
+      out(b);
+    } else {
+      out("error unknown command");
+    }
+    return nullptr;
+  }
+
+ private:
+  static void describe(const Setting &s, Out out) {
+    char b[80];
+    snprintf(b, sizeof b, "setting %s %d %d %d %s", s.key, s.value, s.min, s.max, s.unit);
+    out(b);
+  }
+  Setting *s_;
+  size_t n_;
+  LogRing &log_;
+  const char *id_ = "";
+  int fw_ = 0;
+  uint32_t boot_ = 0;
 };

@@ -95,6 +95,11 @@ object SessionBus {
         _lastWireFrame.value = lastWire
     }
 
+    private val _node = MutableStateFlow<com.icegood.findmeinwood.transport.lora.NodeInfo?>(null)
+    /** The LoRa node this phone is linked to, when it has a control channel. */
+    val node: StateFlow<com.icegood.findmeinwood.transport.lora.NodeInfo?> = _node
+    fun publishNode(n: com.icegood.findmeinwood.transport.lora.NodeInfo?) { _node.value = n }
+
     fun publishDiagnostics(d: Diagnostics) { _diagnostics.value = d }
 
     fun setSessionRunning(running: Boolean) { _sessionRunning.value = running }
@@ -113,6 +118,7 @@ object SessionBus {
         _peers.value = emptyMap()
         _lastWireFrame.value = null
         _diagnostics.value = Diagnostics()
+        _node.value = null
         _sessionRunning.value = false
         _listening.value = false
         _discovered.value = emptyList()

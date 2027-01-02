@@ -1,4 +1,6 @@
 // Host tests: pio test -e native
+#include <string>
+#include <vector>
 #include <unity.h>
 #include <initializer_list>
 #include "protocol.h"
@@ -72,6 +74,64 @@ void peers_found_lost_found() {
   p.heard(5, -80, 9, 13000, f);
   TEST_ASSERT_TRUE(f);
 }
+static std::vector<std::string> said;
+static void hear(const char *t) { said.push_back(t); }
+
+void parser_tells_control_from_frames() {
+  FrameParser p;
+  const uint8_t in[] = {0x46, 0x43, 0, 2, 'h', 'i', 0, 0x46, 0x4D, 0, 1, 9};
+  std::vector<bool> kinds;
+  for (uint8_t b : in) if (p.feed(b)) kinds.push_back(p.control);
+  TEST_ASSERT_EQUAL(2, kinds.size());
+  TEST_ASSERT_TRUE(kinds[0]);
+  TEST_ASSERT_FALSE(kinds[1]);
+  for (uint8_t b : {0x46, 0x43, 0x20, 0x20}) TEST_ASSERT_FALSE(p.feed(b));  // text, not a length
+  TEST_ASSERT_TRUE(p.idle());
+}
+
+void control_describes_and_changes_settings() {
+  static LogRing log;
+  Setting s[] = {{"lora_power", "dBm", 2, 10, 2}, {"wifi_power", "dBm", 2, 18, 18}};
+  Control c(s, 2, log);
+  c.begin("62DE", 2, 77);
+  said.clear();
+  TEST_ASSERT_NULL(c.handle("hello", 5, hear));
+  TEST_ASSERT_EQUAL(3, said.size());
+  TEST_ASSERT_EQUAL_STRING("node 62DE 2 77", said[0].c_str());
+  TEST_ASSERT_EQUAL_STRING("setting lora_power 2 2 10 dBm", said[1].c_str());
+  said.clear();
+  TEST_ASSERT_EQUAL_PTR(&s[0], c.handle("set lora_power 10", 5, hear));
+  TEST_ASSERT_EQUAL(10, s[0].value);
+  TEST_ASSERT_EQUAL_STRING("setting lora_power 10 2 10 dBm", said[0].c_str());
+  for (const char *bad : {"set lora_power 11", "set lora_power 1", "set lora_power", "set nope 3", "set lora_power 5 x", "", "log 1"}) {
+    said.clear();
+    TEST_ASSERT_NULL(c.handle(bad, 5, hear));
+    TEST_ASSERT_EQUAL(1, said.size());
+    TEST_ASSERT_EQUAL(0, said[0].find("error "));
+  }
+  TEST_ASSERT_EQUAL(10, s[0].value);
+}
+
+void log_is_read_in_pieces_and_restarts_after_a_reboot() {
+  static LogRing log;
+  Control c(nullptr, 0, log);
+  c.begin("62DE", 2, 77);
+  for (int i = 0; i < 70; i++) log.add(i * 10, ("stat n=" + std::to_string(i)).c_str());
+  said.clear();
+  c.handle("log 77 60", 900, hear);
+  TEST_ASSERT_EQUAL(11, said.size());
+  TEST_ASSERT_EQUAL_STRING("line 60 600 stat n=60", said[0].c_str());
+  TEST_ASSERT_EQUAL_STRING("end 70 70 900 77", said[10].c_str());
+  said.clear();
+  c.handle("log 5 60", 900, hear);  // the phone knew an earlier boot
+  TEST_ASSERT_EQUAL(Control::LINES_PER_ANSWER + 1, said.size());
+  TEST_ASSERT_EQUAL_STRING("line 6 60 stat n=6", said[0].c_str());  // 64 lines kept
+  TEST_ASSERT_EQUAL_STRING("end 22 70 900 77", said.back().c_str());
+  said.clear();
+  c.handle("log 77 70", 900, hear);
+  TEST_ASSERT_EQUAL(1, said.size());
+}
+
 void channel_waits_for_others_and_stays_quiet_after_own() {
   ChannelAccess c;
   TEST_ASSERT_TRUE(c.mayStart(false, 0));
@@ -100,6 +160,9 @@ int main() {
   RUN_TEST(every_size_survives_reverse_order_and_duplicates);
   RUN_TEST(malformed_parts_are_ignored);
   RUN_TEST(peers_found_lost_found);
+  RUN_TEST(parser_tells_control_from_frames);
+  RUN_TEST(control_describes_and_changes_settings);
+  RUN_TEST(log_is_read_in_pieces_and_restarts_after_a_reboot);
   RUN_TEST(channel_waits_for_others_and_stays_quiet_after_own);
   RUN_TEST(duty_is_ten_percent);
   return UNITY_END();

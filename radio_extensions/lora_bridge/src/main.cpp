@@ -4,13 +4,18 @@
 // App frames are already encrypted: they are cut into parts and sent on BOTH radios, never read.
 // The other node joins parts from either radio and hands each frame to its phone once.
 // Discovery: each node pings on both radios. Hearing any packet = found, silence = lost.
-// USB (115200) carries the log: found/lost at once, a summary every 10 s. Self-test, typed there:
+// The phone (or a terminal) also has a control channel: settings and the node's log, see Control.
+// USB (115200) carries the log: found/lost at once, a summary every 10 s. Typed there: the control
+// commands as plain lines, and the self-test:
 //   "w 500" / "l 500" / "b 500" + Enter sends a 500-byte test frame over Wi-Fi / LoRa / both;
 //   the other node logs TEST OK or TEST BAD.
+// A phone on USB instead of BLE (UsbSerialLink) speaks first with a control frame: from then on USB
+// carries frames only, no log, until it has been silent for USB_PHONE_MS.
 //
 // Tasks: BLE and Wi-Fi callbacks only queue; loop() owns LoRa, sending and notifications.
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include <Preferences.h>
 #include <RadioLib.h>
 #include <SPI.h>
 #include <SSD1306Wire.h>
@@ -26,10 +31,14 @@
 constexpr float LORA_MHZ = 434.5;  // inside 433.05-434.79
 constexpr int LORA_SF = 9;
 constexpr uint8_t WIFI_CHANNEL = 1;
-constexpr int8_t WIFI_POWER = 72;  // 0.25 dBm units: 18 dBm + 2 dBi antenna = 20 dBm EIRP
+constexpr int WIFI_POWER_MAX_DBM = 18;  // + 2 dBi antenna = 20 dBm EIRP
+constexpr int LORA_POWER_MAX_DBM = 10;  // the band allows 10 mW ERP
+constexpr int FIRMWARE = 2;
 constexpr uint32_t LORA_PING_MS = 10000, LORA_LOST_MS = 45000;  // 4 pings missed
 constexpr uint32_t WIFI_PING_MS = 1000, WIFI_LOST_MS = 10000;
 constexpr uint32_t HEARTBEAT_MS = 10000;  // LoraTransport drops a node silent for 30 s
+constexpr uint32_t STAT_MS = 60000;       // a summary line in the log kept for the phone
+constexpr uint32_t USB_PHONE_MS = 90000;  // the app asks for the log every 30 s
 constexpr int WIFI_REPEATS = 4;           // broadcast has no ACK
 constexpr uint32_t WIFI_GAP_MS = 40;
 // LoRa is half duplex: a part sent while the peer transmits is lost. So the whole frame goes out a
@@ -56,7 +65,7 @@ static bool isT3, loraOk, wifiOk;
 static SX1278 *radio;
 static SSD1306Wire *oled;
 static volatile bool loraIrq;
-static QueueHandle_t phoneQ, airQ;
+static QueueHandle_t phoneQ, airQ, controlQ;
 static NimBLECharacteristic *txChar;
 static volatile bool phoneOn;
 static volatile uint16_t phoneMtu = 23;
@@ -65,7 +74,40 @@ static uint16_t nextId;
 static Reassembler joiner;
 static Peers loraPeers, wifiPeers;
 static DutyBudget duty;
+static volatile uint32_t queueDrops;
 static uint32_t fromPhone, toPhone, loraTx, loraRx, loraBad, wifiTx, wifiRx;
+
+static bool usbPhone;  // a phone, not a terminal, is on the USB cable
+static uint32_t usbHeard;
+static char idText[5];
+static LogRing ring;
+static Setting settings[] = {
+    {"lora_power", "dBm", 2, LORA_POWER_MAX_DBM, LORA_POWER_DBM},
+    {"wifi_power", "dBm", 2, WIFI_POWER_MAX_DBM, WIFI_POWER_MAX_DBM},
+};
+static Setting &loraPower = settings[0], &wifiPower = settings[1];
+static Control control(settings, 2, ring);
+struct ControlText { char text[64]; };
+
+// For a person on USB.
+static void say(const char *fmt, ...) {
+  if (usbPhone) return;
+  char b[320];
+  va_list a;
+  va_start(a, fmt);
+  vsnprintf(b, sizeof b, fmt, a);
+  va_end(a);
+  Serial.print(b);
+}
+// For the phone: "<what> key=value ...", without spaces in values.
+static void note(const char *fmt, ...) {
+  char b[LogRing::WIDTH];
+  va_list a;
+  va_start(a, fmt);
+  vsnprintf(b, sizeof b, fmt, a);
+  va_end(a);
+  ring.add(millis(), b);
+}
 
 static void IRAM_ATTR onLoraIrq() { loraIrq = true; }
 static bool due(uint32_t at) { return (int32_t)(millis() - at) >= 0; }
@@ -79,6 +121,12 @@ class ServerCb : public NimBLEServerCallbacks {
   }
   void onMTUChange(uint16_t mtu, NimBLEConnInfo &) override { phoneMtu = mtu; }
 };
+static void queueControl(const FrameParser &p) {
+  ControlText t = {};
+  if (p.len >= sizeof t.text) return;
+  memcpy(t.text, p.data, p.len);
+  xQueueSend(controlQ, &t, 0);
+}
 class RxCb : public NimBLECharacteristicCallbacks {
   FrameParser parser;
   Frame f;
@@ -88,9 +136,10 @@ class RxCb : public NimBLECharacteristicCallbacks {
     NimBLEAttValue v = c->getValue();
     for (size_t i = 0; i < v.size(); i++)
       if (parser.feed(v.data()[i])) {
+        if (parser.control) { queueControl(parser); continue; }
         f.len = parser.len;
         memcpy(f.data, parser.data, parser.len);
-        if (xQueueSend(phoneQ, &f, 0) != pdTRUE) Serial.println("phone queue full, frame dropped");
+        if (xQueueSend(phoneQ, &f, 0) != pdTRUE) queueDrops = queueDrops + 1;
       }
   }
 };
@@ -129,7 +178,45 @@ static void deliver(const uint8_t *f, size_t len) {
   static uint8_t out[MAX_FRAME + 4];
   out[0] = 0x46; out[1] = 0x4D; out[2] = len >> 8; out[3] = len;
   memcpy(out + 4, f, len);
-  if (phoneOn) { notifyPhone(out, len + 4); toPhone++; }
+  if (usbPhone) Serial.write(out, len + 4);
+  if (phoneOn) notifyPhone(out, len + 4);
+  if (usbPhone || phoneOn) toPhone++;
+}
+
+// ---- control channel ----
+static size_t controlFrame(uint8_t *out, const char *text) {
+  size_t n = min(strlen(text), CONTROL_MAX);
+  out[0] = 0x46; out[1] = 0x43; out[2] = n >> 8; out[3] = n;
+  memcpy(out + 4, text, n);
+  return n + 4;
+}
+static void answerBle(const char *text) {
+  uint8_t b[CONTROL_MAX + 4];
+  notifyPhone(b, controlFrame(b, text));
+}
+static void answerUsb(const char *text) {
+  uint8_t b[CONTROL_MAX + 4];
+  if (usbPhone) Serial.write(b, controlFrame(b, text));
+  else Serial.println(text);
+}
+static void runControl(const char *text, Control::Out out) {
+  const Setting *s = control.handle(text, millis(), out);
+  if (!s) return;
+  if (s == &loraPower && loraOk) radio->setOutputPower(s->value);
+  if (s == &wifiPower) esp_wifi_set_max_tx_power(s->value * 4);  // 0.25 dBm units
+  if (s == &loraPower && loraOk) radio->startReceive();
+  Preferences p;
+  if (p.begin("node", false)) { p.putInt(s->key, s->value); p.end(); }
+  note("set %s=%d", s->key, s->value);
+}
+static void loadSettings() {
+  Preferences p;
+  if (!p.begin("node", true)) return;  // nothing stored yet
+  for (Setting &s : settings) {
+    int v = p.getInt(s.key, s.value);
+    if (v >= s.min && v <= s.max) s.value = v;
+  }
+  p.end();
 }
 
 // ---- both radios: receive ----
@@ -143,7 +230,10 @@ static void onPacket(bool lora, const uint8_t *d, size_t n, int16_t rssi, int8_t
   (lora ? loraRx : wifiRx)++;
   bool found = false;
   Peer *p = (lora ? loraPeers : wifiPeers).heard(src, rssi, snr, millis(), found);
-  if (found) Serial.printf("[%.1f] +++ FOUND %04X over %s, %d dBm\n", millis() / 1000.0, src, name, rssi);
+  if (found) {
+    say("[%.1f] +++ FOUND %04X over %s, %d dBm\n", millis() / 1000.0, src, name, rssi);
+    note("found peer=%04X via=%s dbm=%d", src, name, rssi);
+  }
   if (d[1] == 'P') {
     Ping g;
     memcpy(&g, d, sizeof g);
@@ -157,9 +247,9 @@ static void onPacket(bool lora, const uint8_t *d, size_t n, int16_t rssi, int8_t
     memcpy(&id, d + 4, 2);
     size_t bad = 0;
     for (size_t i = 0; i < len; i++) bad += f[i] != testByte(i, id);
-    Serial.printf("TEST %s from %04X: id %u, %u bytes over %s, %d dBm\n", bad ? "BAD" : "OK", src, id, (unsigned)len, name, rssi);
+    say("TEST %s from %04X: id %u, %u bytes over %s, %d dBm\n", bad ? "BAD" : "OK", src, id, (unsigned)len, name, rssi);
   } else if (f) {
-    Serial.printf("[%.1f] frame from %04X, %u bytes, completed by %s\n", millis() / 1000.0, src, (unsigned)len, name);
+    say("[%.1f] frame from %04X, %u bytes, completed by %s\n", millis() / 1000.0, src, (unsigned)len, name);
     deliver(f, len);
   }
 }
@@ -201,7 +291,7 @@ static bool startWifi() {
   wifi_promiscuous_filter_t none = {.filter_mask = 0};
   esp_wifi_set_promiscuous_filter(&none);
   esp_wifi_set_promiscuous(true);
-  esp_wifi_set_max_tx_power(WIFI_POWER);
+  esp_wifi_set_max_tx_power(wifiPower.value * 4);  // 0.25 dBm units
   if (esp_now_init() != ESP_OK) return false;
   esp_now_register_recv_cb(onAir);
   esp_now_register_send_cb(onSent);
@@ -233,16 +323,16 @@ static bool startLora() {
     SPI.begin(p.sck, p.miso, p.mosi, p.nss);
     radio = new SX1278(new Module(p.nss, p.dio0, p.rst, RADIOLIB_NC, SPI, SPISettings(2000000, MSBFIRST, SPI_MODE0)));
   }
-  int st = radio->begin(LORA_MHZ, 125.0, LORA_SF, 5, 0x12, LORA_POWER_DBM);
+  int st = radio->begin(LORA_MHZ, 125.0, LORA_SF, 5, 0x12, loraPower.value);
   if (st != RADIOLIB_ERR_NONE) {
-    Serial.printf("LoRa NOT FOUND (err %d): check 3.3V GND SCK MISO MOSI NSS RST; Wi-Fi still works\n", st);
+    say("LoRa NOT FOUND (err %d): check 3.3V GND SCK MISO MOSI NSS RST; Wi-Fi still works\n", st);
     return false;
   }
   radio->setCRC(true);
   radio->setPacketReceivedAction(onLoraIrq);
   loraIrq = false;
   radio->startReceive();
-  Serial.printf("LoRa OK: %.1f MHz SF%d %d dBm\n", LORA_MHZ, LORA_SF, LORA_POWER_DBM);
+  say("LoRa OK: %.1f MHz SF%d %d dBm\n", LORA_MHZ, LORA_SF, loraPower.value);
   return true;
 }
 
@@ -258,7 +348,10 @@ static bool loraSend(const uint8_t *d, size_t n) {
   radio->startReceive();
   channel.onSent(millis(), random(ChannelAccess::QUIET_MIN_MS, ChannelAccess::QUIET_MAX_MS));
   if (st == RADIOLIB_ERR_NONE) loraTx++;
-  else Serial.printf("LoRa TX error %d%s\n", st, st == RADIOLIB_ERR_TX_TIMEOUT ? ": check the DIO0 wire" : "");
+  else {
+    say("LoRa TX error %d%s\n", st, st == RADIOLIB_ERR_TX_TIMEOUT ? ": check the DIO0 wire" : "");
+    note("lora_tx_error code=%d", st);
+  }
   return true;
 }
 
@@ -300,20 +393,39 @@ static void acceptFromPhone() {
   }
 }
 
-static void usbCommands() {
-  static char line[16];
+static void usbInput() {
+  static char line[64];
   static size_t n = 0;
+  static FrameParser parser;
+  static Frame f;
+  if (usbPhone && millis() - usbHeard > USB_PHONE_MS) usbPhone = false;
   while (Serial.available()) {
     char c = Serial.read();
+    usbHeard = millis();
+    if (n == 0 && (!parser.idle() || c == 0x46)) {  // no typed command starts with 'F'
+      if (!parser.feed(c)) continue;
+      if (parser.control) {
+        usbPhone = true;
+        char t[64] = {};
+        if (parser.len < sizeof t) { memcpy(t, parser.data, parser.len); runControl(t, answerUsb); }
+      } else if (usbPhone) {
+        f.len = parser.len;
+        memcpy(f.data, parser.data, parser.len);
+        if (xQueueSend(phoneQ, &f, 0) != pdTRUE) queueDrops = queueDrops + 1;
+      }
+      continue;
+    }
     if (c != '\n' && c != '\r') { if (n < sizeof line - 1) line[n++] = c; continue; }
     line[n] = 0;
     n = 0;
+    if (!line[0]) continue;
     int len = atoi(line + 1);
-    if (!strchr("wlb", line[0]) || !line[0] || len < 1 || len > (int)MAX_FRAME) continue;
+    if (!strchr("wlb", line[0]) || line[1] != ' ') { runControl(line, answerUsb); continue; }
+    if (len < 1 || len > (int)MAX_FRAME) continue;
     TxSlot *s = newSlot(len, line[0] != 'l', line[0] != 'w');
     s->test = true;
     for (int i = 0; i < len; i++) s->f.data[i] = testByte(i, s->id);
-    Serial.printf("TEST SENT id %u, %d bytes, Wi-Fi on air: ping %lu us / full packet %lu us\n", s->id, len, pingAirUs, fullAirUs);
+    say("TEST SENT id %u, %d bytes, Wi-Fi on air: ping %lu us / full packet %lu us\n", s->id, len, pingAirUs, fullAirUs);
   }
 }
 
@@ -371,17 +483,28 @@ static String describe(const Peers &peers, bool ok) {
 }
 
 static void checkLost() {
-  while (Peer *p = loraPeers.nextLost(millis(), LORA_LOST_MS))
-    Serial.printf("[%.1f] --- LOST %04X over LoRa, last %d dBm\n", millis() / 1000.0, p->id, p->rssi);
-  while (Peer *p = wifiPeers.nextLost(millis(), WIFI_LOST_MS))
-    Serial.printf("[%.1f] --- LOST %04X over WiFi-LR, last %d dBm\n", millis() / 1000.0, p->id, p->rssi);
+  auto lost = [](const Peer *p, const char *name) {
+    say("[%.1f] --- LOST %04X over %s, last %d dBm\n", millis() / 1000.0, p->id, name, p->rssi);
+    note("lost peer=%04X via=%s dbm=%d", p->id, name, p->rssi);
+  };
+  while (Peer *p = loraPeers.nextLost(millis(), LORA_LOST_MS)) lost(p, "LoRa");
+  while (Peer *p = wifiPeers.nextLost(millis(), WIFI_LOST_MS)) lost(p, "WiFi-LR");
 }
 
 static void status() {
-  static uint32_t logNext = 10000, showNext = 0;
+  static uint32_t logNext = 10000, showNext = 0, statNext = STAT_MS;
+  if (due(statNext)) {
+    statNext = millis() + STAT_MS;
+    const Peer *l = loraPeers.best(), *w = wifiPeers.best();
+    // dbm: how I hear the peer, back: how it hears me
+    note("stat lora_tx=%lu lora_rx=%lu lora_bad=%lu wifi_tx=%lu wifi_rx=%lu in=%lu out=%lu drop=%lu lora_dbm=%d lora_back=%d "
+         "wifi_dbm=%d wifi_back=%d heap=%u",
+         loraTx, loraRx, loraBad, wifiTx, wifiRx, fromPhone, toPhone, queueDrops, l ? l->rssi : 0, l ? l->hearsMe : 0,
+         w ? w->rssi : 0, w ? w->hearsMe : 0, (unsigned)ESP.getFreeHeap());
+  }
   if (due(logNext)) {
     logNext = millis() + 10000;
-    Serial.printf("[%.1f] %04X LoRa: %s | WiFi-LR: %s (I hear/hears me, dBm) | phone %s, in %lu out %lu | "
+    say("[%.1f] %04X LoRa: %s | WiFi-LR: %s (I hear/hears me, dBm) | phone %s, in %lu out %lu | "
                   "lora tx %lu rx %lu bad %lu, wifi tx %lu rx %lu, heap %u\n",
                   millis() / 1000.0, myId, describe(loraPeers, loraOk).c_str(), describe(wifiPeers, wifiOk).c_str(),
                   phoneOn ? "ON" : "off", fromPhone, toPhone, loraTx, loraRx, loraBad, wifiTx, wifiRx,
@@ -399,6 +522,7 @@ static void status() {
 }
 
 void setup() {
+  Serial.setRxBufferSize(4200);  // a whole frame may arrive while a LoRa packet is being sent
   Serial.begin(115200);
   delay(300);
   isT3 = strstr(ESP.getChipModel(), "PICO") != nullptr;
@@ -410,9 +534,13 @@ void setup() {
   myId = (h >> 16) ^ h;
   if (!myId) myId = 1;
   nextId = esp_random();  // a rebooted node must not repeat ids the peer has just seen
-  Serial.printf("\n=== FMIW node %04X, %s (%s) ===\n", myId, isT3 ? "LILYGO T3" : "ESP32 + Ra-02", ESP.getChipModel());
+  Serial.printf("\n=== node %04X, %s (%s) ===\n", myId, isT3 ? "LILYGO T3" : "ESP32 + Ra-02", ESP.getChipModel());
 
+  snprintf(idText, sizeof idText, "%04X", myId);
+  control.begin(idText, FIRMWARE, esp_random());
+  loadSettings();
   phoneQ = xQueueCreate(3, sizeof(Frame));
+  controlQ = xQueueCreate(6, sizeof(ControlText));
   airQ = xQueueCreate(24, sizeof(AirPacket));
   if (isT3) {
     Wire.begin(21, 22);
@@ -427,7 +555,9 @@ void setup() {
   loraOk = startLora();
   startBle();
   wifiOk = startWifi();
-  Serial.printf("WiFi Long Range %s, BLE name FMIW-%04X\n", wifiOk ? "OK" : "FAILED", myId);
+  Serial.printf("WiFi Long Range %s\n", wifiOk ? "OK" : "FAILED");
+  note("boot reason=%d lora=%d wifi=%d lora_power=%d wifi_power=%d", (int)esp_reset_reason(), loraOk, wifiOk,
+       loraPower.value, wifiPower.value);
 }
 
 void loop() {
@@ -437,12 +567,15 @@ void loop() {
   if (loraOk && loraIrq) loraReceive();
   while (xQueueReceive(airQ, &p, 0) == pdTRUE) onPacket(false, p.data, p.len, p.rssi, 0);
   acceptFromPhone();
-  usbCommands();
+  usbInput();
+  ControlText t;
+  while (xQueueReceive(controlQ, &t, 0) == pdTRUE) runControl(t.text, answerBle);
   pumpFrames();
   pumpPings();
-  if (phoneOn && due(heartbeat)) {  // a zero byte between frames: StreamFramer skips it
+  if ((phoneOn || usbPhone) && due(heartbeat)) {  // a zero byte between frames: StreamFramer skips it
     uint8_t zero = 0;
-    notifyPhone(&zero, 1);
+    if (phoneOn) notifyPhone(&zero, 1);
+    if (usbPhone) Serial.write(&zero, 1);
     heartbeat = millis() + HEARTBEAT_MS;
   }
   checkLost();

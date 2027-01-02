@@ -38,7 +38,8 @@ import java.util.Locale
  * ([BuildConfig.DEBUG] is a compile-time constant, so R8 strips the logging).
  *
  * Events: session_start/stop, snapshot (every [SAMPLE_MS]), radio (state changes),
- * peer_lost / peer_back (from [LinkWatch]), link_switch (LNP/3), sms_report.
+ * peer_lost / peer_back (from [LinkWatch]), link_switch (LNP/3), sms_report, node (a line of a
+ * LoRa node's own log: this phone's, and on the master also the other members').
  */
 internal class LinkLog private constructor(private val out: OutputStream, val fileName: String) {
 
@@ -59,6 +60,22 @@ internal class LinkLog private constructor(private val out: OutputStream, val fi
         }
         Log.d(TAG, line)
     }
+
+    /** A node's log line, taken apart; [member]: whose node, null = this phone's. */
+    fun writeNode(member: String?, node: String, atMs: Long, seq: Long, text: String) {
+        val e = NodeEvent.parse(text)
+        write("node") {
+            put("member", member)
+            put("node", node)
+            put("at", iso(atMs))
+            put("seq", seq)
+            put("what", e.what)
+            e.values.forEach { (k, v) -> v.toLongOrNull()?.let { put(k, it) } ?: put(k, v) }
+        }
+    }
+
+    @Synchronized
+    private fun iso(ms: Long) = iso.format(Date(ms))
 
     @Synchronized
     fun close() {

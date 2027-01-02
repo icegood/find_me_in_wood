@@ -1,0 +1,110 @@
+package com.icegood.findmeinwood.transport.lora
+
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class NodeControlTest {
+    private val sent = mutableListOf<String>()
+    private val control = NodeControl({ 1_000_000L }, { sent += it })
+
+    private fun known() {
+        control.linkUp()
+        control.onText("node 62DE 2 77")
+        control.onText("setting lora_power 2 2 10 dBm")
+        control.onText("setting wifi_power 18 2 18 dBm")
+    }
+
+    @Test
+    fun `the node describes its settings and a change shows once confirmed`() {
+        known()
+        assertEquals("hello", sent.first())
+        assertEquals(
+            NodeInfo("62DE", 2, listOf(NodeSetting("lora_power", 2, 2, 10, "dBm"), NodeSetting("wifi_power", 18, 2, 18, "dBm"))),
+            control.info.value,
+        )
+        control.set("lora_power", 10)
+        assertEquals("set lora_power 10", sent.last())
+        assertEquals(2, control.info.value!!.settings[0].value, "not before the node says so")
+        control.onText("setting lora_power 10 2 10 dBm")
+        assertEquals(listOf(10, 18), control.info.value!!.settings.map { it.value })
+        control.linkDown()
+        assertNull(control.info.value)
+    }
+
+    @Test
+    fun `a node without a control channel is asked three times`() {
+        control.linkUp()
+        repeat(10) { control.tick() }
+        assertEquals(List(NodeControl.MAX_HELLOS) { "hello" }, sent)
+    }
+
+    @Test
+    fun `without a log reader a known node is only greeted`() {
+        known()
+        sent.clear()
+        control.tick()
+        assertEquals(listOf("hello"), sent)
+    }
+
+    @Test
+    fun `the log is read in pieces, in phone time, and again after a restart of the node`() {
+        val got = mutableListOf<NodeLogLine>()
+        control.onLog = { got += it }
+        known()
+        assertEquals("log 0 0", sent.last())
+        control.onText("line 6 60 stat a=1 b=2")
+        control.onText("line 7 400 found peer=9BF7")
+        control.onText("end 8 9 1000 77")
+        assertEquals(
+            listOf(
+                NodeLogLine("62DE", 77, 6, 999_060, "stat a=1 b=2"),
+                NodeLogLine("62DE", 77, 7, 999_400, "found peer=9BF7"),
+            ),
+            got,
+        )
+        assertEquals("log 77 8", sent.last(), "the rest at once")
+        control.onText("line 8 900 x")
+        control.onText("end 9 9 1000 77")
+        sent.clear()
+        control.tick()
+        assertEquals(listOf("log 77 9"), sent)
+        control.onText("end 9 9 1500 77")
+        assertEquals(3, got.size, "nothing new, nothing reported")
+        control.onText("line 0 5 boot reason=1")
+        control.onText("end 1 1 10 78")
+        assertEquals(78, got.last().boot)
+    }
+
+    @Test
+    fun `broken texts change nothing`() {
+        control.onText("setting lora_power 2 2 10 dBm") // before the node named itself
+        control.onText("end 1 1 1 1")
+        control.onText("node")
+        control.onText("node 62DE x")
+        assertNull(control.info.value)
+        known()
+        val before = control.info.value
+        for (t in listOf("", "setting", "setting a 1 2", "setting a 9 2 5 dBm", "setting a 1 1 1", "line", "line 1 x", "end 1", "error no such setting")) {
+            control.onText(t)
+        }
+        assertEquals(before, control.info.value)
+    }
+
+    @Test
+    fun `control texts and frames share one stream`() {
+        val texts = mutableListOf<String>()
+        val framer = StreamFramer { texts += it }
+        val frame = byteArrayOf(1, 2, 3)
+        val stream = StreamFramer.control("hello") + byteArrayOf(0) + StreamFramer.packet(frame) + StreamFramer.control("log 1 2")
+        val out = stream.toList().flatMap { framer.offer(byteArrayOf(it)) }
+        assertEquals(listOf("hello", "log 1 2"), texts)
+        assertContentEquals(frame, out.single())
+        // "FC  " in plain text is not a control frame: the next real one still gets through.
+        framer.offer("FC  text".encodeToByteArray())
+        framer.offer(StreamFramer.control("hi"))
+        assertTrue(texts.last() == "hi")
+    }
+}

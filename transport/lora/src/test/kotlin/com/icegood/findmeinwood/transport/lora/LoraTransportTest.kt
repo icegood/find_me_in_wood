@@ -32,6 +32,8 @@ private class FakeNodeLink : LoraNodeLink {
         replay = 16, extraBufferCapacity = 64,
     )
     val written = ConcurrentLinkedQueue<ByteArray>()
+    /** Control texts to the node, kept apart from the frames. */
+    val controls = ConcurrentLinkedQueue<ByteArray>()
     val connects = AtomicInteger(0)
     @Volatile var acceptWrites: Boolean = true
 
@@ -44,7 +46,7 @@ private class FakeNodeLink : LoraNodeLink {
 
     override suspend fun write(bytes: ByteArray): Boolean {
         if (!acceptWrites) return false
-        written.add(bytes)
+        (if (bytes[1] == StreamFramer.CONTROL_BYTE) controls else written).add(bytes)
         return true
     }
 
@@ -60,6 +62,30 @@ class LoraTransportTest {
             ByteArray(20) { (it + seq.toInt()).toByte() },
         ),
     )
+
+    @Test
+    fun `control channel greets the node, polls it and is not mixed with frames`() = runBlocking<Unit> {
+        val link = FakeNodeLink()
+        val t = LoraTransport(dummyContext(), link, controlPollMs = 50)
+        t.start(cfg)
+        suspend fun until(cond: () -> Boolean) = withTimeout(5_000) { while (!cond()) kotlinx.coroutines.delay(10) }
+        fun sentTexts(): List<String> {
+            val out = mutableListOf<String>()
+            val framer = StreamFramer { out += it }
+            link.controls.forEach { framer.offer(it) }
+            return out
+        }
+        link.emit(NodeLinkState.READY)
+        until { "hello" in sentTexts() }
+        link.events.tryEmit(LoraNodeLink.NodeLinkEvent.Bytes(StreamFramer.control("node 62DE 2 77")))
+        until { t.control.info.value?.id == "62DE" }
+        t.control.onLog = {}
+        until { "log 0 0" in sentTexts() }
+        link.emit(NodeLinkState.DOWN)
+        until { t.control.info.value == null }
+        assertTrue(link.written.isEmpty())
+        t.stop()
+    }
 
     @Test
     fun `start scans then ready and flushes queued frames in order`() = runBlocking<Unit> {

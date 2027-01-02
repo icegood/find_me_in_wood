@@ -30,6 +30,8 @@
     <!-- Optional: Android 15+ tells whether the phone is on a satellite network. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- A LoRa node may hang on the USB port instead of Bluetooth. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
     <application
         android:name=".FmiwApp"

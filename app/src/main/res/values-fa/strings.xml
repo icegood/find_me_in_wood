@@ -187,6 +187,10 @@
     <string name="lora_node">گرهٔ LoRa</string>
     <string name="lora_auto">خودکار (جستجو بر اساس UUID سرویس)</string>
     <string name="choose_node">انتخاب گره…</string>
+    <string name="node_usb">کابل USB</string>
+    <string name="node_lora_power">توان LoRa</string>
+    <string name="node_wifi_power">توان Wi-Fi</string>
+    <string name="node_power_hint">توان بیشتر به فاصلهٔ دورتر می‌رسد و باتری بیشتری مصرف می‌کند. فقط با آنتن متصل.</string>
     <string name="p2p_host_hint">این تلفن میزبان گروه است (سرور، 192.168.49.1)</string>
     <string name="p2p_auto_hint">نقش را سیستم تعیین می‌کند</string>
     <string name="wd_band_24_hint">۲٫۴ گیگاهرتز: بیشترین برد (پیش‌فرض)</string>

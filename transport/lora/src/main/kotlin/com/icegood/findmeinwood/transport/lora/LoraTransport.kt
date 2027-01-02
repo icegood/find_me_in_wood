@@ -48,6 +48,8 @@ import kotlinx.coroutines.launch
  *
  * Sending: Ready flushes the queue at once; in any other running state the last
  * [TX_QUEUE] frames wait for Ready.
+ *
+ * The same link carries a control channel to the node: its settings and log ([control]).
  */
 class LoraTransport(
     private val context: Context,
@@ -57,6 +59,7 @@ class LoraTransport(
     private val maxReconnectDelayMs: Long = 60_000,
     private val watchdogPeriodMs: Long = 10_000,
     private val watchdogTimeoutMs: Long = 30_000,
+    private val controlPollMs: Long = NodeControl.POLL_MS,
 ) : Transport {
     override val id: TransportId = TransportId.LORA
 
@@ -64,7 +67,11 @@ class LoraTransport(
         replay = 64, extraBufferCapacity = 512, onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val framer = StreamFramer()
+    /** Settings and log of the node behind the link. */
+    val control: NodeControl = NodeControl(System::currentTimeMillis) { text ->
+        scope.launch { if (linkReady) link.write(StreamFramer.control(text)) }
+    }
+    private val framer = StreamFramer(control::onText)
     private val txQueue = ConcurrentLinkedQueue<ByteArray>()
     @Volatile private var running = false
     @Volatile private var linkReady = false
@@ -86,6 +93,12 @@ class LoraTransport(
                 }
             }
             scope.launch { watchdogLoop() }
+            scope.launch {
+                while (running) {
+                    delay(controlPollMs)
+                    if (linkReady) control.tick()
+                }
+            }
         }
         return events
     }
@@ -93,6 +106,7 @@ class LoraTransport(
     override suspend fun stop() {
         running = false
         linkReady = false
+        control.linkDown()
         synchronized(this) { reconnectJob?.cancel(); reconnectJob = null; nextReconnectMs = reconnectDelayMs }
         txQueue.clear()
         link.disconnect()
@@ -123,9 +137,11 @@ class LoraTransport(
                 lastRxMs = System.currentTimeMillis()
                 emit(RadioState.READY)
                 flushQueue()
+                control.linkUp()
             }
             NodeLinkState.DOWN -> {
                 linkReady = false
+                control.linkDown()
                 emit(RadioState.LINK_DOWN)
                 if (running) scheduleReconnect()
             }

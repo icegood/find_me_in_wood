@@ -19,4 +19,6 @@ paths:
   messages and their photos (`ChatRepository.deleteNetwork`). Rows from v1 have network `''`
   and show nowhere. Schema changes need a real migration in `onUpgrade` (`ALTER TABLE`),
   never drop the table.
+- `model/MemberLog`: log lines of a member's node for the master (magic `FMNL`), sent small and rarely
+  enough for LoRa; never put a position in it (P5).
 - `storage`: `SecureDb` (SQLCipher), `SealedFiles` (Keystore-sealed files, e.g. chat photos).

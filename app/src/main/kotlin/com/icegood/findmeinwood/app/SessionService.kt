@@ -33,6 +33,8 @@ import com.icegood.findmeinwood.core.model.RekeyCodec
 import com.icegood.findmeinwood.transport.api.Transport
 import com.icegood.findmeinwood.transport.bluetooth.BluetoothTransport
 import com.icegood.findmeinwood.transport.lora.BleNodeLink
+import com.icegood.findmeinwood.transport.lora.UsbSerialLink
+import com.icegood.findmeinwood.core.model.MemberLogCodec
 import com.icegood.findmeinwood.transport.lora.LoraTransport
 import com.icegood.findmeinwood.transport.share.ShareInbox
 import com.icegood.findmeinwood.transport.share.ShareTransport
@@ -144,11 +146,16 @@ class SessionService : Service() {
             setPreferGroupOwner(Prefs.p2pGroupOwner(this@SessionService))
         }
         activeWifiDirect = wifiDirect
+        val pinnedNode = Prefs.loraNode(this)
+        val lora = LoraTransport(
+            this, if (pinnedNode == UsbSerialLink.PINNED) UsbSerialLink(this) else BleNodeLink(this, pinnedNode),
+        )
+        activeLora = lora
         val transports = listOf<Transport>(
             // link timeout tracks the beacon cadence: 3 missed beacons = dead link
             bluetooth,
             wifiDirect,
-            LoraTransport(this, BleNodeLink(this, Prefs.loraNode(this))),
+            lora,
             ShareTransport(this),
         )
         val identityPair = IdentityHolder.keyPair(this)
@@ -212,7 +219,9 @@ class SessionService : Service() {
             val sampler = LinkLogSampler(this, log, manager, bluetooth, wifiDirect, { lastFix }, deltaMs)
             manager.onLinkSwitch = sampler::onLinkSwitch
             sampler.start(scope, deltaMs)
+            runNodeLog(log, lora, manager)
         }
+        scope.launch { lora.control.info.collect { SessionBus.publishNode(it) } }
         DiscoveryBridge.onRequestJoin = { netId ->
             val wire = discovery.buildJoinRequest(netId, Prefs.currentDisplayName(this@SessionService))
             // A listening phone holds no links: open one to a phone advertising the network,
@@ -335,6 +344,34 @@ class SessionService : Service() {
             if (stored != null && listening) start(this, stored)
         }
         SessionBus.publishJoinOutcome(outcome)
+    }
+
+    /**
+     * Debug builds: the log of this phone's LoRa node goes into [log], and in small batches to
+     * the master, whose log so holds the nodes of everyone. Sent only while the master is heard.
+     */
+    private fun runNodeLog(log: LinkLog, lora: LoraTransport, manager: SessionManager) {
+        val outbox = NodeLogOutbox()
+        val inbox = NodeLogInbox()
+        lora.control.onLog = { lines ->
+            lines.forEach { log.writeNode(null, it.node, it.atMs, it.seq, it.text) }
+            if (manager.book?.isMaster != true) outbox.add(lines)
+        }
+        manager.onMemberLog = { members, sender ->
+            if (manager.book?.isMaster == true) {
+                val from = sender.bytes.take(4).joinToString("") { "%02x".format(it) }
+                inbox.fresh(from, members).forEach { log.writeNode(from, members.device, it.at, it.seq, it.text) }
+            }
+        }
+        scope.launch {
+            while (true) {
+                delay(NODE_LOG_CHECK_MS)
+                val master = manager.book?.takeIf { !it.isMaster }?.masterId ?: continue
+                val now = System.currentTimeMillis()
+                val heard = manager.peerFlow.value.values.any { it.memberId == master && now - it.lastSeenMs < MASTER_HEARD_MS }
+                if (heard) outbox.take(now)?.let { manager.sendRaw(MemberLogCodec.encode(it)) }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ LNP/3
@@ -489,6 +526,7 @@ class SessionService : Service() {
         activeManager = null
         activeNetworkId = null
         activeWifiDirect = null
+        activeLora = null
         activeBook = null
         activeDiscovery = null
         DiscoveryBridge.onRequestJoin = null
@@ -558,6 +596,9 @@ class SessionService : Service() {
         /** How long a join request waits for a link to the member it asks. */
         private const val JOIN_LINK_WAIT_MS = 20_000L
         private const val MAX_JOIN_LINKS = 2
+        private const val NODE_LOG_CHECK_MS = 15_000L
+        /** Node logs are sent once, without an answer: only to a master heard this recently. */
+        private const val MASTER_HEARD_MS = 3 * 60_000L
         /** LNP/3 SMS link cadence (FR-3.9): one position SMS per peer on an SMS link per 30 min. */
         const val SMS_INTERVAL_MS = 30 * 60_000L
         const val ACTION_DEBUG_MUTE = "com.icegood.findmeinwood.debug.MUTE"
@@ -588,6 +629,10 @@ class SessionService : Service() {
             private set
 
         @Volatile var activeWifiDirect: WifiDirectTransport? = null
+            private set
+
+        /** The running session's LoRa link, for its node's settings. */
+        @Volatile var activeLora: LoraTransport? = null
             private set
 
         /** The running network's member list (null while listening or stopped). */

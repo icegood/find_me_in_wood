@@ -133,6 +133,9 @@ class SessionManager(
     /** Decrypted payload of every authenticated incoming frame, with sender (chat etc.). */
     var onFrameReceived: ((ByteArray, MemberId) -> Unit)? = null
 
+    /** A member's device log came in; the master keeps it. */
+    var onMemberLog: ((com.icegood.findmeinwood.core.model.MemberLog, MemberId) -> Unit)? = null
+
     /** The member list or a member card changed here (to persist it and refresh the UI). */
     var onBookChanged: (() -> Unit)? = null
     @Volatile private var lastSyncAt = Long.MIN_VALUE / 2
@@ -631,6 +634,13 @@ class SessionManager(
             if (book?.knowsMoreThan(sync) == true) syncBook()
             bump { it.copy(received = it.received + 1) }
             relay(f, ev.source, ev.link, only = SYNC_RADIOS)
+            return
+        }
+        com.icegood.findmeinwood.core.model.MemberLogCodec.decode(plain)?.let { log ->
+            links?.let { announce(it.onFrame(f.senderId, ev.source, f.ttl == INITIAL_TTL, null)) }
+            bump { it.copy(received = it.received + 1) }
+            onMemberLog?.invoke(log, f.senderId)
+            relay(f, ev.source, ev.link)
             return
         }
         // Chat messages are not beacons: route them to the app instead of dropping

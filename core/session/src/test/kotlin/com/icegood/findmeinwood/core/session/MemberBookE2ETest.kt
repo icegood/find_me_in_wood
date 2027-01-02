@@ -106,4 +106,23 @@ class MemberBookE2ETest {
         }
         assertNull(a.book.card(b.id), "its card is dropped too")
     }
+
+    @Test
+    fun `a member's device log reaches the master and is no chat or beacon`() = runBlocking {
+        val logs = mutableListOf<Pair<com.icegood.findmeinwood.core.model.MemberLog, MemberId>>()
+        val plain = mutableListOf<ByteArray>()
+        master.session.onMemberLog = { l, from -> logs += l to from }
+        master.session.onFrameReceived = { p, _ -> plain += p }
+        phones.forEach { it.session.start() }
+        delay(200)
+        val log = com.icegood.findmeinwood.core.model.MemberLog(
+            "9BF7", 1, listOf(com.icegood.findmeinwood.core.model.MemberLogLine(1, now, "boot reason=1")),
+        )
+        a.session.sendRaw(com.icegood.findmeinwood.core.model.MemberLogCodec.encode(log))
+        val deadline = System.nanoTime() + 5_000_000_000L
+        while (logs.isEmpty() && System.nanoTime() < deadline) delay(20)
+        assertEquals(log to a.id, logs.first())
+        assertEquals(1, logs.size, "relayed copies are dropped")
+        assertTrue(plain.isEmpty())
+    }
 }

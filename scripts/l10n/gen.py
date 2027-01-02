@@ -6,7 +6,7 @@ A translation must have exactly the English keys and, per key, the same placehol
 import glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = "/home/ice/external/find_me_in_wood"
+REPO = os.path.dirname(os.path.dirname(HERE))
 MODULES = {"app": "app/src/main/res", "map": "feature/map/src/main/res"}
 PH = re.compile(r"%(\d+\$)?[sd]")
 

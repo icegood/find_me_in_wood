@@ -9,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.core.view.WindowCompat
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.icegood.findmeinwood.transport.api.DebugLog
 import com.icegood.findmeinwood.core.model.ThemeMode
 import com.icegood.findmeinwood.feature.map.OfflineRegion
@@ -36,6 +38,8 @@ import com.icegood.findmeinwood.core.auth.UserProfile
 import com.icegood.findmeinwood.core.chat.ChatRepository
 import com.icegood.findmeinwood.core.p2p.MultiProtocolP2PManager
 import com.icegood.findmeinwood.transport.lora.BleNodeLink
+import com.icegood.findmeinwood.transport.lora.NodeSetting
+import com.icegood.findmeinwood.transport.lora.UsbSerialLink
 import com.icegood.findmeinwood.core.session.GnssSource
 import com.icegood.findmeinwood.transport.api.SendResult
 import com.icegood.findmeinwood.feature.map.MapScreen
@@ -708,6 +712,7 @@ class MainActivity : ComponentActivity() {
         val snackbar = remember { SnackbarHostState() }
         val uiScope = rememberCoroutineScope()
         val diag by SessionBus.diagnostics.collectAsState()
+        val node by SessionBus.node.collectAsState()
 
         Scaffold(
             topBar = { TopAppBar(title = { Text(stringResource(R.string.tab_settings)) }) },
@@ -834,10 +839,20 @@ class MainActivity : ComponentActivity() {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(R.string.lora_node), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            Prefs.loraNode(this@MainActivity) ?: stringResource(R.string.lora_auto),
+                            when (val n = Prefs.loraNode(this@MainActivity)) {
+                                null -> stringResource(R.string.lora_auto)
+                                UsbSerialLink.PINNED -> stringResource(R.string.node_usb)
+                                else -> n
+                            },
                             style = MaterialTheme.typography.bodySmall,
                         )
                         TextButton(onClick = { showNodePicker = true }) { Text(stringResource(R.string.choose_node)) }
+                        node?.let { n ->
+                            n.settings.forEach { NodeSettingRow(it) }
+                            if (n.settings.isNotEmpty()) {
+                                Text(stringResource(R.string.node_power_hint), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                     }
                 }
                 Card(Modifier.fillMaxWidth()) {
@@ -990,6 +1005,41 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** One setting of the linked node, as the node describes it; shows what the node confirmed. */
+    @Composable
+    private fun NodeSettingRow(s: NodeSetting) {
+        var value by remember(s) { mutableFloatStateOf(s.value.toFloat()) }
+        val name = when (s.key) {
+            "lora_power" -> stringResource(R.string.node_lora_power)
+            "wifi_power" -> stringResource(R.string.node_wifi_power)
+            else -> s.key // a newer node's setting this app has no text for
+        }
+        Text("$name: ${Math.round(value)} ${s.unit}", style = MaterialTheme.typography.bodyMedium)
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { SessionService.activeLora?.control?.set(s.key, Math.round(value)) },
+            valueRange = s.min.toFloat()..s.max.toFloat(),
+            steps = (s.max - s.min - 1).coerceAtLeast(0),
+            modifier = Modifier.semantics { contentDescription = name },
+        )
+    }
+
+    /** Android asks the user once per plugged-in device; the link opens as soon as they agree. */
+    private fun askUsbPermission(device: android.hardware.usb.UsbDevice) {
+        val manager = getSystemService(android.hardware.usb.UsbManager::class.java)
+        if (manager.hasPermission(device)) return
+        val answer = android.content.Intent("$packageName.USB_PERMISSION").setPackage(packageName)
+        manager.requestPermission(
+            device,
+            // Mutable: the system adds the answer to it.
+            android.app.PendingIntent.getBroadcast(
+                this, 0, answer,
+                if (android.os.Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0,
+            ),
+        )
+    }
+
     @Composable
     private fun NodePickerDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
         val nodes = remember { mutableStateOf(listOf<BleNodeLink.ScannedNode>()) }
@@ -1002,6 +1052,12 @@ class MainActivity : ComponentActivity() {
             title = { Text(stringResource(R.string.choose_lora_node)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val usb = remember { UsbSerialLink.device(this@MainActivity) }
+                    if (usb != null) {
+                        TextButton(onClick = { askUsbPermission(usb); onPick(UsbSerialLink.PINNED) }) {
+                            Text(stringResource(R.string.node_usb))
+                        }
+                    }
                     if (nodes.value.isEmpty()) Text(stringResource(R.string.scanning_nodes))
                     nodes.value.forEach { n ->
                         TextButton(onClick = { onPick(n.address) }) {

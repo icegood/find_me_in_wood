@@ -40,6 +40,8 @@ class UsbSerialLink(private val context: Context) : LoraNodeLink {
             val manager = context.getSystemService(Context.USB_SERVICE) as UsbManager
             val driver = UsbSerialProber.getDefaultProber().findAllDrivers(manager).firstOrNull()
                 ?: run { fail(); return }
+            // Without the user's permission (asked where the node is chosen): tried again later.
+            if (!manager.hasPermission(driver.device)) { fail(); return }
             val connection = manager.openDevice(driver.device) ?: run { fail(); return }
             this.connection = connection
             val port = driver.ports[0]
@@ -58,6 +60,11 @@ class UsbSerialLink(private val context: Context) : LoraNodeLink {
     }
 
     private fun fail() {
+        // LoraTransport calls connect() again: it must really open the port again.
+        runCatching { port?.close() }
+        runCatching { connection?.close() }
+        port = null; connection = null
+        running = false
         events.tryEmit(LoraNodeLink.NodeLinkEvent.State(NodeLinkState.DOWN))
     }
 
@@ -77,5 +84,16 @@ class UsbSerialLink(private val context: Context) : LoraNodeLink {
         } catch (e: Exception) {
             false
         }
+    }
+
+    companion object {
+        /** Stands for "the node on the USB cable" where a Bluetooth address pins a BLE node. */
+        const val PINNED = "usb"
+
+        /** A node (any serial adapter) on the phone's USB port, or null. */
+        fun device(context: Context): android.hardware.usb.UsbDevice? = runCatching {
+            val manager = context.getSystemService(Context.USB_SERVICE) as UsbManager
+            UsbSerialProber.getDefaultProber().findAllDrivers(manager).firstOrNull()?.device
+        }.getOrNull()
     }
 }
