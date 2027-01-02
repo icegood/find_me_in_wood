@@ -79,6 +79,29 @@ class NodeControlTest {
     }
 
     @Test
+    fun `a log answered twice is reported once`() {
+        val got = mutableListOf<NodeLogLine>()
+        control.onLog = { got += it }
+        known()
+        repeat(2) {
+            control.onText("line 0 5 boot reason=1")
+            control.onText("line 1 9 found peer=9BF7")
+            control.onText("end 2 2 100 77")
+        }
+        assertEquals(listOf(0L, 1L), got.map { it.seq })
+    }
+
+    @Test
+    fun `a setting changed from elsewhere is asked for again`() {
+        control.onLog = {}
+        known()
+        sent.clear()
+        control.onText("line 0 5 set lora_power=10")
+        control.onText("end 1 1 100 77")
+        assertEquals(listOf("hello"), sent)
+    }
+
+    @Test
     fun `broken texts change nothing`() {
         control.onText("setting lora_power 2 2 10 dBm") // before the node named itself
         control.onText("end 1 1 1 1")

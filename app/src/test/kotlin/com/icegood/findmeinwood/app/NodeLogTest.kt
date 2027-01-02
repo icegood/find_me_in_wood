@@ -16,6 +16,8 @@ class NodeLogTest {
     fun `a line is taken apart`() {
         assertEquals(NodeEvent("found", mapOf("peer" to "9BF7", "dbm" to "-45")), NodeEvent.parse("found peer=9BF7  dbm=-45 junk"))
         assertEquals(NodeEvent("", emptyMap()), NodeEvent.parse(""))
+        assertEquals("-45", NodeEvent.json("-45").toString())
+        assertEquals("\"9BF7\"", NodeEvent.json("9BF7").toString())
     }
 
     @Test

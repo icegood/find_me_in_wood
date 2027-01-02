@@ -15,6 +15,8 @@ whoever builds or buys a node; app code must not depend on them.
 
 - `BleNodeLink`: Nordic UART Service `6e400001-…`, write-without-response TX, notify RX, MTU
   requested ≥185 B; smaller MTU falls back to 2-byte length-prefix chunking (`specs/001-secure-network-gnss-beacons/plan.md`).
+- One GATT connection per node: a second one doubles every notification and scrambles frames longer than
+  one packet (seen on a JAD-LX9, 2027-01-02: 28 frames delivered, none decoded).
 - `UsbSerialLink`: usb-serial-for-android (CH340, CP210x, FTDI, CDC-ACM), 115200 8N1.
 - `StreamFramer`: `0x464D` magic + `[u16be len][frame]`, lets the stream resync after reconnects.
 - `NodeControl`: control texts on the same link (magic `0x4643`): settings the node describes itself, and its

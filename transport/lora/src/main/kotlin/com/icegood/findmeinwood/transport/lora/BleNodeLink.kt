@@ -94,11 +94,14 @@ class BleNodeLink(
             ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),
             object : android.bluetooth.le.ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: android.bluetooth.le.ScanResult) {
-                    if (!running || gatt != null) return
-                    scanner.stopScan(this)
+                    // Results keep coming for a moment after stopScan. Two connections to one node
+                    // deliver every packet twice, which scrambles all frames longer than a packet.
+                    if (!running || !scanning || gatt != null) return
                     scanning = false
+                    scanner.stopScan(this)
                     try {
-                        result.device.connectGatt(
+                        // Kept from here on, not only once connected: a reconnect must not open another.
+                        gatt = result.device.connectGatt(
                             context, false, gattCallback, android.bluetooth.BluetoothDevice.TRANSPORT_LE,
                         )
                     } catch (e: SecurityException) {
@@ -146,6 +149,8 @@ class BleNodeLink(
                 try { g?.requestMtu(MTU_REQUEST) } catch (e: SecurityException) {}
             } else if (newState == BluetoothGatt.STATE_DISCONNECTED) {
                 try { g?.close() } catch (e: Exception) {}
+                // A write cut off by the drop is never confirmed: waiting for it would stop all sending.
+                synchronized(lock) { writeQueue.clear(); writePending = false }
                 gatt = null
                 if (running) events.tryEmit(LoraNodeLink.NodeLinkEvent.State(NodeLinkState.DOWN))
             }

@@ -98,7 +98,9 @@ class NodeControl(
 
     private fun end(n: List<Long>) {
         val node = _info.value
-        val lines = pending.toList()
+        // The same lines can come twice (asked again before the first answer was in).
+        val known = if (n.size == 4 && n[3] == boot) nextSeq else 0
+        val lines = pending.filter { it.first >= known }.distinctBy { it.first }
         pending.clear()
         if (node == null || n.size != 4) return
         val (next, newest, up, nodeBoot) = n
@@ -110,6 +112,8 @@ class NodeControl(
             onLog?.invoke(lines.map { (seq, at, text) -> NodeLogLine(node.id, nodeBoot, seq, now - (up - at), text) })
         }
         if (next < newest && moved) askLog() // the rest of a long log
+        // Changed from elsewhere (USB, another phone): show what the node has now.
+        if (lines.any { it.third.startsWith("set ") }) send("hello")
     }
 
     private fun hello() {

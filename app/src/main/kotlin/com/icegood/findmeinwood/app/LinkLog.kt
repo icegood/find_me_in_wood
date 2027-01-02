@@ -70,7 +70,7 @@ internal class LinkLog private constructor(private val out: OutputStream, val fi
             put("at", iso(atMs))
             put("seq", seq)
             put("what", e.what)
-            e.values.forEach { (k, v) -> v.toLongOrNull()?.let { put(k, it) } ?: put(k, v) }
+            e.values.forEach { (k, v) -> put(k, NodeEvent.json(v)) }
         }
     }
 
