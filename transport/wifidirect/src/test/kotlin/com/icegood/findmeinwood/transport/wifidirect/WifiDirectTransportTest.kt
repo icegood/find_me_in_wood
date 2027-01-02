@@ -33,6 +33,24 @@ import kotlinx.coroutines.withTimeout
 private fun dummyContext(): android.content.Context =
     org.mockito.Mockito.mock(android.content.Context::class.java)
 
+/**
+ * A peer's socket. The server may not listen yet, and every try needs a new socket:
+ * Java closes one whose connect failed.
+ */
+private suspend fun connected(port: Int): Socket = withTimeout(5_000) {
+    var up: Socket? = null
+    while (up == null) {
+        val s = Socket()
+        try {
+            s.connect(InetSocketAddress("127.0.0.1", port), 500)
+            up = s
+        } catch (_: java.io.IOException) {
+            delay(50)
+        }
+    }
+    up
+}
+
 class WifiDirectTransportTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var t: WifiDirectTransport
@@ -69,15 +87,8 @@ class WifiDirectTransportTest {
     @Test
     fun `group owner relays a member's frame to the other members, not back to it`() = runBlocking<Unit> {
         val events = t.start(cfg)
-        suspend fun connect(): Socket = Socket().also { c ->
-            withTimeout(5_000) {
-                while (true) {
-                    try { c.connect(InetSocketAddress("127.0.0.1", freePort), 500); break } catch (_: Exception) { delay(50) }
-                }
-            }
-        }
-        val a = connect()
-        val b = connect()
+        val a = connected(freePort)
+        val b = connected(freePort)
         withTimeout(5_000) { while (t.peerLinkCount() < 2) delay(20) }
         val wire = FrameCodec.encode(
             EncryptedFrame(NetworkId(ByteArray(8)), MemberId(ByteArray(32) { 2 }), 9u, 3u, 0L, ByteArray(16) { 3 }),
@@ -106,17 +117,7 @@ class WifiDirectTransportTest {
         val events = t.start(cfg)
 
         // Transport hosts the server; a member connects like a GO-side peer.
-        val client = Socket()
-        withTimeout(5_000) {
-            while (true) {
-                try {
-                    client.connect(InetSocketAddress("127.0.0.1", freePort), 500)
-                    break
-                } catch (_: Exception) {
-                    delay(50)
-                }
-            }
-        }
+        val client = connected(freePort)
 
         withTimeout(5_000) { events.first { it is TransportEvent.PeerRadioVisible } }
         val ready = events.first {
@@ -171,12 +172,7 @@ class WifiDirectHeartbeatTest {
         val t = WifiDirectTransport(dummyContext(), port = freePort)
         try {
             t.start(cfg)
-            val alive = Socket()
-            withTimeout(5_000) {
-                while (true) {
-                    try { alive.connect(InetSocketAddress("127.0.0.1", freePort), 500); break } catch (_: Exception) { delay(50) }
-                }
-            }
+            val alive = connected(freePort)
             withTimeout(5_000) { while (t.peerLinkCount() < 1) delay(20) }
             // The transport beats on its own; the peer answers with empty frames too.
             val din = DataInputStream(alive.getInputStream())
@@ -203,12 +199,7 @@ class WifiDirectCloseLinkTest {
         val t = WifiDirectTransport(dummyContext(), port = freePort)
         try {
             t.start(SessionConfig(NetworkId(ByteArray(8)), setOf(TransportId.WIFI_DIRECT)))
-            val c = Socket()
-            withTimeout(5_000) {
-                while (true) {
-                    try { c.connect(InetSocketAddress("127.0.0.1", freePort), 500); break } catch (_: Exception) { delay(50) }
-                }
-            }
+            val c = connected(freePort)
             withTimeout(5_000) { while (t.peerLinkCount() < 1) delay(20) }
             t.closeLink("/127.0.0.1:${c.localPort}")
             assertEquals(0, t.peerLinkCount())
