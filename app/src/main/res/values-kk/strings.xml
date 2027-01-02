@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth өшірулі</string>
     <string name="wifi_is_off">Wi-Fi өшірулі</string>
     <string name="wifi_direct_needs_location">Орналасу өшірулі: бұл телефонда Wi-Fi Direct үшін ол қажет</string>
-    <string name="no_lora_node">LoRa түйіні қосылмаған</string>
+    <string name="no_lora_node">радиоқұрылғы қосылмаған</string>
     <string name="cannot_approve">қабылдау мүмкін емес: бұл құрылғыда желі құпиясы жоқ</string>
     <string name="approved_compare">қабылданды — %1$s кодын салыстырыңыз</string>
     <string name="channel_active_network">Белсенді желі</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">барлық офлайн карталар тазартылды</string>
     <string name="clear_all">Барлығын тазарту</string>
     <string name="refresh">Жаңарту</string>
-    <string name="lora_node">LoRa түйіні</string>
-    <string name="lora_auto">автоматты (қызмет UUID бойынша іздеу)</string>
-    <string name="choose_node">Түйін таңдау…</string>
+    <string name="lora_node">Радиоқұрылғы</string>
+    <string name="lora_auto">автоматты: бірінші табылғаны</string>
+    <string name="choose_node">Құрылғыны таңдау</string>
+    <string name="node_hidden_hint">Телефон пайдаланып тұрған құрылғы мұнда көрінбейді.</string>
+    <string name="node_connected">қосылған</string>
+    <string name="node_not_connected">қосылмаған</string>
+    <string name="radio_broken">жұмыс істемейді</string>
+    <string name="log_node">Құрылғы</string>
     <string name="node_usb">USB кабелі</string>
     <string name="node_lora_power">LoRa қуаты</string>
     <string name="node_wifi_power">Wi-Fi қуаты</string>
     <string name="node_power_hint">Қуат көбірек болса, алысқа жетеді және батареяны көбірек жұмсайды. Тек антенна қосулы кезде.</string>
     <string name="node_window">Статистика кезеңі</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, екінші түйін бізді %3$s dBm деңгейінде естиді</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, екінші құрылғы бізді %3$s dBm деңгейінде естиді</string>
     <string name="node_signal_past">соңғы %1$d мин: орташа %2$s, ең төмен %3$s dBm</string>
     <string name="node_traffic">%1$d мин ішіндегі хабарлар: осы телефоннан %2$d, осы телефонға %3$d</string>
-    <string name="node_page_time">Түйін экранындағы әр беттің уақыты</string>
+    <string name="node_page_time">Құрылғы экранындағы әр беттің уақыты</string>
     <string name="logs">Журналдар</string>
     <string name="log_links">Байланыстар</string>
     <string name="log_app">Қолданба</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Bluetooth пен Wi-Fi Direct жетпегенде мүшелерге сізбен SMS арқылы — оператор қолдайтын жерде жерсерік арқылы да — байланысуға мүмкіндік береді. Телефондар бұл туралы өздері келіседі; сағатына ең көбі 10 SMS, әдеттегі тарифпен.</string>
     <string name="number_removed">Нөмір жойылды</string>
     <string name="saved">Сақталды</string>
-    <string name="choose_lora_node">LoRa түйініңізді таңдаңыз</string>
-    <string name="scanning_nodes">Іздеу (Nordic-UART түйіндері)…</string>
+    <string name="scanning_nodes">Bluetooth арқылы іздеу…</string>
     <string name="network_name">Желі атауы</string>
     <string name="password_or_generate">Құпиясөз (бос = жасау)</string>
     <string name="create">Құру</string>

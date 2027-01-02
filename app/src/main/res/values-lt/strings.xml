@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth išjungtas</string>
     <string name="wifi_is_off">Wi-Fi išjungtas</string>
     <string name="wifi_direct_needs_location">Vieta išjungta: šiame telefone Wi-Fi Direct jos reikia</string>
-    <string name="no_lora_node">neprijungtas LoRa mazgas</string>
+    <string name="no_lora_node">radijo įrenginys neprijungtas</string>
     <string name="cannot_approve">negalima priimti: šiame įrenginyje nėra tinklo paslapties</string>
     <string name="approved_compare">priimta — palyginkite kodą %1$s</string>
     <string name="channel_active_network">Aktyvus tinklas</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">visi neprisijungus naudojami žemėlapiai išvalyti</string>
     <string name="clear_all">Išvalyti viską</string>
     <string name="refresh">Atnaujinti</string>
-    <string name="lora_node">LoRa mazgas</string>
-    <string name="lora_auto">automatiškai (paieška pagal paslaugos UUID)</string>
-    <string name="choose_node">Pasirinkti mazgą…</string>
+    <string name="lora_node">Radijo įrenginys</string>
+    <string name="lora_auto">automatiškai: pirmas rastas</string>
+    <string name="choose_node">Pasirinkti įrenginį</string>
+    <string name="node_hidden_hint">Telefono naudojamas įrenginys čia nerodomas.</string>
+    <string name="node_connected">prijungtas</string>
+    <string name="node_not_connected">neprijungtas</string>
+    <string name="radio_broken">neveikia</string>
+    <string name="log_node">Įrenginys</string>
     <string name="node_usb">USB laidas</string>
     <string name="node_lora_power">LoRa galia</string>
     <string name="node_wifi_power">Wi-Fi galia</string>
     <string name="node_power_hint">Didesnė galia siekia toliau ir naudoja daugiau baterijos. Tik su prijungta antena.</string>
     <string name="node_window">Statistikos laikotarpis</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, kitas mazgas mus girdi %3$s dBm lygiu</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, kitas įrenginys mus girdi %3$s dBm lygiu</string>
     <string name="node_signal_past">paskutinės %1$d min.: vidurkis %2$s, silpniausias %3$s dBm</string>
     <string name="node_traffic">Žinutės per %1$d min.: %2$d iš šio telefono, %3$d į jį</string>
-    <string name="node_page_time">Puslapio rodymo laikas mazgo ekrane</string>
+    <string name="node_page_time">Puslapio rodymo laikas įrenginio ekrane</string>
     <string name="logs">Žurnalai</string>
     <string name="log_links">Ryšiai</string>
     <string name="log_app">Programėlė</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Leidžia nariams susisiekti su jumis SMS — ir per palydovą, kur operatorius tai palaiko — kai Bluetooth ir Wi-Fi Direct negali. Telefonai susitaria patys; ne daugiau kaip 10 SMS per valandą, įprastomis kainomis.</string>
     <string name="number_removed">Numeris pašalintas</string>
     <string name="saved">Išsaugota</string>
-    <string name="choose_lora_node">Pasirinkite savo LoRa mazgą</string>
-    <string name="scanning_nodes">Ieškoma („Nordic-UART“ mazgai)…</string>
+    <string name="scanning_nodes">Ieškoma per „Bluetooth“…</string>
     <string name="network_name">Tinklo pavadinimas</string>
     <string name="password_or_generate">Slaptažodis (tuščia = sugeneruoti)</string>
     <string name="create">Sukurti</string>

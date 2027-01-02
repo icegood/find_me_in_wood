@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth este oprit</string>
     <string name="wifi_is_off">Wi-Fi este oprit</string>
     <string name="wifi_direct_needs_location">Locația este oprită: Wi-Fi Direct are nevoie de ea pe acest telefon</string>
-    <string name="no_lora_node">niciun nod LoRa conectat</string>
+    <string name="no_lora_node">niciun dispozitiv radio conectat</string>
     <string name="cannot_approve">nu se poate accepta: acest dispozitiv nu are secretul rețelei</string>
     <string name="approved_compare">acceptat — comparați codul %1$s</string>
     <string name="channel_active_network">Rețea activă</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">toate hărțile offline șterse</string>
     <string name="clear_all">Șterge tot</string>
     <string name="refresh">Reîmprospătează</string>
-    <string name="lora_node">Nod LoRa</string>
-    <string name="lora_auto">automat (căutare după UUID-ul serviciului)</string>
-    <string name="choose_node">Alege nodul…</string>
+    <string name="lora_node">Dispozitiv radio</string>
+    <string name="lora_auto">automat: primul găsit</string>
+    <string name="choose_node">Alege dispozitivul</string>
+    <string name="node_hidden_hint">Un dispozitiv folosit de un telefon nu apare aici.</string>
+    <string name="node_connected">conectat</string>
+    <string name="node_not_connected">neconectat</string>
+    <string name="radio_broken">nu funcționează</string>
+    <string name="log_node">Dispozitiv</string>
     <string name="node_usb">Cablu USB</string>
     <string name="node_lora_power">Putere LoRa</string>
     <string name="node_wifi_power">Putere Wi-Fi</string>
     <string name="node_power_hint">O putere mai mare ajunge mai departe și consumă mai multă baterie. Numai cu antena conectată.</string>
     <string name="node_window">Perioada statisticilor</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, celălalt nod ne aude la %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, celălalt dispozitiv ne aude la %3$s dBm</string>
     <string name="node_signal_past">ultimele %1$d min: medie %2$s, minim %3$s dBm</string>
     <string name="node_traffic">Mesaje în %1$d min: %2$d de la acest telefon, %3$d către el</string>
-    <string name="node_page_time">Timp pe pagină pe ecranul nodului</string>
+    <string name="node_page_time">Timp pe pagină pe ecranul dispozitivului</string>
     <string name="logs">Jurnale</string>
     <string name="log_links">Legături</string>
     <string name="log_app">Aplicație</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Le permite membrilor să vă contacteze prin SMS — și prin satelit acolo unde operatorul permite — când Bluetooth și Wi-Fi Direct nu pot. Telefoanele se înțeleg singure; cel mult 10 SMS pe oră, la tarif normal.</string>
     <string name="number_removed">Număr eliminat</string>
     <string name="saved">Salvat</string>
-    <string name="choose_lora_node">Alegeți nodul LoRa</string>
-    <string name="scanning_nodes">Se caută (noduri Nordic-UART)…</string>
+    <string name="scanning_nodes">Se caută prin Bluetooth…</string>
     <string name="network_name">Numele rețelei</string>
     <string name="password_or_generate">Parolă (gol = generează una)</string>
     <string name="create">Creează</string>

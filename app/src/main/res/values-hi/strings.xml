@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">ब्लूटूथ बंद है</string>
     <string name="wifi_is_off">Wi-Fi बंद है</string>
     <string name="wifi_direct_needs_location">लोकेशन बंद है: इस फ़ोन पर Wi-Fi Direct को इसकी ज़रूरत है</string>
-    <string name="no_lora_node">कोई LoRa नोड जुड़ा नहीं</string>
+    <string name="no_lora_node">कोई रेडियो डिवाइस कनेक्ट नहीं</string>
     <string name="cannot_approve">स्वीकार नहीं कर सकते: इस डिवाइस के पास नेटवर्क का सीक्रेट नहीं है</string>
     <string name="approved_compare">स्वीकार किया — कोड %1$s मिलाएँ</string>
     <string name="channel_active_network">सक्रिय नेटवर्क</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">सभी ऑफ़लाइन मैप साफ़ किए गए</string>
     <string name="clear_all">सब साफ़ करें</string>
     <string name="refresh">रीफ़्रेश करें</string>
-    <string name="lora_node">LoRa नोड</string>
-    <string name="lora_auto">अपने-आप (सर्विस UUID से खोज)</string>
-    <string name="choose_node">नोड चुनें…</string>
+    <string name="lora_node">रेडियो डिवाइस</string>
+    <string name="lora_auto">अपने आप: जो पहले मिले</string>
+    <string name="choose_node">डिवाइस चुनें</string>
+    <string name="node_hidden_hint">किसी फ़ोन से जुड़ा डिवाइस यहाँ नहीं दिखता।</string>
+    <string name="node_connected">कनेक्ट है</string>
+    <string name="node_not_connected">कनेक्ट नहीं है</string>
+    <string name="radio_broken">काम नहीं कर रहा</string>
+    <string name="log_node">डिवाइस</string>
     <string name="node_usb">USB केबल</string>
     <string name="node_lora_power">LoRa पावर</string>
     <string name="node_wifi_power">Wi-Fi पावर</string>
     <string name="node_power_hint">ज़्यादा पावर दूर तक पहुँचती है और ज़्यादा बैटरी खर्च करती है। केवल एंटीना लगा होने पर।</string>
     <string name="node_window">आँकड़ों की अवधि</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, दूसरा नोड हमें %3$s dBm पर सुनता है</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, दूसरा डिवाइस हमें %3$s dBm पर सुनता है</string>
     <string name="node_signal_past">पिछले %1$d मिनट: औसत %2$s, सबसे कम %3$s dBm</string>
     <string name="node_traffic">%1$d मिनट में संदेश: इस फ़ोन से %2$d, इस फ़ोन को %3$d</string>
-    <string name="node_page_time">नोड की स्क्रीन पर हर पेज का समय</string>
+    <string name="node_page_time">डिवाइस की स्क्रीन पर हर पेज का समय</string>
     <string name="logs">लॉग</string>
     <string name="log_links">लिंक</string>
     <string name="log_app">ऐप</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">जब ब्लूटूथ और Wi-Fi Direct काम न करें, तब सदस्य आपको SMS से — और जहाँ ऑपरेटर सपोर्ट करे वहाँ सैटेलाइट से भी — संपर्क कर सकते हैं। फ़ोन यह अपने-आप तय करते हैं; एक घंटे में ज़्यादा से ज़्यादा 10 SMS, सामान्य दरों पर।</string>
     <string name="number_removed">नंबर हटाया गया</string>
     <string name="saved">सेव हुआ</string>
-    <string name="choose_lora_node">अपना LoRa नोड चुनें</string>
-    <string name="scanning_nodes">खोज रहे हैं (Nordic-UART नोड)…</string>
+    <string name="scanning_nodes">ब्लूटूथ से खोज जारी…</string>
     <string name="network_name">नेटवर्क का नाम</string>
     <string name="password_or_generate">पासवर्ड (खाली = नया बनाएँ)</string>
     <string name="create">बनाएँ</string>

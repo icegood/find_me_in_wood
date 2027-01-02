@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth е изключен</string>
     <string name="wifi_is_off">Wi-Fi е изключен</string>
     <string name="wifi_direct_needs_location">Местоположението е изключено: Wi-Fi Direct се нуждае от него на този телефон</string>
-    <string name="no_lora_node">няма свързан LoRa възел</string>
+    <string name="no_lora_node">няма свързано радиоустройство</string>
     <string name="cannot_approve">не може да се приеме: това устройство няма тайната на мрежата</string>
     <string name="approved_compare">приет — сравнете кода %1$s</string>
     <string name="channel_active_network">Активна мрежа</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">всички офлайн карти са изчистени</string>
     <string name="clear_all">Изчисти всичко</string>
     <string name="refresh">Обнови</string>
-    <string name="lora_node">LoRa възел</string>
-    <string name="lora_auto">автоматично (търсене по UUID на услугата)</string>
-    <string name="choose_node">Избери възел…</string>
+    <string name="lora_node">Радиоустройство</string>
+    <string name="lora_auto">автоматично: първото намерено</string>
+    <string name="choose_node">Избор на устройство</string>
+    <string name="node_hidden_hint">Устройство, което се ползва от телефон, не се показва тук.</string>
+    <string name="node_connected">свързано</string>
+    <string name="node_not_connected">не е свързано</string>
+    <string name="radio_broken">не работи</string>
+    <string name="log_node">Устройство</string>
     <string name="node_usb">USB кабел</string>
     <string name="node_lora_power">Мощност на LoRa</string>
     <string name="node_wifi_power">Мощност на Wi-Fi</string>
     <string name="node_power_hint">По-голямата мощност стига по-далеч и хаби повече батерия. Само със свързана антена.</string>
     <string name="node_window">Период за статистика</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, другият възел ни чува с %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, другото устройство ни чува с %3$s dBm</string>
     <string name="node_signal_past">последните %1$d мин: средно %2$s, най-слабо %3$s dBm</string>
     <string name="node_traffic">Съобщения за %1$d мин: %2$d от този телефон, %3$d към него</string>
-    <string name="node_page_time">Време за страница на екрана на възела</string>
+    <string name="node_page_time">Време за страница на екрана на устройството</string>
     <string name="logs">Дневници</string>
     <string name="log_links">Връзки</string>
     <string name="log_app">Приложение</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Позволява на членовете да ви намерят чрез SMS — и през сателит, където операторът го поддържа — когато Bluetooth и Wi-Fi Direct не могат. Телефоните се разбират сами; най-много 10 SMS на час, по обичайните цени.</string>
     <string name="number_removed">Номерът е премахнат</string>
     <string name="saved">Запазено</string>
-    <string name="choose_lora_node">Изберете своя LoRa възел</string>
-    <string name="scanning_nodes">Търсене (Nordic-UART възли)…</string>
+    <string name="scanning_nodes">Търсене през Bluetooth…</string>
     <string name="network_name">Име на мрежата</string>
     <string name="password_or_generate">Парола (празно = генерирай)</string>
     <string name="create">Създай</string>

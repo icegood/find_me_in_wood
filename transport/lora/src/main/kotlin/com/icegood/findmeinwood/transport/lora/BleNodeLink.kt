@@ -122,7 +122,8 @@ class BleNodeLink(
         val cb = object : android.bluetooth.le.ScanCallback() {
             override fun onScanResult(callbackType: Int, result: android.bluetooth.le.ScanResult) {
                 val name = try { result.device.name ?: result.scanRecord?.deviceName } catch (_: SecurityException) { null }
-                val info = ScannedNode(result.device.address, name)
+                val radios = NodeRadio.advertised(result.scanRecord?.getManufacturerSpecificData(NodeRadio.COMPANY))
+                val info = ScannedNode(result.device.address, name, radios)
                 if (seen.add(info.address)) trySend(info)
             }
         }
@@ -140,7 +141,7 @@ class BleNodeLink(
         awaitClose { runCatching { scanner.stopScan(cb) } }
     }
 
-    data class ScannedNode(val address: String, val name: String?)
+    data class ScannedNode(val address: String, val name: String?, val radios: List<String> = emptyList())
 
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt?, status: Int, newState: Int) {

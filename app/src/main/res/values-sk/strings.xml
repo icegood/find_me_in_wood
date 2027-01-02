@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth je vypnutý</string>
     <string name="wifi_is_off">Wi-Fi je vypnutá</string>
     <string name="wifi_direct_needs_location">Poloha je vypnutá: Wi-Fi Direct ju na tomto telefóne potrebuje</string>
-    <string name="no_lora_node">nie je pripojený uzol LoRa</string>
+    <string name="no_lora_node">nie je pripojené žiadne rádiové zariadenie</string>
     <string name="cannot_approve">nemožno prijať: toto zariadenie nemá tajomstvo siete</string>
     <string name="approved_compare">prijaté — porovnajte kód %1$s</string>
     <string name="channel_active_network">Aktívna sieť</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">všetky offline mapy vymazané</string>
     <string name="clear_all">Vymazať všetko</string>
     <string name="refresh">Obnoviť</string>
-    <string name="lora_node">Uzol LoRa</string>
-    <string name="lora_auto">automaticky (hľadanie podľa UUID služby)</string>
-    <string name="choose_node">Vybrať uzol…</string>
+    <string name="lora_node">Rádiové zariadenie</string>
+    <string name="lora_auto">automaticky: prvé nájdené</string>
+    <string name="choose_node">Vybrať zariadenie</string>
+    <string name="node_hidden_hint">Zariadenie, ktoré používa telefón, sa tu nezobrazí.</string>
+    <string name="node_connected">pripojené</string>
+    <string name="node_not_connected">nepripojené</string>
+    <string name="radio_broken">nefunguje</string>
+    <string name="log_node">Zariadenie</string>
     <string name="node_usb">Kábel USB</string>
     <string name="node_lora_power">Výkon LoRa</string>
     <string name="node_wifi_power">Výkon Wi-Fi</string>
     <string name="node_power_hint">Vyšší výkon má väčší dosah a viac vybíja batériu. Len s pripojenou anténou.</string>
     <string name="node_window">Obdobie štatistiky</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, druhý uzol nás počuje na %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, druhé zariadenie nás počuje na %3$s dBm</string>
     <string name="node_signal_past">posledných %1$d min: priemer %2$s, najslabší %3$s dBm</string>
     <string name="node_traffic">Správy za %1$d min: %2$d z tohto telefónu, %3$d doň</string>
-    <string name="node_page_time">Čas zobrazenia stránky na displeji uzla</string>
+    <string name="node_page_time">Čas zobrazenia stránky na displeji zariadenia</string>
     <string name="logs">Záznamy</string>
     <string name="log_links">Spojenia</string>
     <string name="log_app">Aplikácia</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Umožní členom zastihnúť vás cez SMS — aj cez satelit, kde to operátor podporuje — keď Bluetooth a Wi-Fi Direct nemôžu. Telefóny sa dohodnú samy; najviac 10 SMS za hodinu, za bežné ceny.</string>
     <string name="number_removed">Číslo odstránené</string>
     <string name="saved">Uložené</string>
-    <string name="choose_lora_node">Vyberte svoj uzol LoRa</string>
-    <string name="scanning_nodes">Hľadanie (uzly Nordic-UART)…</string>
+    <string name="scanning_nodes">Hľadanie cez Bluetooth…</string>
     <string name="network_name">Názov siete</string>
     <string name="password_or_generate">Heslo (prázdne = vygenerovať)</string>
     <string name="create">Vytvoriť</string>

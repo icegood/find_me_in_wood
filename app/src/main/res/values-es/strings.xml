@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth apagado</string>
     <string name="wifi_is_off">Wi-Fi apagado</string>
     <string name="wifi_direct_needs_location">La ubicación está desactivada: Wi-Fi Direct la necesita en este teléfono</string>
-    <string name="no_lora_node">ningún nodo LoRa conectado</string>
+    <string name="no_lora_node">ningún dispositivo de radio conectado</string>
     <string name="cannot_approve">no se puede aceptar: este dispositivo no tiene el secreto de la red</string>
     <string name="approved_compare">aceptado — compara el código %1$s</string>
     <string name="channel_active_network">Red activa</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">todos los mapas sin conexión borrados</string>
     <string name="clear_all">Borrar todo</string>
     <string name="refresh">Actualizar</string>
-    <string name="lora_node">Nodo LoRa</string>
-    <string name="lora_auto">automático (búsqueda por UUID de servicio)</string>
-    <string name="choose_node">Elegir nodo…</string>
+    <string name="lora_node">Dispositivo de radio</string>
+    <string name="lora_auto">automático: el primero que se encuentre</string>
+    <string name="choose_node">Elegir dispositivo</string>
+    <string name="node_hidden_hint">Un dispositivo en uso por un teléfono no aparece aquí.</string>
+    <string name="node_connected">conectado</string>
+    <string name="node_not_connected">no conectado</string>
+    <string name="radio_broken">no funciona</string>
+    <string name="log_node">Dispositivo</string>
     <string name="node_usb">Cable USB</string>
     <string name="node_lora_power">Potencia LoRa</string>
     <string name="node_wifi_power">Potencia Wi-Fi</string>
     <string name="node_power_hint">Más potencia llega más lejos y gasta más batería. Solo con la antena conectada.</string>
     <string name="node_window">Periodo de las estadísticas</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, el otro nodo nos oye a %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, el otro dispositivo nos oye a %3$s dBm</string>
     <string name="node_signal_past">últimos %1$d min: media %2$s, mínima %3$s dBm</string>
     <string name="node_traffic">Mensajes en %1$d min: %2$d de este teléfono, %3$d hacia él</string>
-    <string name="node_page_time">Tiempo por página en la pantalla del nodo</string>
+    <string name="node_page_time">Tiempo por página en la pantalla del dispositivo</string>
     <string name="logs">Registros</string>
     <string name="log_links">Enlaces</string>
     <string name="log_app">App</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Permite que los miembros te contacten por SMS — también por satélite donde el operador lo admita — cuando Bluetooth y Wi-Fi Direct no pueden. Los teléfonos lo acuerdan solos; como máximo 10 SMS por hora, con tarifa normal.</string>
     <string name="number_removed">Número eliminado</string>
     <string name="saved">Guardado</string>
-    <string name="choose_lora_node">Elige tu nodo LoRa</string>
-    <string name="scanning_nodes">Buscando (nodos Nordic-UART)…</string>
+    <string name="scanning_nodes">Buscando por Bluetooth…</string>
     <string name="network_name">Nombre de la red</string>
     <string name="password_or_generate">Contraseña (vacía = generar una)</string>
     <string name="create">Crear</string>

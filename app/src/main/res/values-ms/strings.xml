@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth dimatikan</string>
     <string name="wifi_is_off">Wi-Fi dimatikan</string>
     <string name="wifi_direct_needs_location">Lokasi dimatikan: Wi-Fi Direct memerlukannya pada telefon ini</string>
-    <string name="no_lora_node">tiada nod LoRa disambungkan</string>
+    <string name="no_lora_node">tiada peranti radio disambungkan</string>
     <string name="cannot_approve">tidak dapat menerima: peranti ini tiada rahsia rangkaian</string>
     <string name="approved_compare">diterima — bandingkan kod %1$s</string>
     <string name="channel_active_network">Rangkaian aktif</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">semua peta luar talian dikosongkan</string>
     <string name="clear_all">Kosongkan semua</string>
     <string name="refresh">Muat semula</string>
-    <string name="lora_node">Nod LoRa</string>
-    <string name="lora_auto">automatik (cari mengikut UUID perkhidmatan)</string>
-    <string name="choose_node">Pilih nod…</string>
+    <string name="lora_node">Peranti radio</string>
+    <string name="lora_auto">automatik: yang pertama dijumpai</string>
+    <string name="choose_node">Pilih peranti</string>
+    <string name="node_hidden_hint">Peranti yang sedang digunakan oleh telefon tidak muncul di sini.</string>
+    <string name="node_connected">disambungkan</string>
+    <string name="node_not_connected">tidak disambungkan</string>
+    <string name="radio_broken">tidak berfungsi</string>
+    <string name="log_node">Peranti</string>
     <string name="node_usb">Kabel USB</string>
     <string name="node_lora_power">Kuasa LoRa</string>
     <string name="node_wifi_power">Kuasa Wi-Fi</string>
     <string name="node_power_hint">Kuasa lebih tinggi sampai lebih jauh dan menggunakan lebih banyak bateri. Hanya dengan antena dipasang.</string>
     <string name="node_window">Tempoh statistik</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, nod lain mendengar kita pada %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, peranti lain mendengar kita pada %3$s dBm</string>
     <string name="node_signal_past">%1$d min terakhir: purata %2$s, terendah %3$s dBm</string>
     <string name="node_traffic">Mesej dalam %1$d min: %2$d dari telefon ini, %3$d kepadanya</string>
-    <string name="node_page_time">Masa setiap halaman pada skrin nod</string>
+    <string name="node_page_time">Masa setiap halaman pada skrin peranti</string>
     <string name="logs">Log</string>
     <string name="log_links">Pautan</string>
     <string name="log_app">Aplikasi</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Membolehkan ahli menghubungi anda melalui SMS — juga melalui satelit jika pembawa menyokongnya — apabila Bluetooth dan Wi-Fi Direct tidak boleh. Telefon bersetuju sendiri; paling banyak 10 SMS sejam, kadar biasa.</string>
     <string name="number_removed">Nombor dibuang</string>
     <string name="saved">Disimpan</string>
-    <string name="choose_lora_node">Pilih nod LoRa anda</string>
-    <string name="scanning_nodes">Mencari (nod Nordic-UART)…</string>
+    <string name="scanning_nodes">Mencari melalui Bluetooth…</string>
     <string name="network_name">Nama rangkaian</string>
     <string name="password_or_generate">Kata laluan (kosong = jana satu)</string>
     <string name="create">Cipta</string>

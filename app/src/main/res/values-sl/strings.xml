@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth je izklopljen</string>
     <string name="wifi_is_off">Wi-Fi je izklopljen</string>
     <string name="wifi_direct_needs_location">Lokacija je izklopljena: Wi-Fi Direct jo na tem telefonu potrebuje</string>
-    <string name="no_lora_node">ni povezanega vozlišča LoRa</string>
+    <string name="no_lora_node">nobena radijska naprava ni povezana</string>
     <string name="cannot_approve">ni mogoče sprejeti: ta naprava nima skrivnosti omrežja</string>
     <string name="approved_compare">sprejeto — primerjajte kodo %1$s</string>
     <string name="channel_active_network">Aktivno omrežje</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">vsi zemljevidi brez povezave izbrisani</string>
     <string name="clear_all">Izbriši vse</string>
     <string name="refresh">Osveži</string>
-    <string name="lora_node">Vozlišče LoRa</string>
-    <string name="lora_auto">samodejno (iskanje po UUID storitve)</string>
-    <string name="choose_node">Izberi vozlišče …</string>
+    <string name="lora_node">Radijska naprava</string>
+    <string name="lora_auto">samodejno: prva najdena</string>
+    <string name="choose_node">Izberi napravo</string>
+    <string name="node_hidden_hint">Naprava, ki jo uporablja telefon, tu ni prikazana.</string>
+    <string name="node_connected">povezana</string>
+    <string name="node_not_connected">ni povezana</string>
+    <string name="radio_broken">ne deluje</string>
+    <string name="log_node">Naprava</string>
     <string name="node_usb">Kabel USB</string>
     <string name="node_lora_power">Moč LoRa</string>
     <string name="node_wifi_power">Moč Wi-Fi</string>
     <string name="node_power_hint">Večja moč seže dlje in porabi več baterije. Samo s priključeno anteno.</string>
     <string name="node_window">Obdobje statistike</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, drugo vozlišče nas sliši pri %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, druga naprava nas sliši pri %3$s dBm</string>
     <string name="node_signal_past">zadnjih %1$d min: povprečje %2$s, najšibkejši %3$s dBm</string>
     <string name="node_traffic">Sporočila v %1$d min: %2$d s tega telefona, %3$d nanj</string>
-    <string name="node_page_time">Čas prikaza strani na zaslonu vozlišča</string>
+    <string name="node_page_time">Čas prikaza strani na zaslonu naprave</string>
     <string name="logs">Dnevniki</string>
     <string name="log_links">Povezave</string>
     <string name="log_app">Aplikacija</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Članom omogoča, da vas dosežejo s SMS — tudi prek satelita, kjer operater to podpira — ko Bluetooth in Wi-Fi Direct ne moreta. Telefoni se dogovorijo sami; največ 10 SMS na uro, po običajnih cenah.</string>
     <string name="number_removed">Številka odstranjena</string>
     <string name="saved">Shranjeno</string>
-    <string name="choose_lora_node">Izberite svoje vozlišče LoRa</string>
-    <string name="scanning_nodes">Iskanje (vozlišča Nordic-UART) …</string>
+    <string name="scanning_nodes">Iskanje prek Bluetootha…</string>
     <string name="network_name">Ime omrežja</string>
     <string name="password_or_generate">Geslo (prazno = ustvari)</string>
     <string name="create">Ustvari</string>

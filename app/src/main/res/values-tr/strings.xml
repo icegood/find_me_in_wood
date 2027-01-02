@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth kapalı</string>
     <string name="wifi_is_off">Wi-Fi kapalı</string>
     <string name="wifi_direct_needs_location">Konum kapalı: Wi-Fi Direct bu telefonda konuma ihtiyaç duyar</string>
-    <string name="no_lora_node">bağlı LoRa düğümü yok</string>
+    <string name="no_lora_node">bağlı radyo cihazı yok</string>
     <string name="cannot_approve">kabul edilemiyor: bu cihazda ağın sırrı yok</string>
     <string name="approved_compare">kabul edildi — %1$s kodunu karşılaştırın</string>
     <string name="channel_active_network">Etkin ağ</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">tüm çevrimdışı haritalar temizlendi</string>
     <string name="clear_all">Tümünü temizle</string>
     <string name="refresh">Yenile</string>
-    <string name="lora_node">LoRa düğümü</string>
-    <string name="lora_auto">otomatik (hizmet UUID\'sine göre arama)</string>
-    <string name="choose_node">Düğüm seç…</string>
+    <string name="lora_node">Radyo cihazı</string>
+    <string name="lora_auto">otomatik: ilk bulunan</string>
+    <string name="choose_node">Cihaz seç</string>
+    <string name="node_hidden_hint">Bir telefonun kullandığı cihaz burada görünmez.</string>
+    <string name="node_connected">bağlı</string>
+    <string name="node_not_connected">bağlı değil</string>
+    <string name="radio_broken">çalışmıyor</string>
+    <string name="log_node">Cihaz</string>
     <string name="node_usb">USB kablosu</string>
     <string name="node_lora_power">LoRa gücü</string>
     <string name="node_wifi_power">Wi-Fi gücü</string>
     <string name="node_power_hint">Daha yüksek güç daha uzağa ulaşır ve daha çok pil harcar. Yalnızca anten takılıyken.</string>
     <string name="node_window">İstatistik süresi</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, diğer düğüm bizi %3$s dBm ile duyuyor</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, diğer cihaz bizi %3$s dBm ile duyuyor</string>
     <string name="node_signal_past">son %1$d dk: ortalama %2$s, en düşük %3$s dBm</string>
     <string name="node_traffic">%1$d dk içindeki mesajlar: bu telefondan %2$d, bu telefona %3$d</string>
-    <string name="node_page_time">Düğüm ekranında sayfa başına süre</string>
+    <string name="node_page_time">Cihaz ekranında sayfa başına süre</string>
     <string name="logs">Günlükler</string>
     <string name="log_links">Bağlantılar</string>
     <string name="log_app">Uygulama</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Bluetooth ve Wi-Fi Direct yetmediğinde üyelerin size SMS ile — operatörün desteklediği yerlerde uydu üzerinden de — ulaşmasını sağlar. Telefonlar bunu kendileri kararlaştırır; saatte en çok 10 SMS, normal ücretle.</string>
     <string name="number_removed">Numara kaldırıldı</string>
     <string name="saved">Kaydedildi</string>
-    <string name="choose_lora_node">LoRa düğümünüzü seçin</string>
-    <string name="scanning_nodes">Aranıyor (Nordic-UART düğümleri)…</string>
+    <string name="scanning_nodes">Bluetooth ile aranıyor…</string>
     <string name="network_name">Ağ adı</string>
     <string name="password_or_generate">Şifre (boş = oluştur)</string>
     <string name="create">Oluştur</string>

@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">A Bluetooth ki van kapcsolva</string>
     <string name="wifi_is_off">A Wi-Fi ki van kapcsolva</string>
     <string name="wifi_direct_needs_location">A helymeghatározás ki van kapcsolva: a Wi-Fi Directnek szüksége van rá ezen a telefonon</string>
-    <string name="no_lora_node">nincs csatlakoztatott LoRa-csomópont</string>
+    <string name="no_lora_node">nincs rádiós eszköz csatlakoztatva</string>
     <string name="cannot_approve">nem fogadható el: ezen az eszközön nincs meg a hálózat titka</string>
     <string name="approved_compare">elfogadva — hasonlítsd össze a kódot: %1$s</string>
     <string name="channel_active_network">Aktív hálózat</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">minden offline térkép törölve</string>
     <string name="clear_all">Összes törlése</string>
     <string name="refresh">Frissítés</string>
-    <string name="lora_node">LoRa-csomópont</string>
-    <string name="lora_auto">automatikus (keresés szolgáltatás-UUID alapján)</string>
-    <string name="choose_node">Csomópont választása…</string>
+    <string name="lora_node">Rádiós eszköz</string>
+    <string name="lora_auto">automatikus: az elsőként talált</string>
+    <string name="choose_node">Eszköz kiválasztása</string>
+    <string name="node_hidden_hint">A telefon által használt eszköz itt nem jelenik meg.</string>
+    <string name="node_connected">csatlakozva</string>
+    <string name="node_not_connected">nincs csatlakozva</string>
+    <string name="radio_broken">nem működik</string>
+    <string name="log_node">Eszköz</string>
     <string name="node_usb">USB-kábel</string>
     <string name="node_lora_power">LoRa-teljesítmény</string>
     <string name="node_wifi_power">Wi-Fi-teljesítmény</string>
     <string name="node_power_hint">A nagyobb teljesítmény messzebbre ér és jobban meríti az akkumulátort. Csak csatlakoztatott antennával.</string>
     <string name="node_window">Statisztika időszaka</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, a másik csomópont %3$s dBm-mel hall minket</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, a másik eszköz %3$s dBm-mel hall minket</string>
     <string name="node_signal_past">utolsó %1$d perc: átlag %2$s, leggyengébb %3$s dBm</string>
     <string name="node_traffic">Üzenetek %1$d perc alatt: %2$d erről a telefonról, %3$d erre</string>
-    <string name="node_page_time">Oldalankénti idő a csomópont kijelzőjén</string>
+    <string name="node_page_time">Oldalankénti idő az eszköz kijelzőjén</string>
     <string name="logs">Naplók</string>
     <string name="log_links">Kapcsolatok</string>
     <string name="log_app">Alkalmazás</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Lehetővé teszi, hogy a tagok SMS-ben elérjenek — műholdon át is, ahol a szolgáltató támogatja —, ha a Bluetooth és a Wi-Fi Direct nem tud. A telefonok maguk egyeztetik; óránként legfeljebb 10 SMS, normál díjon.</string>
     <string name="number_removed">Szám törölve</string>
     <string name="saved">Mentve</string>
-    <string name="choose_lora_node">Válaszd ki a LoRa-csomópontod</string>
-    <string name="scanning_nodes">Keresés (Nordic-UART csomópontok)…</string>
+    <string name="scanning_nodes">Keresés Bluetooth-on…</string>
     <string name="network_name">Hálózat neve</string>
     <string name="password_or_generate">Jelszó (üres = generálás)</string>
     <string name="create">Létrehozás</string>

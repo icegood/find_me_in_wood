@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Το Bluetooth είναι απενεργοποιημένο</string>
     <string name="wifi_is_off">Το Wi-Fi είναι απενεργοποιημένο</string>
     <string name="wifi_direct_needs_location">Η τοποθεσία είναι απενεργοποιημένη: το Wi-Fi Direct τη χρειάζεται σε αυτό το τηλέφωνο</string>
-    <string name="no_lora_node">δεν υπάρχει συνδεδεμένος κόμβος LoRa</string>
+    <string name="no_lora_node">δεν έχει συνδεθεί συσκευή ασυρμάτου</string>
     <string name="cannot_approve">δεν γίνεται αποδοχή: η συσκευή δεν έχει το μυστικό του δικτύου</string>
     <string name="approved_compare">έγινε αποδοχή — συγκρίνετε τον κωδικό %1$s</string>
     <string name="channel_active_network">Ενεργό δίκτυο</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">όλοι οι χάρτες εκτός σύνδεσης διαγράφηκαν</string>
     <string name="clear_all">Διαγραφή όλων</string>
     <string name="refresh">Ανανέωση</string>
-    <string name="lora_node">Κόμβος LoRa</string>
-    <string name="lora_auto">αυτόματα (αναζήτηση με UUID υπηρεσίας)</string>
-    <string name="choose_node">Επιλογή κόμβου…</string>
+    <string name="lora_node">Συσκευή ασυρμάτου</string>
+    <string name="lora_auto">αυτόματα: η πρώτη που θα βρεθεί</string>
+    <string name="choose_node">Επιλογή συσκευής</string>
+    <string name="node_hidden_hint">Συσκευή που χρησιμοποιείται από τηλέφωνο δεν εμφανίζεται εδώ.</string>
+    <string name="node_connected">συνδεδεμένη</string>
+    <string name="node_not_connected">μη συνδεδεμένη</string>
+    <string name="radio_broken">δεν λειτουργεί</string>
+    <string name="log_node">Συσκευή</string>
     <string name="node_usb">Καλώδιο USB</string>
     <string name="node_lora_power">Ισχύς LoRa</string>
     <string name="node_wifi_power">Ισχύς Wi-Fi</string>
     <string name="node_power_hint">Μεγαλύτερη ισχύς φτάνει πιο μακριά και καταναλώνει περισσότερη μπαταρία. Μόνο με συνδεδεμένη κεραία.</string>
     <string name="node_window">Περίοδος στατιστικών</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, ο άλλος κόμβος μας ακούει στα %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, η άλλη συσκευή μας ακούει στα %3$s dBm</string>
     <string name="node_signal_past">τελευταία %1$d λεπτά: μέσος όρος %2$s, ελάχιστο %3$s dBm</string>
     <string name="node_traffic">Μηνύματα σε %1$d λεπτά: %2$d από αυτό το τηλέφωνο, %3$d προς αυτό</string>
-    <string name="node_page_time">Χρόνος ανά σελίδα στην οθόνη του κόμβου</string>
+    <string name="node_page_time">Χρόνος ανά σελίδα στην οθόνη της συσκευής</string>
     <string name="logs">Αρχεία καταγραφής</string>
     <string name="log_links">Συνδέσεις</string>
     <string name="log_app">Εφαρμογή</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Επιτρέπει στα μέλη να σας βρουν με SMS — και μέσω δορυφόρου όπου το υποστηρίζει η εταιρεία — όταν Bluetooth και Wi-Fi Direct δεν μπορούν. Τα τηλέφωνα συμφωνούν μόνα τους· έως 10 SMS την ώρα, με κανονική χρέωση.</string>
     <string name="number_removed">Ο αριθμός αφαιρέθηκε</string>
     <string name="saved">Αποθηκεύτηκε</string>
-    <string name="choose_lora_node">Επιλέξτε τον κόμβο LoRa σας</string>
-    <string name="scanning_nodes">Αναζήτηση (κόμβοι Nordic-UART)…</string>
+    <string name="scanning_nodes">Αναζήτηση μέσω Bluetooth…</string>
     <string name="network_name">Όνομα δικτύου</string>
     <string name="password_or_generate">Κωδικός (κενό = δημιουργία)</string>
     <string name="create">Δημιουργία</string>

@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth đang tắt</string>
     <string name="wifi_is_off">Wi-Fi đang tắt</string>
     <string name="wifi_direct_needs_location">Vị trí đang tắt: Wi-Fi Direct cần vị trí trên điện thoại này</string>
-    <string name="no_lora_node">chưa kết nối nút LoRa nào</string>
+    <string name="no_lora_node">chưa kết nối thiết bị vô tuyến</string>
     <string name="cannot_approve">không thể chấp nhận: thiết bị này không có bí mật của mạng</string>
     <string name="approved_compare">đã chấp nhận — so sánh mã %1$s</string>
     <string name="channel_active_network">Mạng đang hoạt động</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">đã xóa mọi bản đồ ngoại tuyến</string>
     <string name="clear_all">Xóa tất cả</string>
     <string name="refresh">Làm mới</string>
-    <string name="lora_node">Nút LoRa</string>
-    <string name="lora_auto">tự động (tìm theo UUID dịch vụ)</string>
-    <string name="choose_node">Chọn nút…</string>
+    <string name="lora_node">Thiết bị vô tuyến</string>
+    <string name="lora_auto">tự động: thiết bị tìm thấy đầu tiên</string>
+    <string name="choose_node">Chọn thiết bị</string>
+    <string name="node_hidden_hint">Thiết bị đang được một điện thoại sử dụng sẽ không hiện ở đây.</string>
+    <string name="node_connected">đã kết nối</string>
+    <string name="node_not_connected">chưa kết nối</string>
+    <string name="radio_broken">không hoạt động</string>
+    <string name="log_node">Thiết bị</string>
     <string name="node_usb">Cáp USB</string>
     <string name="node_lora_power">Công suất LoRa</string>
     <string name="node_wifi_power">Công suất Wi-Fi</string>
     <string name="node_power_hint">Công suất cao hơn truyền xa hơn và tốn pin hơn. Chỉ dùng khi đã gắn ăng-ten.</string>
     <string name="node_window">Khoảng thời gian thống kê</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, nút kia nghe ta ở %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, thiết bị kia nghe ta ở %3$s dBm</string>
     <string name="node_signal_past">%1$d phút gần nhất: trung bình %2$s, thấp nhất %3$s dBm</string>
     <string name="node_traffic">Tin nhắn trong %1$d phút: %2$d từ điện thoại này, %3$d đến nó</string>
-    <string name="node_page_time">Thời gian mỗi trang trên màn hình nút</string>
+    <string name="node_page_time">Thời gian mỗi trang trên màn hình thiết bị</string>
     <string name="logs">Nhật ký</string>
     <string name="log_links">Liên kết</string>
     <string name="log_app">Ứng dụng</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Cho phép thành viên liên lạc với bạn qua SMS — cả qua vệ tinh nơi nhà mạng hỗ trợ — khi Bluetooth và Wi-Fi Direct không thể. Các điện thoại tự thỏa thuận; tối đa 10 SMS mỗi giờ, giá thông thường.</string>
     <string name="number_removed">Đã xóa số</string>
     <string name="saved">Đã lưu</string>
-    <string name="choose_lora_node">Chọn nút LoRa của bạn</string>
-    <string name="scanning_nodes">Đang tìm (nút Nordic-UART)…</string>
+    <string name="scanning_nodes">Đang tìm qua Bluetooth…</string>
     <string name="network_name">Tên mạng</string>
     <string name="password_or_generate">Mật khẩu (trống = tạo tự động)</string>
     <string name="create">Tạo</string>

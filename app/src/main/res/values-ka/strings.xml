@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth გამორთულია</string>
     <string name="wifi_is_off">Wi-Fi გამორთულია</string>
     <string name="wifi_direct_needs_location">მდებარეობა გამორთულია: Wi-Fi Direct-ს ის ამ ტელეფონზე სჭირდება</string>
-    <string name="no_lora_node">LoRa კვანძი არ არის დაკავშირებული</string>
+    <string name="no_lora_node">რადიომოწყობილობა არ არის დაკავშირებული</string>
     <string name="cannot_approve">მიღება შეუძლებელია: ამ მოწყობილობას არ აქვს ქსელის საიდუმლო</string>
     <string name="approved_compare">მიღებულია — შეადარეთ კოდი %1$s</string>
     <string name="channel_active_network">აქტიური ქსელი</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">ყველა ოფლაინ რუკა გასუფთავდა</string>
     <string name="clear_all">ყველაფრის გასუფთავება</string>
     <string name="refresh">განახლება</string>
-    <string name="lora_node">LoRa კვანძი</string>
-    <string name="lora_auto">ავტომატურად (ძებნა სერვისის UUID-ით)</string>
-    <string name="choose_node">კვანძის არჩევა…</string>
+    <string name="lora_node">რადიომოწყობილობა</string>
+    <string name="lora_auto">ავტომატურად: პირველი ნაპოვნი</string>
+    <string name="choose_node">მოწყობილობის არჩევა</string>
+    <string name="node_hidden_hint">ტელეფონის მიერ გამოყენებული მოწყობილობა აქ არ ჩანს.</string>
+    <string name="node_connected">დაკავშირებულია</string>
+    <string name="node_not_connected">არ არის დაკავშირებული</string>
+    <string name="radio_broken">არ მუშაობს</string>
+    <string name="log_node">მოწყობილობა</string>
     <string name="node_usb">USB კაბელი</string>
     <string name="node_lora_power">LoRa სიმძლავრე</string>
     <string name="node_wifi_power">Wi-Fi სიმძლავრე</string>
     <string name="node_power_hint">მეტი სიმძლავრე უფრო შორს აღწევს და მეტ ბატარეას ხარჯავს. მხოლოდ მიერთებული ანტენით.</string>
     <string name="node_window">სტატისტიკის პერიოდი</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, მეორე კვანძს ჩვენი ესმის %3$s dBm-ზე</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, მეორე მოწყობილობას ჩვენი ესმის %3$s dBm-ზე</string>
     <string name="node_signal_past">ბოლო %1$d წთ: საშუალო %2$s, უმცირესი %3$s dBm</string>
     <string name="node_traffic">შეტყობინებები %1$d წუთში: %2$d ამ ტელეფონიდან, %3$d ამ ტელეფონზე</string>
-    <string name="node_page_time">თითო გვერდის დრო კვანძის ეკრანზე</string>
+    <string name="node_page_time">თითო გვერდის დრო მოწყობილობის ეკრანზე</string>
     <string name="logs">ჟურნალები</string>
     <string name="log_links">კავშირები</string>
     <string name="log_app">აპი</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">წევრებს საშუალებას აძლევს, დაგიკავშირდნენ SMS-ით — თანამგზავრითაც, სადაც ოპერატორი მხარს უჭერს — როცა Bluetooth და Wi-Fi Direct ვერ ახერხებენ. ტელეფონები ამაზე თავად თანხმდებიან; საათში არაუმეტეს 10 SMS, ჩვეულებრივი ფასებით.</string>
     <string name="number_removed">ნომერი წაიშალა</string>
     <string name="saved">შენახულია</string>
-    <string name="choose_lora_node">აირჩიეთ თქვენი LoRa კვანძი</string>
-    <string name="scanning_nodes">ძებნა (Nordic-UART კვანძები)…</string>
+    <string name="scanning_nodes">ძიება Bluetooth-ით…</string>
     <string name="network_name">ქსელის სახელი</string>
     <string name="password_or_generate">პაროლი (ცარიელი = გენერირება)</string>
     <string name="create">შექმნა</string>

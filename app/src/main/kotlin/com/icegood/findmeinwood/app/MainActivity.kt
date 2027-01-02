@@ -38,6 +38,7 @@ import com.icegood.findmeinwood.core.auth.UserProfile
 import com.icegood.findmeinwood.core.chat.ChatRepository
 import com.icegood.findmeinwood.core.p2p.MultiProtocolP2PManager
 import com.icegood.findmeinwood.transport.lora.BleNodeLink
+import com.icegood.findmeinwood.transport.lora.NodeRadio
 import com.icegood.findmeinwood.transport.lora.NodeSetting
 import com.icegood.findmeinwood.transport.lora.UsbSerialLink
 import com.icegood.findmeinwood.core.session.GnssSource
@@ -838,17 +839,18 @@ class MainActivity : ComponentActivity() {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(R.string.lora_node), style = MaterialTheme.typography.titleSmall)
+                        val radioStates by SessionBus.radioStates.collectAsState()
+                        val linked = radioStates[com.icegood.findmeinwood.core.model.TransportId.LORA] ==
+                            com.icegood.findmeinwood.transport.api.RadioState.READY
+                        val chosen = Prefs.loraNode(this@MainActivity)
                         Text(
-                            when (val n = Prefs.loraNode(this@MainActivity)) {
-                                null -> stringResource(R.string.lora_auto)
-                                UsbSerialLink.PINNED -> stringResource(R.string.node_usb)
-                                else -> n
-                            },
-                            style = MaterialTheme.typography.bodySmall,
+                            (node?.name ?: chosenDeviceName(chosen)) + " · " +
+                                stringResource(if (linked) R.string.node_connected else R.string.node_not_connected),
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                         TextButton(onClick = { showNodePicker = true }) { Text(stringResource(R.string.choose_node)) }
                         node?.let { n ->
-                            NodeStatsRows()
+                            NodeStatsRows(n.radios)
                             val lastPower = n.settings.lastOrNull { it.key.endsWith("_power") }
                             n.settings.forEach {
                                 NodeSettingRow(it)
@@ -1011,9 +1013,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Signal and traffic of the linked node's last minutes, fresh while on screen. */
+    /** What the linked device has: each radio with its signal, and the traffic of the last minutes, fresh while on screen. */
     @Composable
-    private fun NodeStatsRows() {
+    private fun NodeStatsRows(radios: List<NodeRadio>) {
         val control = SessionService.activeLora?.control ?: return
         val stats by control.stats.collectAsState()
         LaunchedEffect(control) {
@@ -1022,18 +1024,32 @@ class MainActivity : ComponentActivity() {
                 kotlinx.coroutines.delay(3_000)
             }
         }
-        val s = stats ?: return
         val none = "–"
-        s.signals.forEach {
-            Text(
-                stringResource(R.string.node_signal_now, it.radio, it.now?.toString() ?: none, it.back?.toString() ?: none),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                stringResource(R.string.node_signal_past, s.minutes, it.average?.toString() ?: none, it.lowest?.toString() ?: none),
-                style = MaterialTheme.typography.bodySmall,
-            )
+        val s = stats
+        // A device with older firmware does not list its radios, only their signals.
+        val all = radios.ifEmpty { s?.signals.orEmpty().map { NodeRadio(it.radio, true, "") } }
+        all.forEach { r ->
+            Text("${r.name} ${r.detail}".trim(), style = MaterialTheme.typography.titleSmall)
+            if (!r.works) {
+                Text(
+                    stringResource(R.string.radio_broken),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            val signal = s?.signals?.firstOrNull { it.radio == r.name }
+            if (r.works && s != null && signal != null) {
+                Text(
+                    stringResource(R.string.node_signal_now, r.name, signal.now?.toString() ?: none, signal.back?.toString() ?: none),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    stringResource(R.string.node_signal_past, s.minutes, signal.average?.toString() ?: none, signal.lowest?.toString() ?: none),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
+        if (s == null) return
         Text(stringResource(R.string.node_traffic, s.minutes, s.received, s.sent), style = MaterialTheme.typography.bodySmall)
     }
 
@@ -1080,29 +1096,46 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
+    private fun chosenDeviceName(chosen: String?): String = when (chosen) {
+        null -> stringResource(R.string.lora_auto)
+        UsbSerialLink.PINNED -> stringResource(R.string.node_usb)
+        else -> chosen
+    }
+
+    /** Devices in reach, each with the radios it says it has. */
+    @Composable
     private fun NodePickerDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
-        val nodes = remember { mutableStateOf(listOf<BleNodeLink.ScannedNode>()) }
+        var nodes by remember { mutableStateOf(listOf<BleNodeLink.ScannedNode>()) }
         LaunchedEffect(Unit) {
             val link = BleNodeLink(this@MainActivity)
-            link.scan().collect { nodes.value = nodes.value + it }
+            while (true) {
+                link.scan(15_000) /* Android allows five scan starts in 30 s */.collect { n -> nodes = nodes.filter { it.address != n.address } + n }
+                kotlinx.coroutines.delay(1_000)
+            }
         }
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.choose_lora_node)) },
+            title = { Text(stringResource(R.string.choose_node)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val usb = remember { UsbSerialLink.device(this@MainActivity) }
                     if (usb != null) {
                         TextButton(onClick = { askUsbPermission(usb); onPick(UsbSerialLink.PINNED) }) {
                             Text(stringResource(R.string.node_usb))
                         }
                     }
-                    if (nodes.value.isEmpty()) Text(stringResource(R.string.scanning_nodes))
-                    nodes.value.forEach { n ->
+                    nodes.sortedBy { it.name ?: it.address }.forEach { n ->
                         TextButton(onClick = { onPick(n.address) }) {
-                            Text((n.name?.plus(" ") ?: "") + n.address, maxLines = 1)
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(n.name ?: n.address)
+                                if (n.radios.isNotEmpty()) {
+                                    Text(n.radios.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                         }
                     }
+                    Text(stringResource(R.string.scanning_nodes), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.node_hidden_hint), style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {},

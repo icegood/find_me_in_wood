@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth er av</string>
     <string name="wifi_is_off">Wi-Fi er av</string>
     <string name="wifi_direct_needs_location">Posisjon er av: Wi-Fi Direct trenger den på denne telefonen</string>
-    <string name="no_lora_node">ingen LoRa-node tilkoblet</string>
+    <string name="no_lora_node">ingen radioenhet tilkoblet</string>
     <string name="cannot_approve">kan ikke godta: enheten har ikke nettverkets hemmelighet</string>
     <string name="approved_compare">godtatt — sammenlign koden %1$s</string>
     <string name="channel_active_network">Aktivt nettverk</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">alle frakoblede kart tømt</string>
     <string name="clear_all">Tøm alt</string>
     <string name="refresh">Oppdater</string>
-    <string name="lora_node">LoRa-node</string>
-    <string name="lora_auto">auto (søk etter tjeneste-UUID)</string>
-    <string name="choose_node">Velg node…</string>
+    <string name="lora_node">Radioenhet</string>
+    <string name="lora_auto">automatisk: den første som blir funnet</string>
+    <string name="choose_node">Velg enhet</string>
+    <string name="node_hidden_hint">En enhet som brukes av en telefon, vises ikke her.</string>
+    <string name="node_connected">tilkoblet</string>
+    <string name="node_not_connected">ikke tilkoblet</string>
+    <string name="radio_broken">virker ikke</string>
+    <string name="log_node">Enhet</string>
     <string name="node_usb">USB-kabel</string>
     <string name="node_lora_power">LoRa-effekt</string>
     <string name="node_wifi_power">Wi-Fi-effekt</string>
     <string name="node_power_hint">Høyere effekt rekker lenger og bruker mer batteri. Bare med antennen tilkoblet.</string>
     <string name="node_window">Periode for statistikk</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, den andre noden hører oss på %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, den andre enheten hører oss på %3$s dBm</string>
     <string name="node_signal_past">siste %1$d min: gjennomsnitt %2$s, lavest %3$s dBm</string>
     <string name="node_traffic">Meldinger på %1$d min: %2$d fra denne telefonen, %3$d til den</string>
-    <string name="node_page_time">Tid per side på nodens skjerm</string>
+    <string name="node_page_time">Tid per side på enhetens skjerm</string>
     <string name="logs">Logger</string>
     <string name="log_links">Forbindelser</string>
     <string name="log_app">App</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Lar medlemmer nå deg via SMS — også via satellitt der operatøren støtter det — når Bluetooth og Wi-Fi Direct ikke kan. Telefonene avtaler dette selv; maks 10 SMS i timen, vanlige priser.</string>
     <string name="number_removed">Nummeret er fjernet</string>
     <string name="saved">Lagret</string>
-    <string name="choose_lora_node">Velg LoRa-noden din</string>
-    <string name="scanning_nodes">Søker (Nordic-UART-noder)…</string>
+    <string name="scanning_nodes">Søker via Bluetooth…</string>
     <string name="network_name">Nettverksnavn</string>
     <string name="password_or_generate">Passord (tomt = lag et)</string>
     <string name="create">Opprett</string>

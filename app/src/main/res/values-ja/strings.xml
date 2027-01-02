@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth がオフです</string>
     <string name="wifi_is_off">Wi-Fi がオフです</string>
     <string name="wifi_direct_needs_location">位置情報がオフです: この端末の Wi-Fi Direct には位置情報が必要です</string>
-    <string name="no_lora_node">LoRa ノードが接続されていません</string>
+    <string name="no_lora_node">無線機器が接続されていません</string>
     <string name="cannot_approve">承認できません: この端末にはネットワークの秘密鍵がありません</string>
     <string name="approved_compare">承認しました — コード %1$s を照合してください</string>
     <string name="channel_active_network">使用中のネットワーク</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">オフライン地図をすべて削除しました</string>
     <string name="clear_all">すべて削除</string>
     <string name="refresh">更新</string>
-    <string name="lora_node">LoRa ノード</string>
-    <string name="lora_auto">自動（サービス UUID で検索）</string>
-    <string name="choose_node">ノードを選択…</string>
+    <string name="lora_node">無線機器</string>
+    <string name="lora_auto">自動: 最初に見つかったもの</string>
+    <string name="choose_node">機器を選択</string>
+    <string name="node_hidden_hint">ほかのスマートフォンが使用中の機器はここに表示されません。</string>
+    <string name="node_connected">接続済み</string>
+    <string name="node_not_connected">未接続</string>
+    <string name="radio_broken">動作していません</string>
+    <string name="log_node">機器</string>
     <string name="node_usb">USB ケーブル</string>
     <string name="node_lora_power">LoRa 送信出力</string>
     <string name="node_wifi_power">Wi-Fi 送信出力</string>
     <string name="node_power_hint">出力を上げると遠くまで届きますが、電池の消費が増えます。必ずアンテナを接続してください。</string>
     <string name="node_window">統計の期間</string>
-    <string name="node_signal_now">%1$s: %2$s dBm、相手ノードでの受信 %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm、相手機器での受信 %3$s dBm</string>
     <string name="node_signal_past">直近 %1$d 分: 平均 %2$s、最低 %3$s dBm</string>
     <string name="node_traffic">%1$d 分間のメッセージ: この端末から %2$d、この端末へ %3$d</string>
-    <string name="node_page_time">ノード画面の1ページの表示時間</string>
+    <string name="node_page_time">機器画面の1ページの表示時間</string>
     <string name="logs">ログ</string>
     <string name="log_links">リンク</string>
     <string name="log_app">アプリ</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Bluetooth と Wi-Fi Direct が使えないとき、メンバーが SMS で — 通信事業者が対応していれば衛星経由でも — 連絡できるようにします。電話同士が自動で取り決めます。1 時間に最大 10 通、通常料金がかかります。</string>
     <string name="number_removed">番号を削除しました</string>
     <string name="saved">保存しました</string>
-    <string name="choose_lora_node">LoRa ノードを選択</string>
-    <string name="scanning_nodes">検索中（Nordic-UART ノード）…</string>
+    <string name="scanning_nodes">Bluetoothで検索中…</string>
     <string name="network_name">ネットワーク名</string>
     <string name="password_or_generate">パスワード（空欄 = 自動生成）</string>
     <string name="create">作成</string>

@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth ir izslēgts</string>
     <string name="wifi_is_off">Wi-Fi ir izslēgts</string>
     <string name="wifi_direct_needs_location">Atrašanās vieta ir izslēgta: Wi-Fi Direct tā šajā tālrunī ir vajadzīga</string>
-    <string name="no_lora_node">nav pievienota LoRa mezgla</string>
+    <string name="no_lora_node">nav pievienota neviena radioierīce</string>
     <string name="cannot_approve">nevar pieņemt: šai ierīcei nav tīkla noslēpuma</string>
     <string name="approved_compare">pieņemts — salīdziniet kodu %1$s</string>
     <string name="channel_active_network">Aktīvs tīkls</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">visas bezsaistes kartes notīrītas</string>
     <string name="clear_all">Notīrīt visu</string>
     <string name="refresh">Atsvaidzināt</string>
-    <string name="lora_node">LoRa mezgls</string>
-    <string name="lora_auto">automātiski (meklēšana pēc pakalpojuma UUID)</string>
-    <string name="choose_node">Izvēlēties mezglu…</string>
+    <string name="lora_node">Radioierīce</string>
+    <string name="lora_auto">automātiski: pirmā atrastā</string>
+    <string name="choose_node">Izvēlēties ierīci</string>
+    <string name="node_hidden_hint">Ierīce, ko izmanto tālrunis, šeit netiek rādīta.</string>
+    <string name="node_connected">pievienota</string>
+    <string name="node_not_connected">nav pievienota</string>
+    <string name="radio_broken">nedarbojas</string>
+    <string name="log_node">Ierīce</string>
     <string name="node_usb">USB kabelis</string>
     <string name="node_lora_power">LoRa jauda</string>
     <string name="node_wifi_power">Wi-Fi jauda</string>
     <string name="node_power_hint">Lielāka jauda sniedzas tālāk un tērē vairāk akumulatora. Tikai ar pievienotu antenu.</string>
     <string name="node_window">Statistikas periods</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, otrs mezgls mūs dzird ar %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, otra ierīce mūs dzird ar %3$s dBm</string>
     <string name="node_signal_past">pēdējās %1$d min: vidēji %2$s, vājākais %3$s dBm</string>
     <string name="node_traffic">Ziņas %1$d min laikā: %2$d no šī tālruņa, %3$d uz to</string>
-    <string name="node_page_time">Lapas rādīšanas laiks mezgla ekrānā</string>
+    <string name="node_page_time">Lapas rādīšanas laiks ierīces ekrānā</string>
     <string name="logs">Žurnāli</string>
     <string name="log_links">Savienojumi</string>
     <string name="log_app">Lietotne</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Ļauj dalībniekiem sazināties ar jums pa SMS — arī caur satelītu, kur operators to atbalsta —, kad Bluetooth un Wi-Fi Direct nevar. Tālruņi to norunā paši; ne vairāk kā 10 SMS stundā, par parastajām cenām.</string>
     <string name="number_removed">Numurs noņemts</string>
     <string name="saved">Saglabāts</string>
-    <string name="choose_lora_node">Izvēlieties savu LoRa mezglu</string>
-    <string name="scanning_nodes">Meklē (Nordic-UART mezgli)…</string>
+    <string name="scanning_nodes">Meklē, izmantojot Bluetooth…</string>
     <string name="network_name">Tīkla nosaukums</string>
     <string name="password_or_generate">Parole (tukša = ģenerēt)</string>
     <string name="create">Izveidot</string>

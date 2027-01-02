@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth staat uit</string>
     <string name="wifi_is_off">Wifi staat uit</string>
     <string name="wifi_direct_needs_location">Locatie staat uit: Wi-Fi Direct heeft die nodig op deze telefoon</string>
-    <string name="no_lora_node">geen LoRa-knooppunt verbonden</string>
+    <string name="no_lora_node">geen radioapparaat verbonden</string>
     <string name="cannot_approve">kan niet toelaten: dit apparaat heeft het netwerkgeheim niet</string>
     <string name="approved_compare">toegelaten — vergelijk code %1$s</string>
     <string name="channel_active_network">Actief netwerk</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">alle offline kaarten gewist</string>
     <string name="clear_all">Alles wissen</string>
     <string name="refresh">Vernieuwen</string>
-    <string name="lora_node">LoRa-knooppunt</string>
-    <string name="lora_auto">automatisch (zoeken op service-UUID)</string>
-    <string name="choose_node">Knooppunt kiezen…</string>
+    <string name="lora_node">Radioapparaat</string>
+    <string name="lora_auto">automatisch: het eerste dat wordt gevonden</string>
+    <string name="choose_node">Apparaat kiezen</string>
+    <string name="node_hidden_hint">Een apparaat dat door een telefoon wordt gebruikt, staat hier niet.</string>
+    <string name="node_connected">verbonden</string>
+    <string name="node_not_connected">niet verbonden</string>
+    <string name="radio_broken">werkt niet</string>
+    <string name="log_node">Apparaat</string>
     <string name="node_usb">USB-kabel</string>
     <string name="node_lora_power">LoRa-vermogen</string>
     <string name="node_wifi_power">Wi-Fi-vermogen</string>
     <string name="node_power_hint">Meer vermogen reikt verder en verbruikt meer batterij. Alleen met de antenne aangesloten.</string>
     <string name="node_window">Periode van de statistiek</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, de andere knoop hoort ons op %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, het andere apparaat hoort ons op %3$s dBm</string>
     <string name="node_signal_past">laatste %1$d min: gemiddeld %2$s, laagste %3$s dBm</string>
     <string name="node_traffic">Berichten in %1$d min: %2$d van deze telefoon, %3$d ernaartoe</string>
-    <string name="node_page_time">Tijd per pagina op het scherm van de knoop</string>
+    <string name="node_page_time">Tijd per pagina op het scherm van het apparaat</string>
     <string name="logs">Logboeken</string>
     <string name="log_links">Verbindingen</string>
     <string name="log_app">App</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Laat leden je via sms bereiken — ook via satelliet waar de provider dat ondersteunt — als Bluetooth en Wi-Fi Direct het niet kunnen. De telefoons regelen dit zelf; maximaal 10 sms per uur, normale tarieven.</string>
     <string name="number_removed">Nummer verwijderd</string>
     <string name="saved">Opgeslagen</string>
-    <string name="choose_lora_node">Kies je LoRa-knooppunt</string>
-    <string name="scanning_nodes">Zoeken (Nordic-UART-knooppunten)…</string>
+    <string name="scanning_nodes">Zoeken via Bluetooth…</string>
     <string name="network_name">Netwerknaam</string>
     <string name="password_or_generate">Wachtwoord (leeg = er een maken)</string>
     <string name="create">Maken</string>

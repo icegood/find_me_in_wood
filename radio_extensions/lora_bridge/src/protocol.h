@@ -326,6 +326,7 @@ struct Setting { const char *key, *unit; int min, max, value; };
 // Control channel, one text per frame (or per line typed on USB):
 //   hello                  -> node <id> <firmware> <boot>, then every setting
 //   set <key> <value>      -> setting <key> <value> <min> <max> <unit>   or   error <why>
+//   hello also answers       radio <name> <ok|error> <detail>   for each radio of the board, and so does stats
 //   stats                  -> stats <minutes> <in> <out>, then signal <radio> <now> <back> <average> <lowest>
 //                             for each radio that hears a node; back = how that node hears this one, 0 = unknown.
 //                             Answered in main.cpp, which knows the radios.

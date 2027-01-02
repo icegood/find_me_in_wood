@@ -6,7 +6,30 @@ import kotlinx.coroutines.flow.StateFlow
 /** A whole-number setting the node offers, as the node itself describes it. */
 data class NodeSetting(val key: String, val value: Int, val min: Int, val max: Int, val unit: String)
 
-data class NodeInfo(val id: String, val firmware: Int, val settings: List<NodeSetting> = emptyList())
+/** A radio the device has, in its own words: [name] as in [NodeSignal.radio], [detail] e.g. "434.5 MHz SF9". */
+data class NodeRadio(val name: String, val works: Boolean, val detail: String) {
+    companion object {
+        /** Company id 0xFFFF: "none", free for private use. */
+        const val COMPANY = 0xFFFF
+
+        /** The working radios from the advertising packet; empty for a device that does not tell. */
+        fun advertised(data: ByteArray?): List<String> {
+            if (data == null || data.size < 3 || data[0] != 'F'.code.toByte() || data[1] != 'W'.code.toByte()) return emptyList()
+            val bits = data[2].toInt()
+            return listOfNotNull("LoRa".takeIf { bits and 1 != 0 }, "Wi-Fi Long Range".takeIf { bits and 2 != 0 })
+        }
+    }
+}
+
+data class NodeInfo(
+    val id: String,
+    val firmware: Int,
+    val settings: List<NodeSetting> = emptyList(),
+    val radios: List<NodeRadio> = emptyList(),
+) {
+    /** As its Bluetooth name and its display say. */
+    val name get() = "FMIW-$id"
+}
 
 /** How the node hears another one on [radio], in dBm; null = unknown. [average] and [lowest]: of the window. */
 data class NodeSignal(val radio: String, val now: Int?, val back: Int?, val average: Int?, val lowest: Int?)
@@ -87,10 +110,17 @@ class NodeControl(
             "node" -> {
                 val firmware = w.getOrNull(2)?.toIntOrNull() ?: return
                 val first = _info.value == null
-                _info.value = NodeInfo(w[1], firmware, _info.value?.settings.orEmpty())
+                _info.value = NodeInfo(w[1], firmware, _info.value?.settings.orEmpty(), _info.value?.radios.orEmpty())
                 if (first && onLog != null) askLog()
             }
             "setting" -> setting(w)
+            "radio" -> _info.value?.takeIf { w.size >= 3 }?.let { node ->
+                val r = NodeRadio(w[1], w[2] == "ok", w.drop(3).joinToString(" "))
+                val known = node.radios
+                _info.value = node.copy(
+                    radios = if (known.any { it.name == r.name }) known.map { if (it.name == r.name) r else it } else known + r,
+                )
+            }
             "stats" -> w.drop(1).mapNotNull { it.toIntOrNull() }.takeIf { it.size == 3 }?.let { (minutes, received, sent) ->
                 _stats.value = NodeStats(minutes, received, sent, _stats.value?.signals.orEmpty())
             }

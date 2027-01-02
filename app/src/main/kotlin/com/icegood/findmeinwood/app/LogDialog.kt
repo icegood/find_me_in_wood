@@ -82,7 +82,7 @@ internal fun LogDialog(onDismiss: () -> Unit) {
                         ) {
                             Text(
                                 when (k) {
-                                    LogBook.Kind.NODE -> stringResource(R.string.lora_node)
+                                    LogBook.Kind.NODE -> stringResource(R.string.log_node)
                                     LogBook.Kind.LINKS -> stringResource(R.string.log_links)
                                     LogBook.Kind.APP -> stringResource(R.string.log_app)
                                 },

@@ -33,7 +33,7 @@ constexpr int LORA_SF = 9;
 constexpr uint8_t WIFI_CHANNEL = 1;
 constexpr int WIFI_POWER_MAX_DBM = 18;  // + 2 dBi antenna = 20 dBm EIRP
 constexpr int LORA_POWER_MAX_DBM = 10;  // the band allows 10 mW ERP
-constexpr int FIRMWARE = 5;
+constexpr int FIRMWARE = 6;
 constexpr uint32_t LORA_PING_MS = 10000, LORA_LOST_MS = 45000;  // 4 pings missed
 constexpr uint32_t WIFI_PING_MS = 1000, WIFI_LOST_MS = 10000;
 constexpr uint32_t HEARTBEAT_MS = 10000;  // LoraTransport drops a node silent for 30 s
@@ -170,7 +170,15 @@ static void startBle() {
   adv->addServiceUUID(NUS_SVC);  // the app scans for this UUID
   adv->enableScanResponse(true);
   adv->setName(name);
-  adv->start();
+}
+// What the board has, for the app's device list before anyone connects: company 0xFFFF (none), "FW", bits
+// 1 = LoRa works, 2 = Wi-Fi Long Range works.
+static void advertiseRadios() {
+  const uint8_t d[] = {0xFF, 0xFF, 'F', 'W', (uint8_t)((loraOk ? 1 : 0) | (wifiOk ? 2 : 0))};
+  NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
+  adv->stop();
+  adv->setManufacturerData(d, sizeof d);
+  if (!phoneOn) adv->start();  // otherwise when the phone leaves
 }
 
 static void notifyPhone(const uint8_t *d, size_t n) {
@@ -208,8 +216,16 @@ static void answerUsb(const char *text) {
   if (usbPhone) Serial.write(b, controlFrame(b, text));
   else Serial.println(text);
 }
+static void sendRadios(Control::Out out) {
+  char b[80];
+  snprintf(b, sizeof b, "radio LoRa %s %.1f MHz SF%d", loraOk ? "ok" : "error", LORA_MHZ, LORA_SF);
+  out(b);
+  snprintf(b, sizeof b, "radio Wi-Fi %s Long Range, channel %d", wifiOk ? "ok" : "error", WIFI_CHANNEL);
+  out(b);
+}
 static void sendStats(Control::Out out) {
   char b[80];
+  sendRadios(out);
   uint32_t in, sent;
   recent.traffic(window.value, millis(), in, sent);
   snprintf(b, sizeof b, "stats %d %lu %lu", window.value, in, sent);
@@ -229,6 +245,7 @@ static void runControl(const char *text, Control::Out out) {
   if (!usbPhone && out == answerUsb && !strcmp(text, "screen")) { printPages(); return; }
   if (!strcmp(text, "stats")) { sendStats(out); return; }
   const Setting *s = control.handle(text, millis(), out);
+  if (!strcmp(text, "hello")) sendRadios(out);
   if (!s) return;
   if (s == &loraPower && loraOk) radio->setOutputPower(s->value);
   if (s == &wifiPower) esp_wifi_set_max_tx_power(s->value * 4);  // 0.25 dBm units
@@ -660,6 +677,7 @@ void setup() {
   startBle();
   wifiOk = startWifi();
   Serial.printf("WiFi Long Range %s\n", wifiOk ? "OK" : "FAILED");
+  advertiseRadios();
   note("boot reason=%d lora=%d wifi=%d lora_power=%d wifi_power=%d", (int)esp_reset_reason(), loraOk, wifiOk,
        loraPower.value, wifiPower.value);
 }
@@ -667,7 +685,11 @@ void setup() {
 void loop() {
   static uint32_t heartbeat = 0, loraRetry = 0;
   static AirPacket p;
-  if (!loraOk && due(loraRetry)) { loraOk = startLora(); loraRetry = millis() + 15000; }
+  if (!loraOk && due(loraRetry)) {
+    loraOk = startLora();
+    loraRetry = millis() + 15000;
+    if (loraOk) advertiseRadios();
+  }
   if (loraOk && loraIrq) loraReceive();
   while (xQueueReceive(airQ, &p, 0) == pdTRUE) onPacket(false, p.data, p.len, p.rssi, 0);
   acceptFromPhone();

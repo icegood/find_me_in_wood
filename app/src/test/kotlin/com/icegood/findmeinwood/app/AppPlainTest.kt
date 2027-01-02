@@ -584,7 +584,7 @@ class LinkAvailabilityTest {
             ),
             s.map { it.fix },
         )
-        assertEquals("no LoRa node connected", s[2].reason)
+        assertEquals("no radio device connected", s[2].reason)
         assertEquals("not supported before Android 15", s[4].reason)
         val noPerm = LinkAvailability.statuses(ctx, all.copy(smsPermitted = false))
         assertEquals(com.icegood.findmeinwood.core.model.LinkFix.ALLOW_SMS, noPerm[3].fix)

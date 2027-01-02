@@ -126,6 +126,33 @@ class NodeControlTest {
     }
 
     @Test
+    fun `the device tells which radios it has`() {
+        control.onText("radio LoRa ok 434.5 MHz SF9") // before its name
+        assertNull(control.info.value)
+        known()
+        control.onText("radio LoRa ok 434.5 MHz SF9")
+        control.onText("radio Wi-Fi ok Long Range, channel 1")
+        control.onText("radio LoRa error 434.5 MHz SF9")
+        control.onText("radio LoRa")
+        val radios = listOf(NodeRadio("LoRa", false, "434.5 MHz SF9"), NodeRadio("Wi-Fi", true, "Long Range, channel 1"))
+        assertEquals(radios, control.info.value!!.radios)
+        control.onText("node 62DE 6 1") // asked again
+        assertEquals(radios, control.info.value!!.radios)
+        assertEquals("FMIW-62DE", control.info.value!!.name)
+    }
+
+    @Test
+    fun `radios in the advertising packet`() {
+        fun of(vararg b: Int) = NodeRadio.advertised(ByteArray(b.size) { b[it].toByte() })
+        assertEquals(listOf("LoRa", "Wi-Fi Long Range"), of(0x46, 0x57, 3))
+        assertEquals(listOf("LoRa"), of(0x46, 0x57, 1))
+        assertEquals(listOf("Wi-Fi Long Range"), of(0x46, 0x57, 2, 9))
+        assertTrue(of(0x46, 0x57).isEmpty())
+        assertTrue(of(0x46, 0x58, 3).isEmpty())
+        assertTrue(NodeRadio.advertised(null).isEmpty())
+    }
+
+    @Test
     fun `broken texts change nothing`() {
         control.onText("setting lora_power 2 2 10 dBm") // before the node named itself
         control.onText("end 1 1 1 1")

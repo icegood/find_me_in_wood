@@ -38,6 +38,7 @@ type them as plain lines. Code: `Control` in `protocol.h`, `NodeControl.kt` in t
 |---|---|
 | `hello` | `node <id> <firmware> <boot>`, then a `setting` line for each setting |
 | `set lora_power 10` | `setting lora_power 10 2 10 dBm` (value, min, max, unit) or `error ...` |
+| `hello` and `stats`, too | `radio <name> <ok\|error> <detail>` per radio; the advertising packet lists the working ones (`advertiseRadios`) |
 | `stats` | `stats <minutes> <in> <out>`, then `signal <radio> <now> <back> <average> <lowest>` per radio (0 = unknown) |
 | `log <boot> <from>` | `line <number> <uptime ms> <text>` ..., `end <next> <newest> <uptime ms> <boot>` |
 

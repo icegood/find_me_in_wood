@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth mati</string>
     <string name="wifi_is_off">Wi-Fi mati</string>
     <string name="wifi_direct_needs_location">Lokasi nonaktif: Wi-Fi Direct memerlukannya di ponsel ini</string>
-    <string name="no_lora_node">tidak ada node LoRa yang terhubung</string>
+    <string name="no_lora_node">tidak ada perangkat radio yang terhubung</string>
     <string name="cannot_approve">tidak bisa menerima: perangkat ini tidak punya rahasia jaringan</string>
     <string name="approved_compare">diterima — cocokkan kode %1$s</string>
     <string name="channel_active_network">Jaringan aktif</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">semua peta offline dibersihkan</string>
     <string name="clear_all">Bersihkan semua</string>
     <string name="refresh">Muat ulang</string>
-    <string name="lora_node">Node LoRa</string>
-    <string name="lora_auto">otomatis (cari berdasarkan UUID layanan)</string>
-    <string name="choose_node">Pilih node…</string>
+    <string name="lora_node">Perangkat radio</string>
+    <string name="lora_auto">otomatis: yang pertama ditemukan</string>
+    <string name="choose_node">Pilih perangkat</string>
+    <string name="node_hidden_hint">Perangkat yang sedang dipakai ponsel tidak muncul di sini.</string>
+    <string name="node_connected">terhubung</string>
+    <string name="node_not_connected">tidak terhubung</string>
+    <string name="radio_broken">tidak berfungsi</string>
+    <string name="log_node">Perangkat</string>
     <string name="node_usb">Kabel USB</string>
     <string name="node_lora_power">Daya LoRa</string>
     <string name="node_wifi_power">Daya Wi-Fi</string>
     <string name="node_power_hint">Daya lebih besar menjangkau lebih jauh dan lebih boros baterai. Hanya dengan antena terpasang.</string>
     <string name="node_window">Periode statistik</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, node lain mendengar kita pada %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, perangkat lain mendengar kita pada %3$s dBm</string>
     <string name="node_signal_past">%1$d mnt terakhir: rata-rata %2$s, terendah %3$s dBm</string>
     <string name="node_traffic">Pesan dalam %1$d mnt: %2$d dari ponsel ini, %3$d ke ponsel ini</string>
-    <string name="node_page_time">Waktu per halaman di layar node</string>
+    <string name="node_page_time">Waktu per halaman di layar perangkat</string>
     <string name="logs">Log</string>
     <string name="log_links">Tautan</string>
     <string name="log_app">Aplikasi</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Memungkinkan anggota menghubungi Anda lewat SMS — juga lewat satelit jika operator mendukung — saat Bluetooth dan Wi-Fi Direct tidak bisa. Ponsel mengaturnya sendiri; paling banyak 10 SMS per jam, tarif biasa.</string>
     <string name="number_removed">Nomor dihapus</string>
     <string name="saved">Tersimpan</string>
-    <string name="choose_lora_node">Pilih node LoRa Anda</string>
-    <string name="scanning_nodes">Mencari (node Nordic-UART)…</string>
+    <string name="scanning_nodes">Mencari lewat Bluetooth…</string>
     <string name="network_name">Nama jaringan</string>
     <string name="password_or_generate">Sandi (kosong = buatkan)</string>
     <string name="create">Buat</string>

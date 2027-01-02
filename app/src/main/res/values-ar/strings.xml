@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">البلوتوث متوقف</string>
     <string name="wifi_is_off">Wi-Fi متوقف</string>
     <string name="wifi_direct_needs_location">الموقع متوقف: يحتاجه Wi-Fi Direct على هذا الهاتف</string>
-    <string name="no_lora_node">لا توجد عقدة LoRa متصلة</string>
+    <string name="no_lora_node">لا يوجد جهاز راديو متصل</string>
     <string name="cannot_approve">تعذّر القبول: لا يملك هذا الجهاز سرّ الشبكة</string>
     <string name="approved_compare">تم القبول — قارن الرمز %1$s</string>
     <string name="channel_active_network">الشبكة النشطة</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">مُسحت كل الخرائط بلا اتصال</string>
     <string name="clear_all">مسح الكل</string>
     <string name="refresh">تحديث</string>
-    <string name="lora_node">عقدة LoRa</string>
-    <string name="lora_auto">تلقائي (بحث بمعرّف UUID للخدمة)</string>
-    <string name="choose_node">اختيار عقدة…</string>
+    <string name="lora_node">جهاز الراديو</string>
+    <string name="lora_auto">تلقائي: أول جهاز يُعثر عليه</string>
+    <string name="choose_node">اختيار الجهاز</string>
+    <string name="node_hidden_hint">الجهاز الذي يستخدمه هاتف لا يظهر هنا.</string>
+    <string name="node_connected">متصل</string>
+    <string name="node_not_connected">غير متصل</string>
+    <string name="radio_broken">لا يعمل</string>
+    <string name="log_node">الجهاز</string>
     <string name="node_usb">كابل USB</string>
     <string name="node_lora_power">قدرة LoRa</string>
     <string name="node_wifi_power">قدرة Wi-Fi</string>
     <string name="node_power_hint">القدرة الأعلى تصل إلى مسافة أبعد وتستهلك البطارية أكثر. فقط والهوائي موصول.</string>
     <string name="node_window">مدة الإحصاءات</string>
-    <string name="node_signal_now">%1$s: %2$s dBm، والعقدة الأخرى تسمعنا عند %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm، والجهاز الآخر يسمعنا عند %3$s dBm</string>
     <string name="node_signal_past">آخر %1$d دقيقة: المتوسط %2$s، الأدنى %3$s dBm</string>
     <string name="node_traffic">الرسائل خلال %1$d دقيقة: %2$d من هذا الهاتف، %3$d إليه</string>
-    <string name="node_page_time">مدة عرض كل صفحة على شاشة العقدة</string>
+    <string name="node_page_time">مدة عرض كل صفحة على شاشة الجهاز</string>
     <string name="logs">السجلات</string>
     <string name="log_links">الروابط</string>
     <string name="log_app">التطبيق</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">يتيح للأعضاء الوصول إليك برسائل SMS — وعبر القمر الصناعي حيث يدعمه المشغّل — عندما يتعذر البلوتوث وWi-Fi Direct. تتفق الهواتف على ذلك تلقائيًا؛ 10 رسائل في الساعة كحد أقصى، بالأسعار المعتادة.</string>
     <string name="number_removed">أُزيل الرقم</string>
     <string name="saved">تم الحفظ</string>
-    <string name="choose_lora_node">اختر عقدة LoRa الخاصة بك</string>
-    <string name="scanning_nodes">جارٍ البحث (عقد Nordic-UART)…</string>
+    <string name="scanning_nodes">جارٍ البحث عبر البلوتوث…</string>
     <string name="network_name">اسم الشبكة</string>
     <string name="password_or_generate">كلمة المرور (فارغة = إنشاء واحدة)</string>
     <string name="create">إنشاء</string>

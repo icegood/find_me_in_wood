@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">บลูทูธปิดอยู่</string>
     <string name="wifi_is_off">Wi-Fi ปิดอยู่</string>
     <string name="wifi_direct_needs_location">ตำแหน่งปิดอยู่: Wi-Fi Direct ต้องใช้ตำแหน่งบนโทรศัพท์นี้</string>
-    <string name="no_lora_node">ไม่มีโหนด LoRa เชื่อมต่อ</string>
+    <string name="no_lora_node">ไม่ได้เชื่อมต่ออุปกรณ์วิทยุ</string>
     <string name="cannot_approve">รับไม่ได้: อุปกรณ์นี้ไม่มีรหัสลับของเครือข่าย</string>
     <string name="approved_compare">รับแล้ว — เทียบรหัส %1$s</string>
     <string name="channel_active_network">เครือข่ายที่ใช้งาน</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">ล้างแผนที่ออฟไลน์ทั้งหมดแล้ว</string>
     <string name="clear_all">ล้างทั้งหมด</string>
     <string name="refresh">รีเฟรช</string>
-    <string name="lora_node">โหนด LoRa</string>
-    <string name="lora_auto">อัตโนมัติ (ค้นหาด้วย UUID บริการ)</string>
-    <string name="choose_node">เลือกโหนด…</string>
+    <string name="lora_node">อุปกรณ์วิทยุ</string>
+    <string name="lora_auto">อัตโนมัติ: เครื่องแรกที่พบ</string>
+    <string name="choose_node">เลือกอุปกรณ์</string>
+    <string name="node_hidden_hint">อุปกรณ์ที่โทรศัพท์เครื่องอื่นใช้อยู่จะไม่แสดงที่นี่</string>
+    <string name="node_connected">เชื่อมต่อแล้ว</string>
+    <string name="node_not_connected">ไม่ได้เชื่อมต่อ</string>
+    <string name="radio_broken">ไม่ทำงาน</string>
+    <string name="log_node">อุปกรณ์</string>
     <string name="node_usb">สาย USB</string>
     <string name="node_lora_power">กำลังส่ง LoRa</string>
     <string name="node_wifi_power">กำลังส่ง Wi-Fi</string>
     <string name="node_power_hint">กำลังส่งสูงขึ้นไปได้ไกลขึ้นและใช้แบตเตอรี่มากขึ้น ใช้เมื่อต่อเสาอากาศแล้วเท่านั้น</string>
     <string name="node_window">ช่วงเวลาของสถิติ</string>
-    <string name="node_signal_now">%1$s: %2$s dBm โหนดอีกตัวได้ยินเราที่ %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm อุปกรณ์อีกเครื่องได้ยินเราที่ %3$s dBm</string>
     <string name="node_signal_past">%1$d นาทีล่าสุด: เฉลี่ย %2$s ต่ำสุด %3$s dBm</string>
     <string name="node_traffic">ข้อความใน %1$d นาที: จากโทรศัพท์นี้ %2$d ถึงโทรศัพท์นี้ %3$d</string>
-    <string name="node_page_time">เวลาต่อหน้าบนจอของโหนด</string>
+    <string name="node_page_time">เวลาต่อหน้าบนจอของอุปกรณ์</string>
     <string name="logs">บันทึก</string>
     <string name="log_links">การเชื่อมต่อ</string>
     <string name="log_app">แอป</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">ให้สมาชิกติดต่อคุณทาง SMS ได้ — รวมถึงผ่านดาวเทียมเมื่อผู้ให้บริการรองรับ — เมื่อบลูทูธและ Wi-Fi Direct ใช้ไม่ได้ โทรศัพท์ตกลงกันเอง ไม่เกิน 10 SMS ต่อชั่วโมง คิดค่าบริการปกติ</string>
     <string name="number_removed">ลบหมายเลขแล้ว</string>
     <string name="saved">บันทึกแล้ว</string>
-    <string name="choose_lora_node">เลือกโหนด LoRa ของคุณ</string>
-    <string name="scanning_nodes">กำลังค้นหา (โหนด Nordic-UART)…</string>
+    <string name="scanning_nodes">กำลังค้นหาผ่านบลูทูธ…</string>
     <string name="network_name">ชื่อเครือข่าย</string>
     <string name="password_or_generate">รหัสผ่าน (ว่าง = สร้างให้)</string>
     <string name="create">สร้าง</string>

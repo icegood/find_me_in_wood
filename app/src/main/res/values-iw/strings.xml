@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth כבוי</string>
     <string name="wifi_is_off">Wi-Fi כבוי</string>
     <string name="wifi_direct_needs_location">המיקום כבוי: Wi-Fi Direct צריך אותו בטלפון הזה</string>
-    <string name="no_lora_node">אין צומת LoRa מחובר</string>
+    <string name="no_lora_node">אין מכשיר רדיו מחובר</string>
     <string name="cannot_approve">לא ניתן לאשר: למכשיר הזה אין את הסוד של הרשת</string>
     <string name="approved_compare">אושר — השוו את הקוד %1$s</string>
     <string name="channel_active_network">רשת פעילה</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">כל מפות האופליין נוקו</string>
     <string name="clear_all">ניקוי הכול</string>
     <string name="refresh">רענון</string>
-    <string name="lora_node">צומת LoRa</string>
-    <string name="lora_auto">אוטומטי (חיפוש לפי UUID של השירות)</string>
-    <string name="choose_node">בחירת צומת…</string>
+    <string name="lora_node">מכשיר רדיו</string>
+    <string name="lora_auto">אוטומטי: הראשון שיימצא</string>
+    <string name="choose_node">בחירת מכשיר</string>
+    <string name="node_hidden_hint">מכשיר שנמצא בשימוש של טלפון לא מופיע כאן.</string>
+    <string name="node_connected">מחובר</string>
+    <string name="node_not_connected">לא מחובר</string>
+    <string name="radio_broken">לא פועל</string>
+    <string name="log_node">מכשיר</string>
     <string name="node_usb">כבל USB</string>
     <string name="node_lora_power">עוצמת LoRa</string>
     <string name="node_wifi_power">עוצמת Wi-Fi</string>
     <string name="node_power_hint">עוצמה גבוהה יותר מגיעה רחוק יותר וצורכת יותר סוללה. רק כשהאנטנה מחוברת.</string>
     <string name="node_window">תקופת הסטטיסטיקה</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, הצומת השני שומע אותנו ב-%3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, המכשיר השני שומע אותנו ב-%3$s dBm</string>
     <string name="node_signal_past">%1$d הדקות האחרונות: ממוצע %2$s, הנמוך ביותר %3$s dBm</string>
     <string name="node_traffic">הודעות ב-%1$d דקות: %2$d מהטלפון הזה, %3$d אליו</string>
-    <string name="node_page_time">זמן לכל עמוד במסך הצומת</string>
+    <string name="node_page_time">זמן לכל עמוד במסך המכשיר</string>
     <string name="logs">יומנים</string>
     <string name="log_links">קישורים</string>
     <string name="log_app">אפליקציה</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">מאפשר לחברים להשיג אתכם ב-SMS — גם דרך לוויין היכן שהספק תומך — כש-Bluetooth ו-Wi-Fi Direct לא יכולים. הטלפונים מסכימים על כך לבד; עד 10 SMS בשעה, בתעריף הרגיל.</string>
     <string name="number_removed">המספר הוסר</string>
     <string name="saved">נשמר</string>
-    <string name="choose_lora_node">בחרו את צומת ה-LoRa שלכם</string>
-    <string name="scanning_nodes">מחפש (צמתי Nordic-UART)…</string>
+    <string name="scanning_nodes">חיפוש ב-Bluetooth…</string>
     <string name="network_name">שם הרשת</string>
     <string name="password_or_generate">סיסמה (ריק = יצירת סיסמה)</string>
     <string name="create">יצירה</string>

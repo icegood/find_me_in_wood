@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth on väljas</string>
     <string name="wifi_is_off">Wi-Fi on väljas</string>
     <string name="wifi_direct_needs_location">Asukoht on väljas: Wi-Fi Direct vajab seda selles telefonis</string>
-    <string name="no_lora_node">LoRa sõlme pole ühendatud</string>
+    <string name="no_lora_node">ühtegi raadioseadet pole ühendatud</string>
     <string name="cannot_approve">ei saa vastu võtta: seadmel pole võrgu saladust</string>
     <string name="approved_compare">vastu võetud — võrrelge koodi %1$s</string>
     <string name="channel_active_network">Aktiivne võrk</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">kõik võrguühenduseta kaardid tühjendatud</string>
     <string name="clear_all">Tühjenda kõik</string>
     <string name="refresh">Värskenda</string>
-    <string name="lora_node">LoRa sõlm</string>
-    <string name="lora_auto">automaatne (otsing teenuse UUID järgi)</string>
-    <string name="choose_node">Vali sõlm…</string>
+    <string name="lora_node">Raadioseade</string>
+    <string name="lora_auto">automaatne: esimene leitud</string>
+    <string name="choose_node">Vali seade</string>
+    <string name="node_hidden_hint">Telefoni kasutuses olevat seadet siin ei näidata.</string>
+    <string name="node_connected">ühendatud</string>
+    <string name="node_not_connected">pole ühendatud</string>
+    <string name="radio_broken">ei tööta</string>
+    <string name="log_node">Seade</string>
     <string name="node_usb">USB-kaabel</string>
     <string name="node_lora_power">LoRa võimsus</string>
     <string name="node_wifi_power">Wi-Fi võimsus</string>
     <string name="node_power_hint">Suurem võimsus ulatub kaugemale ja kulutab rohkem akut. Ainult ühendatud antenniga.</string>
     <string name="node_window">Statistika periood</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, teine sõlm kuuleb meid %3$s dBm juures</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, teine seade kuuleb meid %3$s dBm juures</string>
     <string name="node_signal_past">viimased %1$d min: keskmine %2$s, nõrgim %3$s dBm</string>
     <string name="node_traffic">Sõnumeid %1$d min jooksul: %2$d sellest telefonist, %3$d siia</string>
-    <string name="node_page_time">Lehe kuvamise aeg sõlme ekraanil</string>
+    <string name="node_page_time">Lehe kuvamise aeg seadme ekraanil</string>
     <string name="logs">Logid</string>
     <string name="log_links">Ühendused</string>
     <string name="log_app">Rakendus</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Laseb liikmetel teid SMS-iga tabada — ka satelliidi kaudu, kus operaator seda toetab —, kui Bluetooth ja Wi-Fi Direct ei suuda. Telefonid lepivad selles ise kokku; kuni 10 SMS-i tunnis, tavahinnaga.</string>
     <string name="number_removed">Number eemaldatud</string>
     <string name="saved">Salvestatud</string>
-    <string name="choose_lora_node">Valige oma LoRa sõlm</string>
-    <string name="scanning_nodes">Otsimine (Nordic-UART sõlmed)…</string>
+    <string name="scanning_nodes">Otsimine Bluetoothi kaudu…</string>
     <string name="network_name">Võrgu nimi</string>
     <string name="password_or_generate">Parool (tühi = loo)</string>
     <string name="create">Loo</string>

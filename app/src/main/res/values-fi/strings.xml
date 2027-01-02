@@ -36,7 +36,7 @@
     <string name="bluetooth_is_off">Bluetooth on pois päältä</string>
     <string name="wifi_is_off">Wi-Fi on pois päältä</string>
     <string name="wifi_direct_needs_location">Sijainti on pois päältä: Wi-Fi Direct tarvitsee sitä tässä puhelimessa</string>
-    <string name="no_lora_node">LoRa-solmua ei ole yhdistetty</string>
+    <string name="no_lora_node">radiolaitetta ei ole yhdistetty</string>
     <string name="cannot_approve">ei voi hyväksyä: laitteella ei ole verkon salaisuutta</string>
     <string name="approved_compare">hyväksytty — vertaa koodia %1$s</string>
     <string name="channel_active_network">Aktiivinen verkko</string>
@@ -184,18 +184,23 @@
     <string name="offline_cleared">kaikki offline-kartat tyhjennetty</string>
     <string name="clear_all">Tyhjennä kaikki</string>
     <string name="refresh">Päivitä</string>
-    <string name="lora_node">LoRa-solmu</string>
-    <string name="lora_auto">automaattinen (haku palvelun UUID:n mukaan)</string>
-    <string name="choose_node">Valitse solmu…</string>
+    <string name="lora_node">Radiolaite</string>
+    <string name="lora_auto">automaattinen: ensimmäinen löytyvä</string>
+    <string name="choose_node">Valitse laite</string>
+    <string name="node_hidden_hint">Puhelimen käytössä oleva laite ei näy tässä.</string>
+    <string name="node_connected">yhdistetty</string>
+    <string name="node_not_connected">ei yhdistetty</string>
+    <string name="radio_broken">ei toimi</string>
+    <string name="log_node">Laite</string>
     <string name="node_usb">USB-kaapeli</string>
     <string name="node_lora_power">LoRa-teho</string>
     <string name="node_wifi_power">Wi-Fi-teho</string>
     <string name="node_power_hint">Suurempi teho kantaa kauemmas ja kuluttaa enemmän akkua. Vain antenni kytkettynä.</string>
     <string name="node_window">Tilastojakso</string>
-    <string name="node_signal_now">%1$s: %2$s dBm, toinen solmu kuulee meidät tasolla %3$s dBm</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, toinen laite kuulee meidät tasolla %3$s dBm</string>
     <string name="node_signal_past">viimeiset %1$d min: keskiarvo %2$s, heikoin %3$s dBm</string>
     <string name="node_traffic">Viestejä %1$d min aikana: %2$d tästä puhelimesta, %3$d tähän</string>
-    <string name="node_page_time">Sivun näyttöaika solmun näytöllä</string>
+    <string name="node_page_time">Sivun näyttöaika laitteen näytöllä</string>
     <string name="logs">Lokit</string>
     <string name="log_links">Yhteydet</string>
     <string name="log_app">Sovellus</string>
@@ -227,8 +232,7 @@
     <string name="phone_number_hint">Antaa jäsenten tavoittaa sinut tekstiviestillä — myös satelliitin kautta, jos operaattori tukee sitä — kun Bluetooth ja Wi-Fi Direct eivät pysty. Puhelimet sopivat tästä itse; enintään 10 viestiä tunnissa, normaalein hinnoin.</string>
     <string name="number_removed">Numero poistettu</string>
     <string name="saved">Tallennettu</string>
-    <string name="choose_lora_node">Valitse LoRa-solmusi</string>
-    <string name="scanning_nodes">Etsitään (Nordic-UART-solmut)…</string>
+    <string name="scanning_nodes">Haetaan Bluetoothilla…</string>
     <string name="network_name">Verkon nimi</string>
     <string name="password_or_generate">Salasana (tyhjä = luo)</string>
     <string name="create">Luo</string>
