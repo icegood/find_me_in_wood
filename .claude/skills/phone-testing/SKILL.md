@@ -56,6 +56,9 @@ adb -s <serial> shell settings put secure location_mode 3
 - Settings that cause it: `secure:adb_install_need_confirm=1` (the "Monitor apps installed
   by ADB" switch in Developer options; adb is not allowed to change it, so the user must
   flip it) and `global:verifier_verify_adb_installs=1` (adb can set it to 0).
+- Tap an install button only while `mCurrentFocus` is `com.android.packageinstaller`: after the
+  install EMUI opens the Huawei store, where the same button text belongs to adverts (a blind tap
+  installed a stranger's app on 2027-01-02).
 - A USB device that shows only MTP + Mass Storage (`lsusb -v`) means USB debugging was
   switched off on the phone: ask the user to turn it back on.
 

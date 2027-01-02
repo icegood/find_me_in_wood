@@ -191,6 +191,10 @@
     <string name="node_lora_power">LoRa power</string>
     <string name="node_wifi_power">Wi-Fi power</string>
     <string name="node_power_hint">More power reaches further and uses more battery. Only with the antenna attached.</string>
+    <string name="node_window">Period for statistics</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, the other node hears us at %3$s dBm</string>
+    <string name="node_signal_past">last %1$d min: average %2$s, lowest %3$s dBm</string>
+    <string name="node_traffic">Messages in %1$d min: %2$d from this phone, %3$d to it</string>
     <string name="p2p_host_hint">this phone hosts the group (server, 192.168.49.1)</string>
     <string name="p2p_auto_hint">role negotiated by the system</string>
     <string name="wd_band_24_hint">2.4 GHz: reaches furthest (default)</string>

@@ -848,9 +848,13 @@ class MainActivity : ComponentActivity() {
                         )
                         TextButton(onClick = { showNodePicker = true }) { Text(stringResource(R.string.choose_node)) }
                         node?.let { n ->
-                            n.settings.forEach { NodeSettingRow(it) }
-                            if (n.settings.isNotEmpty()) {
-                                Text(stringResource(R.string.node_power_hint), style = MaterialTheme.typography.bodySmall)
+                            NodeStatsRows()
+                            val lastPower = n.settings.lastOrNull { it.key.endsWith("_power") }
+                            n.settings.forEach {
+                                NodeSettingRow(it)
+                                if (it == lastPower) {
+                                    Text(stringResource(R.string.node_power_hint), style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                     }
@@ -938,6 +942,9 @@ class MainActivity : ComponentActivity() {
                                 "debug link log: " + (SessionService.linkLogFile ?: "starts with the session"), // debug builds only
                                 style = MaterialTheme.typography.bodySmall,
                             )
+                            var showLogs by remember { mutableStateOf(false) }
+                            TextButton(onClick = { showLogs = true }) { Text("Show logs") }
+                            if (showLogs) LogDialog { showLogs = false }
                         }
                     }
                 }
@@ -1005,6 +1012,32 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Signal and traffic of the linked node's last minutes, fresh while on screen. */
+    @Composable
+    private fun NodeStatsRows() {
+        val control = SessionService.activeLora?.control ?: return
+        val stats by control.stats.collectAsState()
+        LaunchedEffect(control) {
+            while (true) {
+                control.askStats()
+                kotlinx.coroutines.delay(3_000)
+            }
+        }
+        val s = stats ?: return
+        val none = "–"
+        s.signals.forEach {
+            Text(
+                stringResource(R.string.node_signal_now, it.radio, it.now?.toString() ?: none, it.back?.toString() ?: none),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                stringResource(R.string.node_signal_past, s.minutes, it.average?.toString() ?: none, it.lowest?.toString() ?: none),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Text(stringResource(R.string.node_traffic, s.minutes, s.received, s.sent), style = MaterialTheme.typography.bodySmall)
+    }
+
     /** One setting of the linked node, as the node describes it; shows what the node confirmed. */
     @Composable
     private fun NodeSettingRow(s: NodeSetting) {
@@ -1012,6 +1045,7 @@ class MainActivity : ComponentActivity() {
         val name = when (s.key) {
             "lora_power" -> stringResource(R.string.node_lora_power)
             "wifi_power" -> stringResource(R.string.node_wifi_power)
+            "window" -> stringResource(R.string.node_window)
             else -> s.key // a newer node's setting this app has no text for
         }
         Text("$name: ${Math.round(value)} ${s.unit}", style = MaterialTheme.typography.bodyMedium)

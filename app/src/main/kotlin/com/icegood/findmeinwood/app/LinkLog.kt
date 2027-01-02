@@ -48,12 +48,14 @@ internal class LinkLog private constructor(private val out: OutputStream, val fi
     @Synchronized
     fun write(event: String, fields: JsonObjectBuilder.() -> Unit = {}) {
         val now = System.currentTimeMillis()
-        val line = buildJsonObject {
+        val entry = buildJsonObject {
             put("t", iso.format(Date(now)))
             put("ms", now)
             put("ev", event)
             fields()
-        }.toString()
+        }
+        val line = entry.toString()
+        LogBook.add(LogBook.kindOf(entry), now, LogBook.readable(entry))
         runCatching {
             out.write((line + "\n").toByteArray())
             out.flush()

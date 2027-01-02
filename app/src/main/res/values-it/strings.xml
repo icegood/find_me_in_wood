@@ -191,6 +191,10 @@
     <string name="node_lora_power">Potenza LoRa</string>
     <string name="node_wifi_power">Potenza Wi-Fi</string>
     <string name="node_power_hint">Più potenza arriva più lontano e consuma più batteria. Solo con l’antenna collegata.</string>
+    <string name="node_window">Periodo delle statistiche</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, l’altro nodo ci sente a %3$s dBm</string>
+    <string name="node_signal_past">ultimi %1$d min: media %2$s, minimo %3$s dBm</string>
+    <string name="node_traffic">Messaggi in %1$d min: %2$d da questo telefono, %3$d verso di esso</string>
     <string name="p2p_host_hint">questo telefono ospita il gruppo (server, 192.168.49.1)</string>
     <string name="p2p_auto_hint">ruolo negoziato dal sistema</string>
     <string name="wd_band_24_hint">2,4 GHz: portata massima (predefinito)</string>

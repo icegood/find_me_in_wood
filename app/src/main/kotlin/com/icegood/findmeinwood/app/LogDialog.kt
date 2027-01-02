@@ -1,0 +1,103 @@
+package com.icegood.findmeinwood.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** The logs on screen, live, newest on top. Debug builds only, so its few words are not translated. */
+@Composable
+internal fun LogDialog(onDismiss: () -> Unit) {
+    var kind by remember { mutableStateOf(LogBook.Kind.NODE) }
+    var filter by remember { mutableStateOf("") }
+    var lines by remember { mutableStateOf(emptyList<LogBook.Line>()) }
+    val list = rememberLazyListState()
+    val clock = remember { SimpleDateFormat("HH:mm:ss", Locale.US) }
+    LaunchedEffect(kind, filter) {
+        list.scrollToItem(0)
+        while (true) {
+            // Follows new lines at the top; scrolled down, the lines being read stay in place.
+            val following = list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0
+            lines = LogBook.newest(kind, filter)
+            if (following) list.requestScrollToItem(0)
+            delay(1_000)
+        }
+    }
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Logs", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+                }
+                val kinds = LogBook.Kind.entries
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    kinds.forEachIndexed { i, k ->
+                        SegmentedButton(
+                            selected = k == kind,
+                            onClick = { kind = k },
+                            shape = SegmentedButtonDefaults.itemShape(i, kinds.size),
+                        ) {
+                            Text(
+                                when (k) {
+                                    LogBook.Kind.NODE -> "LoRa node"
+                                    LogBook.Kind.LINKS -> "Links"
+                                    LogBook.Kind.APP -> "App"
+                                },
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    filter, { filter = it }, Modifier.fillMaxWidth(),
+                    label = { Text("Show only lines with") }, singleLine = true,
+                )
+                if (lines.isEmpty()) Text("No lines yet", style = MaterialTheme.typography.bodyMedium)
+                SelectionContainer(Modifier.weight(1f)) {
+                    LazyColumn(Modifier.fillMaxSize(), list, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        items(lines, key = { it.id }) {
+                            Text(
+                                clock.format(Date(it.atMs)) + " " + it.text,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = FontFamily.Monospace,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

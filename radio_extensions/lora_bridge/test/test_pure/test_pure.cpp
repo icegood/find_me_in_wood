@@ -125,11 +125,36 @@ void log_is_read_in_pieces_and_restarts_after_a_reboot() {
   said.clear();
   c.handle("log 5 60", 900, hear);  // the phone knew an earlier boot
   TEST_ASSERT_EQUAL(Control::LINES_PER_ANSWER + 1, said.size());
-  TEST_ASSERT_EQUAL_STRING("line 6 60 stat n=6", said[0].c_str());  // 64 lines kept
-  TEST_ASSERT_EQUAL_STRING("end 22 70 900 77", said.back().c_str());
+  TEST_ASSERT_EQUAL_STRING("line 22 220 stat n=22", said[0].c_str());  // 48 lines kept
+  TEST_ASSERT_EQUAL_STRING("end 38 70 900 77", said.back().c_str());
   said.clear();
   c.handle("log 77 70", 900, hear);
   TEST_ASSERT_EQUAL(1, said.size());
+}
+
+void recent_counts_only_the_window() {
+  static Recent r;
+  const uint32_t MIN = 60000;
+  r.heard(0, -50, 0);
+  r.heard(0, -61, 1 * MIN);
+  r.heard(0, -40, 9 * MIN);
+  r.heard(1, -30, 9 * MIN);
+  r.in(0); r.in(9 * MIN); r.out(9 * MIN);
+  Recent::Signal s = r.signal(0, 10, 9 * MIN + 5);
+  TEST_ASSERT_EQUAL(3, s.n);
+  TEST_ASSERT_EQUAL(-50, s.avg);  // -50.3
+  TEST_ASSERT_EQUAL(-61, s.min);
+  TEST_ASSERT_EQUAL(-30, r.signal(1, 10, 9 * MIN).avg);
+  TEST_ASSERT_EQUAL(-40, r.signal(0, 1, 9 * MIN).min);   // a shorter window at once
+  TEST_ASSERT_EQUAL(2, r.signal(0, 10, 10 * MIN).n);     // the first minute fell out
+  TEST_ASSERT_EQUAL(0, r.signal(0, 10, 30 * MIN).n);
+  uint32_t in, out;
+  r.traffic(10, 9 * MIN, in, out);
+  TEST_ASSERT_EQUAL(2, in);
+  TEST_ASSERT_EQUAL(1, out);
+  r.heard(0, -70, 60 * MIN);                             // reuses the first minute's bucket
+  TEST_ASSERT_EQUAL(-70, r.signal(0, 1, 60 * MIN).min);
+  TEST_ASSERT_EQUAL(3, r.signal(0, 60, 60 * MIN).n);
 }
 
 void channel_waits_for_others_and_stays_quiet_after_own() {
@@ -163,6 +188,7 @@ int main() {
   RUN_TEST(parser_tells_control_from_frames);
   RUN_TEST(control_describes_and_changes_settings);
   RUN_TEST(log_is_read_in_pieces_and_restarts_after_a_reboot);
+  RUN_TEST(recent_counts_only_the_window);
   RUN_TEST(channel_waits_for_others_and_stays_quiet_after_own);
   RUN_TEST(duty_is_ten_percent);
   return UNITY_END();

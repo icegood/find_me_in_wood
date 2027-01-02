@@ -191,10 +191,60 @@ class DutyBudget {
   uint32_t have_ = CAP, last_ = 0;
 };
 
+// Signal and traffic of the last minutes: one bucket per minute, so the window can change at any time.
+class Recent {
+ public:
+  static constexpr int MAX_MINUTES = 60, RADIOS = 2;
+  struct Signal { uint32_t n; int avg, min; };  // dBm; n = packets heard, 0: avg and min mean nothing
+  void heard(int radio, int rssi, uint32_t nowMs) {
+    Radio &r = at(nowMs).r[radio];
+    if (!r.n || rssi < r.min) r.min = rssi;
+    r.sum += rssi;
+    r.n++;
+  }
+  void in(uint32_t nowMs) { at(nowMs).in++; }
+  void out(uint32_t nowMs) { at(nowMs).out++; }
+  Signal signal(int radio, int minutes, uint32_t nowMs) const {
+    int32_t sum = 0;
+    Signal s = {0, 0, 0};
+    each(minutes, nowMs, [&](const Bucket &b) {
+      const Radio &r = b.r[radio];
+      if (!r.n) return;
+      if (!s.n || r.min < s.min) s.min = r.min;
+      s.n += r.n;
+      sum += r.sum;
+    });
+    if (s.n) s.avg = (sum - (int32_t)s.n / 2) / (int32_t)s.n;  // rounded, the values are negative
+    return s;
+  }
+  void traffic(int minutes, uint32_t nowMs, uint32_t &in, uint32_t &out) const {
+    in = out = 0;
+    each(minutes, nowMs, [&](const Bucket &b) { in += b.in; out += b.out; });
+  }
+
+ private:
+  struct Radio { int32_t sum; uint16_t n; int16_t min; };
+  struct Bucket { uint32_t minute; Radio r[RADIOS]; uint16_t in, out; };
+  Bucket b_[MAX_MINUTES] = {};  // minute is stored + 1, 0 = never used
+  Bucket &at(uint32_t nowMs) {
+    uint32_t m = nowMs / 60000;
+    Bucket &b = b_[m % MAX_MINUTES];
+    if (b.minute != m + 1) { b = Bucket{}; b.minute = m + 1; }
+    return b;
+  }
+  template <class F> void each(int minutes, uint32_t nowMs, F f) const {
+    uint32_t m = nowMs / 60000;
+    for (uint32_t i = 0; i < (uint32_t)minutes && i <= m; i++) {
+      const Bucket &b = b_[(m - i) % MAX_MINUTES];
+      if (b.minute == m - i + 1) f(b);
+    }
+  }
+};
+
 // The last log lines, kept for the phone: each has a number, so a phone asks only for what it has not read.
 class LogRing {
  public:
-  static constexpr size_t LINES = 64, WIDTH = 160;
+  static constexpr size_t LINES = 48, WIDTH = 200;
   void add(uint32_t upMs, const char *text) {
     Line &l = lines_[next_ % LINES];
     l.up = upMs;
@@ -222,6 +272,9 @@ struct Setting { const char *key, *unit; int min, max, value; };
 // Control channel, one text per frame (or per line typed on USB):
 //   hello                  -> node <id> <firmware> <boot>, then every setting
 //   set <key> <value>      -> setting <key> <value> <min> <max> <unit>   or   error <why>
+//   stats                  -> stats <minutes> <in> <out>, then signal <radio> <now> <back> <average> <lowest>
+//                             for each radio that hears a node; back = how that node hears this one, 0 = unknown.
+//                             Answered in main.cpp, which knows the radios.
 //   log <boot> <from>      -> line <number> <uptime ms> <text> ..., end <next> <newest> <uptime ms> <boot>
 // Asked with another boot number (the node restarted since), log starts from the oldest line kept.
 class Control {

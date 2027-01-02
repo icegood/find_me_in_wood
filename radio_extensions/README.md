@@ -20,6 +20,8 @@ DevKit + Ra-02); pins are chosen at boot by chip model. Boards: the `device-*` s
   Espressif Long Range 250 kbit/s, channel 1. The same on every node.
 - Power is a setting, kept in flash: LoRa 2-10 dBm (first value `LORA_POWER_DBM` in `platformio.ini`),
   Wi-Fi 2-18 dBm. Change it in the app (Settings -> LoRa node) or over USB.
+- The OLED (LILYGO) and the same place in the app show the signal now / how the other node hears us, its
+  average and lowest, and the frames in/out of the last `window` minutes (a setting, 10 at first).
 
 ## Control channel
 
@@ -30,12 +32,13 @@ type them as plain lines. Code: `Control` in `protocol.h`, `NodeControl.kt` in t
 |---|---|
 | `hello` | `node <id> <firmware> <boot>`, then a `setting` line for each setting |
 | `set lora_power 10` | `setting lora_power 10 2 10 dBm` (value, min, max, unit) or `error ...` |
+| `stats` | `stats <minutes> <in> <out>`, then `signal <radio> <now> <back> <average> <lowest>` per radio (0 = unknown) |
 | `log <boot> <from>` | `line <number> <uptime ms> <text>` ..., `end <next> <newest> <uptime ms> <boot>` |
 
 A new setting needs only a row in `settings[]` and its effect in `runControl`; the app shows it by itself.
 BLE has no pairing: anyone near the node can change its settings, within their limits.
 
-Logs: the node keeps its last 64 lines. Debug builds of the app read them every 30 s into the link log
+Logs: the node keeps its last 48 lines. Debug builds of the app read them every 30 s into the link log
 (`Download/FindMeInWood`, event `node`). Members send events and the newest `stat` line to the network's
 master every 5 min while they hear it, encrypted and without positions, so the master's log has every node.
 

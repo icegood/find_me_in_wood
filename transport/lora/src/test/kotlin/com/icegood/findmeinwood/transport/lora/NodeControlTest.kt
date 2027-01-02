@@ -102,6 +102,30 @@ class NodeControlTest {
     }
 
     @Test
+    fun `signal and traffic of the window`() {
+        control.askStats()
+        assertTrue(sent.isEmpty(), "no node yet")
+        control.onText("signal LoRa -52 -50 -55 -63") // before its stats
+        assertNull(control.stats.value)
+        known()
+        control.askStats()
+        assertEquals("stats", sent.last())
+        control.onText("stats 10 14 12")
+        control.onText("signal LoRa -52 -50 -55 -63")
+        control.onText("signal Wi-Fi 0 0 0 0")
+        val lora = NodeSignal("LoRa", -52, -50, -55, -63)
+        assertEquals(NodeStats(10, 14, 12, listOf(lora, NodeSignal("Wi-Fi", null, null, null, null))), control.stats.value)
+        control.onText("stats 5 1 2")
+        control.onText("signal LoRa 0 0 -60 -70")
+        control.onText("signal LoRa 1")
+        control.onText("stats 5 x")
+        assertEquals(NodeSignal("LoRa", null, null, -60, -70), control.stats.value!!.signals.last())
+        assertEquals(5, control.stats.value!!.minutes)
+        control.linkDown()
+        assertNull(control.stats.value)
+    }
+
+    @Test
     fun `broken texts change nothing`() {
         control.onText("setting lora_power 2 2 10 dBm") // before the node named itself
         control.onText("end 1 1 1 1")

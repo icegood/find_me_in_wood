@@ -191,6 +191,10 @@
     <string name="node_lora_power">LoRa 功率</string>
     <string name="node_wifi_power">Wi-Fi 功率</string>
     <string name="node_power_hint">功率越大，传得越远，也越耗电。务必先接好天线。</string>
+    <string name="node_window">统计时段</string>
+    <string name="node_signal_now">%1$s：%2$s dBm，对方节点收到我们的信号为 %3$s dBm</string>
+    <string name="node_signal_past">最近 %1$d 分钟：平均 %2$s，最低 %3$s dBm</string>
+    <string name="node_traffic">%1$d 分钟内的消息：本机发出 %2$d，本机收到 %3$d</string>
     <string name="p2p_host_hint">此手机作为群组主机（服务器，192.168.49.1）</string>
     <string name="p2p_auto_hint">由系统协商角色</string>
     <string name="wd_band_24_hint">2.4 GHz：覆盖距离最远（默认）</string>

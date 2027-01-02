@@ -214,6 +214,8 @@ frame is encrypted and authenticated with the network's key.
   while the node is away.
 - FR-7.7 A control channel shares the node's link (BLE or USB) with the frames. The node describes its
   settings (name, value, limits, unit), e.g. LoRa power; the app shows them and the node keeps them.
+  Signal (now, average, lowest) and frames in/out of the last X minutes show in the app and on the node's
+  display; X is such a setting, 10 by default.
 - FR-7.8 Debug builds read the node's own log into the link log. Members pass its events to the master as an
   encrypted payload without positions, at most once per 5 min, so the master's log covers every node.
 

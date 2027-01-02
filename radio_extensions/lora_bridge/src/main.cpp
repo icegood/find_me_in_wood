@@ -33,7 +33,7 @@ constexpr int LORA_SF = 9;
 constexpr uint8_t WIFI_CHANNEL = 1;
 constexpr int WIFI_POWER_MAX_DBM = 18;  // + 2 dBi antenna = 20 dBm EIRP
 constexpr int LORA_POWER_MAX_DBM = 10;  // the band allows 10 mW ERP
-constexpr int FIRMWARE = 2;
+constexpr int FIRMWARE = 3;
 constexpr uint32_t LORA_PING_MS = 10000, LORA_LOST_MS = 45000;  // 4 pings missed
 constexpr uint32_t WIFI_PING_MS = 1000, WIFI_LOST_MS = 10000;
 constexpr uint32_t HEARTBEAT_MS = 10000;  // LoraTransport drops a node silent for 30 s
@@ -84,9 +84,12 @@ static LogRing ring;
 static Setting settings[] = {
     {"lora_power", "dBm", 2, LORA_POWER_MAX_DBM, LORA_POWER_DBM},
     {"wifi_power", "dBm", 2, WIFI_POWER_MAX_DBM, WIFI_POWER_MAX_DBM},
+    {"window", "min", 1, Recent::MAX_MINUTES, 10},  // of the signal and traffic shown here and in the app
 };
-static Setting &loraPower = settings[0], &wifiPower = settings[1];
-static Control control(settings, 2, ring);
+static Setting &loraPower = settings[0], &wifiPower = settings[1], &window = settings[2];
+static Control control(settings, 3, ring);
+static Recent recent;
+enum { LORA = 0, WIFI = 1 };
 struct ControlText { char text[64]; };
 
 // For a person on USB.
@@ -180,7 +183,7 @@ static void deliver(const uint8_t *f, size_t len) {
   memcpy(out + 4, f, len);
   if (usbPhone) Serial.write(out, len + 4);
   if (phoneOn) notifyPhone(out, len + 4);
-  if (usbPhone || phoneOn) toPhone++;
+  if (usbPhone || phoneOn) { toPhone++; recent.out(millis()); }
 }
 
 // ---- control channel ----
@@ -199,7 +202,24 @@ static void answerUsb(const char *text) {
   if (usbPhone) Serial.write(b, controlFrame(b, text));
   else Serial.println(text);
 }
+static void sendStats(Control::Out out) {
+  char b[80];
+  uint32_t in, sent;
+  recent.traffic(window.value, millis(), in, sent);
+  snprintf(b, sizeof b, "stats %d %lu %lu", window.value, in, sent);
+  out(b);
+  const Peers *peers[] = {&loraPeers, &wifiPeers};
+  const char *names[] = {"LoRa", "Wi-Fi"};
+  for (int i = 0; i < Recent::RADIOS; i++) {
+    Recent::Signal s = recent.signal(i, window.value, millis());
+    const Peer *p = peers[i]->best();
+    // now = 0: heard within the window, but lost since
+    snprintf(b, sizeof b, "signal %s %d %d %d %d", names[i], p ? p->rssi : 0, p ? p->hearsMe : 0, s.avg, s.min);
+    out(b);
+  }
+}
 static void runControl(const char *text, Control::Out out) {
+  if (!strcmp(text, "stats")) { sendStats(out); return; }
   const Setting *s = control.handle(text, millis(), out);
   if (!s) return;
   if (s == &loraPower && loraOk) radio->setOutputPower(s->value);
@@ -228,6 +248,7 @@ static void onPacket(bool lora, const uint8_t *d, size_t n, int16_t rssi, int8_t
   if (src == myId) return;
   const char *name = lora ? "LoRa" : "WiFi-LR";
   (lora ? loraRx : wifiRx)++;
+  recent.heard(lora ? LORA : WIFI, rssi, millis());
   bool found = false;
   Peer *p = (lora ? loraPeers : wifiPeers).heard(src, rssi, snr, millis(), found);
   if (found) {
@@ -390,6 +411,7 @@ static void acceptFromPhone() {
   while (xQueueReceive(phoneQ, &f, 0) == pdTRUE) {
     memcpy(newSlot(f.len, true, true)->f.data, f.data, f.len);
     fromPhone++;
+    recent.in(millis());
   }
 }
 
@@ -514,9 +536,17 @@ static void status() {
     showNext = millis() + 1000;
     oled->clear();
     oled->drawString(0, 0, "FMIW-" + String(myId, HEX) + (phoneOn ? "  phone ON" : "  no phone"));
-    oled->drawString(0, 16, "LoRa " + describe(loraPeers, loraOk));
+    auto past = [](int radio) {
+      Recent::Signal s = recent.signal(radio, window.value, millis());
+      return s.n ? "  avg " + String(s.avg) + "  min " + String(s.min) : String("  nothing heard");
+    };
+    uint32_t in, sent;
+    recent.traffic(window.value, millis(), in, sent);
+    oled->drawString(0, 10, "LoRa " + describe(loraPeers, loraOk));
+    oled->drawString(0, 20, past(LORA));
     oled->drawString(0, 30, "WiFi " + describe(wifiPeers, wifiOk));
-    oled->drawString(0, 46, "in " + String(fromPhone) + "  out " + String(toPhone));
+    oled->drawString(0, 40, past(WIFI));
+    oled->drawString(0, 51, String(window.value) + " min: in " + String(in) + "  out " + String(sent));
     oled->display();
   }
 }

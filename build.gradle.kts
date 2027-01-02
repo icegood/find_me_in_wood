@@ -170,6 +170,7 @@ val gateIncludes = listOf(
     "com/icegood/findmeinwood/app/SessionBus*",
     "com/icegood/findmeinwood/app/NodeEvent*",
     "com/icegood/findmeinwood/app/NodeLog*",
+    "com/icegood/findmeinwood/app/LogBook*",
     "com/icegood/findmeinwood/app/ProfileStore*",
     "com/icegood/findmeinwood/app/IdentityHolder*",
     // Pure app logic (JVM-tested): link-loss detection and SMS link rules.

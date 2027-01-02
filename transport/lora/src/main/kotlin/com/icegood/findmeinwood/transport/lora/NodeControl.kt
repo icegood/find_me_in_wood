@@ -8,6 +8,12 @@ data class NodeSetting(val key: String, val value: Int, val min: Int, val max: I
 
 data class NodeInfo(val id: String, val firmware: Int, val settings: List<NodeSetting> = emptyList())
 
+/** How the node hears another one on [radio], in dBm; null = unknown. [average] and [lowest]: of the window. */
+data class NodeSignal(val radio: String, val now: Int?, val back: Int?, val average: Int?, val lowest: Int?)
+
+/** The node's last [minutes]: frames from ([received]) and to ([sent]) this phone, and the signal per radio. */
+data class NodeStats(val minutes: Int, val received: Int, val sent: Int, val signals: List<NodeSignal> = emptyList())
+
 /** One line of the node's own log; [atMs] is this phone's time, [boot] + [seq] identify the line. */
 data class NodeLogLine(val node: String, val boot: Long, val seq: Long, val atMs: Long, val text: String)
 
@@ -34,6 +40,10 @@ class NodeControl(
     private val _info = MutableStateFlow<NodeInfo?>(null)
     val info: StateFlow<NodeInfo?> = _info
 
+    private val _stats = MutableStateFlow<NodeStats?>(null)
+    /** The answer to the last [askStats]. */
+    val stats: StateFlow<NodeStats?> = _stats
+
     private var hellos = 0
     private var boot = 0L
     private var nextSeq = 0L
@@ -48,6 +58,7 @@ class NodeControl(
     @Synchronized
     fun linkDown() {
         _info.value = null
+        _stats.value = null
         hellos = 0
         pending.clear()
     }
@@ -64,6 +75,11 @@ class NodeControl(
 
     fun set(key: String, value: Int) = send("set $key $value")
 
+    /** Asks for fresh [stats]: only while someone looks at them. */
+    fun askStats() {
+        if (_info.value != null) send("stats")
+    }
+
     @Synchronized
     fun onText(text: String) {
         val w = text.split(' ')
@@ -75,6 +91,10 @@ class NodeControl(
                 if (first && onLog != null) askLog()
             }
             "setting" -> setting(w)
+            "stats" -> w.drop(1).mapNotNull { it.toIntOrNull() }.takeIf { it.size == 3 }?.let { (minutes, received, sent) ->
+                _stats.value = NodeStats(minutes, received, sent, _stats.value?.signals.orEmpty())
+            }
+            "signal" -> signal(w)
             "line" -> {
                 val parts = text.split(' ', limit = 4)
                 val seq = parts.getOrNull(1)?.toLongOrNull() ?: return
@@ -94,6 +114,14 @@ class NodeControl(
         _info.value = node.copy(
             settings = if (known.any { it.key == s.key }) known.map { if (it.key == s.key) s else it } else known + s,
         )
+    }
+
+    private fun signal(w: List<String>) {
+        val stats = _stats.value ?: return
+        val n = w.drop(2).mapNotNull { it.toIntOrNull() }.takeIf { it.size == 4 } ?: return
+        val (now, back, average, lowest) = n.map { dbm -> dbm.takeIf { it != 0 } }
+        val s = NodeSignal(w[1], now, back, average, lowest)
+        _stats.value = stats.copy(signals = stats.signals.filter { it.radio != s.radio } + s)
     }
 
     private fun end(n: List<Long>) {

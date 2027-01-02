@@ -6,6 +6,8 @@ paths:
 # app/
 
 - `FmiwApp` plugs `DebugLog` into `Log.d` only when `BuildConfig.DEBUG`.
+- Settings → Diagnostics → Show logs (`LogDialog`, debug builds): node, link and app log live on
+  screen, from `LogBook` (the last 500 lines of each, in memory).
 - `SessionService` owns the running session (foreground service, constitution P7);
   `SessionBus` carries its state to the UI. `MainActivity` hosts the tabs (Map, Networks,
   Chat, Peers, Discover, Settings); the Peers tab is `feature.map.PeerList`.

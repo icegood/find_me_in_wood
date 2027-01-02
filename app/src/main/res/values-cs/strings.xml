@@ -191,6 +191,10 @@
     <string name="node_lora_power">Výkon LoRa</string>
     <string name="node_wifi_power">Výkon Wi-Fi</string>
     <string name="node_power_hint">Vyšší výkon má větší dosah a víc vybíjí baterii. Jen s připojenou anténou.</string>
+    <string name="node_window">Období statistiky</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, druhý uzel nás slyší na %3$s dBm</string>
+    <string name="node_signal_past">posledních %1$d min: průměr %2$s, nejslabší %3$s dBm</string>
+    <string name="node_traffic">Zprávy za %1$d min: %2$d z tohoto telefonu, %3$d do něj</string>
     <string name="p2p_host_hint">tento telefon hostí skupinu (server, 192.168.49.1)</string>
     <string name="p2p_auto_hint">roli určí systém</string>
     <string name="wd_band_24_hint">2,4 GHz: největší dosah (výchozí)</string>

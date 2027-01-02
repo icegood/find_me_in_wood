@@ -191,6 +191,10 @@
     <string name="node_lora_power">LoRa სიმძლავრე</string>
     <string name="node_wifi_power">Wi-Fi სიმძლავრე</string>
     <string name="node_power_hint">მეტი სიმძლავრე უფრო შორს აღწევს და მეტ ბატარეას ხარჯავს. მხოლოდ მიერთებული ანტენით.</string>
+    <string name="node_window">სტატისტიკის პერიოდი</string>
+    <string name="node_signal_now">%1$s: %2$s dBm, მეორე კვანძს ჩვენი ესმის %3$s dBm-ზე</string>
+    <string name="node_signal_past">ბოლო %1$d წთ: საშუალო %2$s, უმცირესი %3$s dBm</string>
+    <string name="node_traffic">შეტყობინებები %1$d წუთში: %2$d ამ ტელეფონიდან, %3$d ამ ტელეფონზე</string>
     <string name="p2p_host_hint">ეს ტელეფონი ჯგუფის მასპინძელია (სერვერი, 192.168.49.1)</string>
     <string name="p2p_auto_hint">როლს სისტემა განსაზღვრავს</string>
     <string name="wd_band_24_hint">2,4 GHz: ყველაზე დიდი მანძილი (ნაგულისხმევი)</string>
