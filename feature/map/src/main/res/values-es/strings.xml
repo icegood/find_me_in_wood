@@ -75,9 +75,10 @@
     <string name="link_exchanging">enlace: intercambiando ofertas… (oído por %1$s)</string>
     <string name="link_on">%1$s — conectado</string>
     <string name="link_waiting_for">%1$s — permitido, esperando a %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s lo permitió</string>
+    <string name="link_peer_wants">%1$s — no permitido, %2$s lo ha permitido</string>
     <string name="link_off">%1$s — desactivado</string>
-    <string name="link_decide">%1$s — ¿permitir?</string>
+    <string name="link_not_allowed">%1$s — no permitido</string>
+    <string name="link_allowed">%1$s — permitido, toca para conectar</string>
     <string name="link_allow">Permitir</string>
     <string name="link_decline">No</string>
     <string name="link_chip">enlace: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Sin conexión: %2$s debe permitir %1$s en su teléfono</string>
     <string name="link_state_off">Sin conexión: rechazaste todos los enlaces con %1$s</string>
     <string name="link_state_silent">Sin noticias desde hace %1$s: teléfono en reposo, radio apagada o fuera de alcance</string>
-    <string name="link_state_other">Aún sin conexión por %1$s: las tramas siguen llegando por %2$s</string>
+    <string name="link_state_other">Cambiando a %1$s: los mensajes siguen llegando por %2$s</string>
     <string name="link_state_relayed">Sin conexión directa: solo se oye a través de otros miembros</string>
     <string name="wd_host_me">Wi-Fi Direct: este teléfono aloja el grupo, %1$s se une</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s aloja el grupo, este teléfono se une</string>

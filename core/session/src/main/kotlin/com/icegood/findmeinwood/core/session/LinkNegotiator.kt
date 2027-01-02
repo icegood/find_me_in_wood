@@ -27,8 +27,11 @@ import java.util.zip.CRC32
  *   on both sides, so nothing needs to be sent.
  * - No fallback: nothing switches by itself. When the selected link goes quiet the
  *   negotiator only [suggest]s the next agreed transport; switching is the user's choice.
- * - Routing: frames go out only on radios this user allowed for some peer ([radios]), so
- *   a pair stays in touch while any of its agreed radios reaches.
+ * - States of a transport for a pair, the same for the phone's radios and a device's: off (not
+ *   offered by the peer), not allowed (by this user), allowed, connected
+ *   (agreed and selected: [link]). At most one is connected per peer.
+ * - Routing: a pair's frames take its connected link; link control, and everything while that
+ *   link is quiet, takes every agreed one ([radios]), so the pair stays in touch.
  * - Wi-Fi Direct is per pair too ([wifiDirectHostOf]), only once the pair agreed on it: of
  *   the two, the network's owner hosts, else the lower member id, unless the pair picked the
  *   other way round ([pickHost], announced like a selection). This phone serves one group
@@ -409,21 +412,39 @@ class LinkNegotiator(
     fun tick(): List<Switch> = peers.mapNotNull { (id, p) -> changed(id, p) }
 
     /**
-     * Radios frames go out on: those this user allowed or has not decided on yet for any
-     * peer, or every radio (null) while nobody was met yet or a peer heard lately waits for
-     * this user's decision (its offers and the handshake must get through). Only a radio
-     * turned down for every peer goes quiet: an undecided one keeps carrying frames even
-     * when the peer fell silent, else two undecided phones would never hear each other
-     * again. Radios outside [RUNGS] are not negotiated and never limited.
+     * Radios frames go out on, over all peers; null = every radio (nobody met yet, or a peer heard
+     * lately whose offers are unknown). Radios outside [RUNGS] are not negotiated and never limited.
+     *
+     * - A pair with a link: that one only. While it is [quiet] (out of range, or not up yet after a
+     *   switch) every agreed one, so nothing is lost meanwhile. [control] frames (offers, selections,
+     *   member list, keys) always take every agreed one: else a pair whose link ended could not
+     *   tell each other to use another.
+     * - A pair without one: all this user allowed or has not decided on, so the handshake gets
+     *   through and two phones that never decided still hear each other.
      */
     @Synchronized
-    fun radios(): Set<TransportId>? {
+    fun radios(control: Boolean = false): Set<TransportId>? {
         if (peers.isEmpty()) return null
         val now = nowMs()
-        val pending = peers.any { (id, p) -> heardLately(p, now) && (p.offers == null || undecided(id, p).isNotEmpty()) }
-        if (pending) return null
-        return peers.flatMap { (id, p) -> allowedByMe(id, p) + undecided(id, p) }.toSet()
+        if (peers.values.any { it.offers == null && heardLately(it, now) }) return null
+        // Members of an earlier run not heard yet may wait on the link they had.
+        val away = (restored.keys - peers.filterValues { it.offers != null }.keys).flatMap { allowedLastRun(it) }
+        return away.toSet() + peers.flatMap { (id, p) ->
+            val link = linkOf(id, p)
+            when {
+                link == null -> allowedByMe(id, p) + undecided(id, p)
+                control || quiet(p, link) -> agreedSet(id, p)
+                else -> listOf(link)
+            }
+        }
     }
+
+    private fun allowedLastRun(id: MemberId): List<TransportId> =
+        RUNGS.filter { t -> restored[id]?.any { (k, allowed) -> allowed && k.startsWith("${t.name}:") } == true }
+
+    /** Nothing came straight from the peer over [link] for one and a half of its intervals. */
+    private fun quiet(p: Peer, link: TransportId): Boolean =
+        (p.heard[link]?.let { nowMs() - it } ?: Long.MAX_VALUE) > window(link) * 3 / 2
 
     /** One Wi-Fi Direct group this phone serves: hosted by [host] (this phone or a member), with [members]. */
     data class WifiDirectGroup(val host: MemberId, val members: List<MemberId>)
@@ -460,6 +481,17 @@ class LinkNegotiator(
     }
 
     /**
+     * The pair needs its group up: Wi-Fi Direct is its link, or its link is quiet and the two can
+     * meet again there. Agreed but not in use, it costs no radio time.
+     */
+    private fun wifiDirectInUse(peer: MemberId): Boolean {
+        if (!wifiDirectAgreed(peer)) return false
+        val p = peers[peer] ?: return true
+        val link = linkOf(peer, p) ?: return true
+        return link == TransportId.WIFI_DIRECT || quiet(p, link)
+    }
+
+    /**
      * The pair's host by the pair alone: the pick one of the two made, else the owner when it
      * is one of the two, else the lower member id.
      */
@@ -483,7 +515,7 @@ class LinkNegotiator(
     fun wifiDirectGroups(): List<WifiDirectGroup> {
         if (myOffers.none { it.t == TransportId.WIFI_DIRECT }) return emptyList()
         val ids = (members + peers.keys + restored.keys).filter { it != self }.distinct().sortedBy { hex(it) }
-        val byHost = ids.filter { wifiDirectAgreed(it) && pairGroupNeeded(it) }.groupBy { pairHost(it) }
+        val byHost = ids.filter { wifiDirectInUse(it) && pairGroupNeeded(it) }.groupBy { pairHost(it) }
         val mine = byHost[self]?.let { listOf(WifiDirectGroup(self, it)) }.orEmpty()
         val joins = byHost.filterKeys { it != self }.toSortedMap(compareBy { hex(it) })
             .map { (host, members) -> WifiDirectGroup(host, members) }
@@ -498,7 +530,7 @@ class LinkNegotiator(
      */
     private fun anchors(): Map<MemberId, Boolean> {
         if (myOffers.none { it.t == TransportId.WIFI_DIRECT }) return emptyMap()
-        val agreed = (peers.keys + restored.keys).filter { it != self && wifiDirectAgreed(it) }
+        val agreed = (peers.keys + restored.keys).filter { it != self && wifiDirectInUse(it) }
         val picked = agreed.filter { peers[it]?.hostMe != null }.associate { pairHost(it) to true }
         val owners = agreed.filter { (it == owner || self == owner) && peers[it]?.hostMe == null }
             .filter { !meetIn(it, picked.keys, pickedOnly = true) }
@@ -671,9 +703,7 @@ class LinkNegotiator(
     private fun suggestionOf(id: MemberId, p: Peer): TransportId? {
         val link = linkOf(id, p) ?: return null
         val now = nowMs()
-        val quiet = (p.heard[link]?.let { now - it } ?: Long.MAX_VALUE) > window(link) * 3 / 2 &&
-            now - p.selectedAtMs > window(link) * 3 / 2
-        if (!quiet) return null
+        if (!quiet(p, link) || now - p.selectedAtMs <= window(link) * 3 / 2) return null
         return agreedSet(id, p).firstOrNull { RUNGS.indexOf(it) > RUNGS.indexOf(link) }
     }
 

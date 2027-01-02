@@ -91,8 +91,10 @@ class MapMathTest {
         val st = listOf(
             com.icegood.findmeinwood.core.model.LinkStatus("Bluetooth", com.icegood.findmeinwood.core.model.TransportId.BLUETOOTH),
             com.icegood.findmeinwood.core.model.LinkStatus("Wi-Fi Direct", com.icegood.findmeinwood.core.model.TransportId.WIFI_DIRECT),
-            com.icegood.findmeinwood.core.model.LinkStatus("SMS", com.icegood.findmeinwood.core.model.TransportId.SMS, "set this phone's number"),
+            com.icegood.findmeinwood.core.model.LinkStatus("SMS", com.icegood.findmeinwood.core.model.TransportId.SMS, "set this phone's number", com.icegood.findmeinwood.core.model.LinkFix.SET_PHONE_NUMBER),
             com.icegood.findmeinwood.core.model.LinkStatus("Satellite", null, "not supported before Android 15"),
+            // No device with LoRa: not ours to list.
+            com.icegood.findmeinwood.core.model.LinkStatus("LoRa", com.icegood.findmeinwood.core.model.TransportId.LORA, "no radio device connected"),
         )
         val peer = com.icegood.findmeinwood.core.session.PeerState(
             com.icegood.findmeinwood.core.model.MemberId(ByteArray(32)), nickname = "Ira", lastSeenMs = 0, lastSeq = 0u,
@@ -136,6 +138,25 @@ class MapMathTest {
         kotlin.test.assertEquals(LinkVerdict.Kind.RELAYED, linkVerdict(agreed.copy(transport = null, linkHeard = emptyList()), now)?.kind)
         kotlin.test.assertEquals(LinkVerdict.Kind.SILENT, linkVerdict(agreed, now + 4 * 60_000)?.kind)
         kotlin.test.assertFalse(needsLinkDecision(listOf(agreed)))
+    }
+
+    @Test
+    fun `a link is off, not allowed, allowed or connected, and only one is connected`() {
+        val t = com.icegood.findmeinwood.core.model.TransportId.entries.toList()
+        val bt = com.icegood.findmeinwood.core.model.TransportId.BLUETOOTH
+        val wd = com.icegood.findmeinwood.core.model.TransportId.WIFI_DIRECT
+        val long = com.icegood.findmeinwood.core.model.TransportId.WIFI_LONG
+        val lora = com.icegood.findmeinwood.core.model.TransportId.LORA
+        val peer = com.icegood.findmeinwood.core.session.PeerState(
+            com.icegood.findmeinwood.core.model.MemberId(ByteArray(32)), lastSeenMs = 0, lastSeq = 0u,
+            link = wd, linkCommon = listOf(bt, wd, long, lora), linkOptions = listOf(bt, wd),
+            linkAllowedByMe = listOf(bt, wd), linkAllowedByPeer = listOf(bt, wd, long), linkDeniedByMe = listOf(lora),
+        )
+        val states = t.associateWith { linkStateOf(peer, it) }
+        kotlin.test.assertEquals(listOf(wd), states.filterValues { it == LinkState.CONNECTED }.keys.toList())
+        kotlin.test.assertEquals(LinkState.ALLOWED, states[bt], "agreed by both, but not the one in use")
+        kotlin.test.assertEquals(listOf(LinkState.NOT_ALLOWED, LinkState.NOT_ALLOWED), listOf(states[long], states[lora]))
+        kotlin.test.assertEquals(LinkState.OFF, states[com.icegood.findmeinwood.core.model.TransportId.SMS])
     }
 
     @Test

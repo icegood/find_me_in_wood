@@ -175,20 +175,34 @@ class LinkNegotiatorTest {
     }
 
     @Test
-    fun `frames go on every radio until a set is agreed, then only on the agreed ones`() {
+    fun `frames go wide until a link is agreed, then over that link alone`() {
         assertNull(a.radios(), "nobody met yet: every radio")
         a.setOffers(listOf(LinkOffer(BLUETOOTH), LinkOffer(WIFI_DIRECT), LinkOffer(LORA)))
         b.setOffers(listOf(LinkOffer(BLUETOOTH), LinkOffer(WIFI_DIRECT)))
         exchange()
-        assertNull(a.radios(), "B is in its handshake: every radio")
+        assertEquals(setOf(BLUETOOTH, WIFI_DIRECT), a.radios(), "B is in its handshake: all both have")
         a.confirm(idB); b.confirm(idA)
         repeat(2) { exchange() }
-        assertEquals(setOf(BLUETOOTH, WIFI_DIRECT), a.radios(), "LoRa was never agreed with anyone")
+        assertEquals(setOf(BLUETOOTH), a.radios(), "one link is connected, Wi-Fi Direct is only allowed")
+        assertEquals(setOf(BLUETOOTH, WIFI_DIRECT), a.radios(control = true), "link control takes every agreed one")
+        a.select(idB, WIFI_DIRECT)
+        assertEquals(setOf(BLUETOOTH, WIFI_DIRECT), a.radios(), "nothing came over the new link yet: no gap")
+        a.onFrame(idB, WIFI_DIRECT, true, null)
+        assertEquals(setOf(WIFI_DIRECT), a.radios())
         now += beacon * 10
-        assertEquals(setOf(BLUETOOTH, WIFI_DIRECT), a.radios(), "a quiet peer keeps its agreed radios")
+        assertEquals(setOf(BLUETOOTH, WIFI_DIRECT), a.radios(), "a quiet link: the other agreed ones step in")
         b.setOffers(listOf(LinkOffer(BLUETOOTH), LinkOffer(WIFI_DIRECT), LinkOffer(LORA)))
         exchange()
-        assertNull(a.radios(), "a new transport needs a new confirmation: every radio meanwhile")
+        a.onFrame(idB, WIFI_DIRECT, true, null)
+        assertEquals(setOf(WIFI_DIRECT), a.radios(), "a transport not allowed yet carries nothing")
+    }
+
+    @Test
+    fun `members of an earlier run are still sent to on what they allowed`() {
+        handshake()
+        val c = MemberId(ByteArray(32) { 9 })
+        a.restore(mapOf(c to mapOf("LORA::" to true, "SMS:+1:+2" to false, "host" to true)))
+        assertEquals(setOf(BLUETOOTH, LORA), a.radios())
     }
 
     @Test
@@ -245,6 +259,11 @@ class LinkNegotiatorTest {
         handshake()
         assertEquals(idA, a.wifiDirectHostOf(idB), "lower id hosts")
         assertEquals(idA, b.wifiDirectHostOf(idA))
+        assertEquals(emptyList(), a.wifiDirectGroups(), "allowed, but the pair is connected over Bluetooth")
+        now += beacon * 2
+        assertEquals(1, a.wifiDirectGroups().size, "Bluetooth is quiet: the two can meet there")
+        a.select(idB, WIFI_DIRECT)
+        repeat(2) { exchange() }
         assertEquals(listOf(LinkNegotiator.WifiDirectGroup(idA, listOf(idB))), a.wifiDirectGroups())
         assertEquals(listOf(LinkNegotiator.WifiDirectGroup(idA, listOf(idA))), b.wifiDirectGroups())
         now += beacon * 4
@@ -264,6 +283,8 @@ class LinkNegotiatorTest {
         handshake()
         assertEquals(idB, a.wifiDirectHostOf(idB))
         assertEquals(idB, b.wifiDirectHostOf(idA))
+        a.select(idB, WIFI_DIRECT)
+        repeat(2) { exchange() }
         assertEquals(listOf(LinkNegotiator.WifiDirectGroup(idB, listOf(idB))), a.wifiDirectGroups())
         assertEquals(listOf(LinkNegotiator.WifiDirectGroup(idB, listOf(idA))), b.wifiDirectGroups())
         // A password join knows nobody: no group to look for over Wi-Fi.
@@ -295,7 +316,7 @@ class LinkNegotiatorTest {
         assertEquals(listOf(WIFI_DIRECT), a2.common(idB))
     }
 
-    /** Three members, O the owner; [agree] the pairs (by index into the list) on Wi-Fi Direct. */
+    /** Three members, O the owner; [agree] the pairs (by index into the list) connected over Wi-Fi Direct. */
     private inner class Trio(vararg agree: Pair<Int, Int>) {
         val idO = MemberId(ByteArray(32) { 7 })
         val idC = MemberId(ByteArray(32) { 3 })
@@ -310,6 +331,8 @@ class LinkNegotiatorTest {
                 n[x].allow(ids[y], WIFI_DIRECT, yes)
                 n[x].allow(ids[y], BLUETOOTH, true)
             }
+            repeat(3) { round() }
+            agree.forEach { (x, y) -> n[x].select(ids[y], WIFI_DIRECT) }
             repeat(3) { round() }
         }
         /** Every member's link control reaches the other two over Bluetooth. */

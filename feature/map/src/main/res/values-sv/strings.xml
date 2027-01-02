@@ -75,9 +75,10 @@
     <string name="link_exchanging">länk: utbyter erbjudanden… (hörd via %1$s)</string>
     <string name="link_on">%1$s — ansluten</string>
     <string name="link_waiting_for">%1$s — tillåten, väntar på %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s har tillåtit det</string>
+    <string name="link_peer_wants">%1$s — inte tillåten, %2$s har tillåtit</string>
     <string name="link_off">%1$s — av</string>
-    <string name="link_decide">%1$s — tillåta?</string>
+    <string name="link_not_allowed">%1$s — inte tillåten</string>
+    <string name="link_allowed">%1$s — tillåten, tryck för att ansluta</string>
     <string name="link_allow">Tillåt</string>
     <string name="link_decline">Nej</string>
     <string name="link_chip">länk: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Inte ansluten: %2$s måste tillåta %1$s på sin telefon</string>
     <string name="link_state_off">Inte ansluten: du har avböjt alla länkar med %1$s</string>
     <string name="link_state_silent">Inte hörd på %1$s: telefonen sover, radion av eller utom räckvidd</string>
-    <string name="link_state_other">Inte ansluten via %1$s än: ramar kommer fortfarande över %2$s</string>
+    <string name="link_state_other">Byter till %1$s: meddelanden kommer fortfarande över %2$s</string>
     <string name="link_state_relayed">Inte direkt ansluten: hörs bara via andra medlemmar</string>
     <string name="wd_host_me">Wi-Fi Direct: den här telefonen är värd för gruppen, %1$s ansluter</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s är värd för gruppen, den här telefonen ansluter</string>

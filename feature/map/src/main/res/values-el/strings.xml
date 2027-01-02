@@ -75,9 +75,10 @@
     <string name="link_exchanging">σύνδεση: ανταλλαγή προσφορών… (ακούστηκε μέσω %1$s)</string>
     <string name="link_on">%1$s — συνδεδεμένο</string>
     <string name="link_waiting_for">%1$s — επιτρέπεται, αναμονή για %2$s</string>
-    <string name="link_peer_wants">%1$s — το επέτρεψε ο/η %2$s</string>
+    <string name="link_peer_wants">%1$s — δεν επιτρέπεται, από %2$s επιτρέπεται</string>
     <string name="link_off">%1$s — ανενεργό</string>
-    <string name="link_decide">%1$s — να επιτραπεί;</string>
+    <string name="link_not_allowed">%1$s — δεν επιτρέπεται</string>
+    <string name="link_allowed">%1$s — επιτρέπεται, πατήστε για σύνδεση</string>
     <string name="link_allow">Αποδοχή</string>
     <string name="link_decline">Όχι</string>
     <string name="link_chip">σύνδεση: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Χωρίς σύνδεση: ο/η %2$s πρέπει να επιτρέψει το %1$s στο τηλέφωνό του</string>
     <string name="link_state_off">Χωρίς σύνδεση: απορρίψατε κάθε σύνδεση με %1$s</string>
     <string name="link_state_silent">Δεν ακούγεται για %1$s: τηλέφωνο σε αδράνεια, ράδιο κλειστό ή εκτός εμβέλειας</string>
-    <string name="link_state_other">Δεν υπάρχει ακόμη σύνδεση μέσω %1$s: τα πλαίσια έρχονται ακόμη μέσω %2$s</string>
+    <string name="link_state_other">Αλλαγή σε %1$s: τα μηνύματα έρχονται ακόμη μέσω %2$s</string>
     <string name="link_state_relayed">Χωρίς άμεση σύνδεση: ακούγεται μόνο μέσω άλλων μελών</string>
     <string name="wd_host_me">Wi-Fi Direct: αυτό το τηλέφωνο φιλοξενεί την ομάδα, το %1$s συνδέεται</string>
     <string name="wd_host_them">Wi-Fi Direct: το %1$s φιλοξενεί την ομάδα, αυτό το τηλέφωνο συνδέεται</string>

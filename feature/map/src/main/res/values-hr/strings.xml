@@ -75,9 +75,10 @@
     <string name="link_exchanging">veza: razmjena ponuda… (čuje se preko %1$s)</string>
     <string name="link_on">%1$s — povezano</string>
     <string name="link_waiting_for">%1$s — dopušteno, čeka se %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s je to dopustio/la</string>
+    <string name="link_peer_wants">%1$s — nije dopušteno, %2$s dopušta</string>
     <string name="link_off">%1$s — isključeno</string>
-    <string name="link_decide">%1$s — dopustiti?</string>
+    <string name="link_not_allowed">%1$s — nije dopušteno</string>
+    <string name="link_allowed">%1$s — dopušteno, dodirnite za povezivanje</string>
     <string name="link_allow">Dopusti</string>
     <string name="link_decline">Ne</string>
     <string name="link_chip">veza: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Nije povezano: %2$s mora dopustiti %1$s na svom telefonu</string>
     <string name="link_state_off">Nije povezano: odbili ste sve veze s %1$s</string>
     <string name="link_state_silent">Ne čuje se već %1$s: telefon spava, radio isključen ili izvan dometa</string>
-    <string name="link_state_other">Još nije povezano putem %1$s: okviri i dalje stižu putem %2$s</string>
+    <string name="link_state_other">Prelazak na %1$s: poruke još stižu putem %2$s</string>
     <string name="link_state_relayed">Nije izravno povezano: čuje se samo preko drugih članova</string>
     <string name="wd_host_me">Wi-Fi Direct: ovaj telefon je domaćin grupe, %1$s se pridružuje</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s je domaćin grupe, ovaj telefon se pridružuje</string>

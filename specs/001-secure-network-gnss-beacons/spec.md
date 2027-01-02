@@ -76,9 +76,14 @@ frame is encrypted and authenticated with the network's key.
 - FR-3.5a Routing follows each pair's decisions: a member's frames reach a peer only over
   transports that pair agreed on — on point-to-point links (a Wi-Fi Direct socket, a
   Bluetooth connection) per peer; on a broadcast medium (LoRa air) while some pair on it
-  agreed. Every agreed transport of the pair carries them, so the pair keeps reaching each
-  other while any of them does. While the pair has not decided yet (offers unknown, or a
-  common transport undecided) frames go on every radio, so the handshake can get through.
+  agreed. Every transport, of the phone or of a device, is in one of four states per pair: off
+  (not offered by the peer; listed is only what this side has), not allowed (by this user), allowed, connected
+  (agreed by both and selected). At most one is connected per pair, and it alone carries the
+  pair's frames. Link control, the member list and keys take every agreed one, and so does
+  everything while the connected one is quiet (1.5 beacon intervals): the state does not change
+  by that. A pair's Wi-Fi Direct group is up only while Wi-Fi Direct is connected or the
+  connected transport is quiet. Until the pair agreed on something, frames go on every radio this
+  user has not turned down, so the handshake can get through.
   Management frames (discovery, joining) are not limited.
 - FR-3.5b Wi-Fi Direct roles are per pair, for every member this phone can pair with on it
   (agreed, or not decided yet): of the two, the network's owner hosts, else the lower

@@ -1128,7 +1128,10 @@ private fun LinkRow(
                 unavailableLinks(ctx, peer, statuses).forEach { (label, why) ->
                     val fix = statuses.firstOrNull { it.label == label }?.fix
                     androidx.compose.material3.DropdownMenuItem(
-                        text = { Text("$label — $why", style = MaterialTheme.typography.labelSmall, color = Color.Gray) },
+                        text = {
+                            // "Off" is the peer's side; a radio of ours that needs something says what.
+                            val off = if (statuses.any { it.label == label && it.transport != null && it.reason == null }) stringResource(R.string.link_off, label) + ": " else "$label — "
+                            Text(off + why, style = MaterialTheme.typography.labelSmall, color = Color.Gray) },
                         trailingIcon = if (fix != null && onFix != null) {
                             { TextButton(onClick = { open = false; onFix(fix) }) { Text(fixLabel(ctx, fix), style = MaterialTheme.typography.labelSmall) } }
                         } else null,
@@ -1156,7 +1159,7 @@ internal fun linkVerdict(peer: PeerState, nowMs: Long): LinkVerdict? {
     // What the peer allowed first: allowing that one connects at once.
     val open = peer.linkCommon.filter { it !in peer.linkAllowedByMe && it !in peer.linkDeniedByMe }
         .sortedBy { it !in peer.linkAllowedByPeer }
-    val waiting = peer.linkCommon.filter { linkDecision(peer, it) == LinkDecision.WAITING }
+    val waiting = peer.linkCommon.filter { it in peer.linkAllowedByMe && it !in peer.linkAllowedByPeer }
     // Every radio that heard the peer lately, not just the one whose copy came first: the
     // selected link works when its radio is among them, also while another one is faster.
     val heard = peer.linkHeard
@@ -1198,19 +1201,18 @@ fun needsLinkDecision(peers: Collection<PeerState>): Boolean =
 /** No beacon for three intervals (60 s each): the member is called silent. */
 private const val SILENT_AFTER_MS = 3 * 60_000L
 
-/** What one transport both offer means for the pair, as shown next to its control. */
-internal enum class LinkDecision { CONNECTED, WAITING, OFF, PEER_WANTS, UNDECIDED }
+/**
+ * A transport of a pair, the same for the phone's own radios and a device's. Listed is what this
+ * side has; off = the peer does not offer it ([unavailableLinks]) -> not allowed by this user ->
+ * allowed -> connected: agreed on both phones and the one in use. At most one is connected.
+ */
+internal enum class LinkState { OFF, NOT_ALLOWED, ALLOWED, CONNECTED }
 
-internal fun linkDecision(peer: PeerState, t: com.icegood.findmeinwood.core.model.TransportId): LinkDecision {
-    val mine = t in peer.linkAllowedByMe
-    val theirs = t in peer.linkAllowedByPeer
-    return when {
-        mine && theirs -> LinkDecision.CONNECTED
-        mine -> LinkDecision.WAITING
-        theirs -> LinkDecision.PEER_WANTS
-        t in peer.linkDeniedByMe -> LinkDecision.OFF
-        else -> LinkDecision.UNDECIDED
-    }
+internal fun linkStateOf(peer: PeerState, t: com.icegood.findmeinwood.core.model.TransportId): LinkState = when {
+    t == peer.link -> LinkState.CONNECTED
+    t !in peer.linkCommon -> LinkState.OFF
+    t in peer.linkAllowedByMe -> LinkState.ALLOWED
+    else -> LinkState.NOT_ALLOWED
 }
 
 /**
@@ -1228,19 +1230,21 @@ private fun TransportDecision(
 ) {
     val ctx = LocalContext.current
     val label = (if (selected) "✓ " else "") + viaLabel(ctx, t)
-    val decision = linkDecision(peer, t)
+    val state = linkStateOf(peer, t)
+    val theirs = t in peer.linkAllowedByPeer
     val decided = t in peer.linkAllowedByMe || t in peer.linkDeniedByMe
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
-            when (decision) {
-                LinkDecision.CONNECTED -> stringResource(R.string.link_on, label)
-                LinkDecision.WAITING -> stringResource(R.string.link_waiting_for, label, them)
-                LinkDecision.PEER_WANTS -> stringResource(R.string.link_peer_wants, label, them)
-                LinkDecision.OFF -> stringResource(R.string.link_off, label)
-                LinkDecision.UNDECIDED -> stringResource(R.string.link_decide, label)
+            when (state) {
+                LinkState.CONNECTED -> stringResource(R.string.link_on, label)
+                LinkState.ALLOWED ->
+                    if (theirs) stringResource(R.string.link_allowed, label) else stringResource(R.string.link_waiting_for, label, them)
+                LinkState.NOT_ALLOWED ->
+                    if (theirs) stringResource(R.string.link_peer_wants, label, them) else stringResource(R.string.link_not_allowed, label)
+                LinkState.OFF -> stringResource(R.string.link_off, label)
             },
             style = MaterialTheme.typography.labelSmall,
-            color = if (decision == LinkDecision.CONNECTED) Color.Unspecified else Color.Gray,
+            color = if (state == LinkState.CONNECTED) Color.Unspecified else Color.Gray,
             modifier = Modifier.weight(1f),
         )
         if (decided) {
@@ -1278,8 +1282,9 @@ internal fun deviceChoices(
 }
 
 /**
- * The supported links this member cannot be reached on, with why: off or not set up on
- * this phone, or not offered by them. Notes such as satellite (carried by SMS) come last.
+ * The links this side has that do not reach this member, with why: not offered by them, or
+ * switched off / not set up on this phone, which the user can fix. What this side does not have
+ * (no device with such a radio) is not listed. Notes such as satellite (carried by SMS) come last.
  */
 internal fun unavailableLinks(
     ctx: Context,
@@ -1291,6 +1296,7 @@ internal fun unavailableLinks(
     val offersKnown = peer.link != null || peer.linkCommon.isNotEmpty()
     val links = statuses.filter { it.transport != null }.mapNotNull { s ->
         when {
+            s.reason != null && s.fix == null -> null
             s.reason != null -> s.label to s.reason!!
             s.transport in usable || !offersKnown -> null
             else -> s.label to ctx.getString(R.string.not_offered_by, peer.nickname ?: ctx.getString(R.string.them))

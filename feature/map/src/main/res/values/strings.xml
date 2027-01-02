@@ -75,9 +75,10 @@
     <string name="link_exchanging">link: exchanging offers… (heard %1$s)</string>
     <string name="link_on">%1$s — connected</string>
     <string name="link_waiting_for">%1$s — allowed, waiting for %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s allowed it</string>
+    <string name="link_peer_wants">%1$s — not allowed, %2$s has allowed it</string>
     <string name="link_off">%1$s — off</string>
-    <string name="link_decide">%1$s — allow?</string>
+    <string name="link_not_allowed">%1$s — not allowed</string>
+    <string name="link_allowed">%1$s — allowed, tap to connect</string>
     <string name="link_allow">Allow</string>
     <string name="link_decline">No</string>
     <string name="link_chip">link: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Not connected: %2$s has to allow %1$s on their phone</string>
     <string name="link_state_off">Not connected: you turned down every link with %1$s</string>
     <string name="link_state_silent">Not heard for %1$s: phone asleep, radio off or out of range</string>
-    <string name="link_state_other">Not connected via %1$s yet: frames still come over %2$s</string>
+    <string name="link_state_other">Switching to %1$s: messages still come over %2$s</string>
     <string name="link_state_relayed">Not connected directly: heard only through other members</string>
     <string name="wd_host_me">Wi-Fi Direct: this phone hosts the group, %1$s joins it</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s hosts the group, this phone joins it</string>

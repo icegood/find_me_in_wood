@@ -75,9 +75,10 @@
     <string name="link_exchanging">collegamento: scambio offerte… (sentito via %1$s)</string>
     <string name="link_on">%1$s — connesso</string>
     <string name="link_waiting_for">%1$s — consentito, in attesa di %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s l\'ha consentito</string>
+    <string name="link_peer_wants">%1$s — non consentito, %2$s lo ha consentito</string>
     <string name="link_off">%1$s — disattivato</string>
-    <string name="link_decide">%1$s — consentire?</string>
+    <string name="link_not_allowed">%1$s — non consentito</string>
+    <string name="link_allowed">%1$s — consentito, tocca per connettere</string>
     <string name="link_allow">Consenti</string>
     <string name="link_decline">No</string>
     <string name="link_chip">collegamento: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Non connesso: %2$s deve consentire %1$s sul suo telefono</string>
     <string name="link_state_off">Non connesso: hai rifiutato ogni collegamento con %1$s</string>
     <string name="link_state_silent">Non sentito da %1$s: telefono in standby, radio spenta o fuori portata</string>
-    <string name="link_state_other">Non ancora connesso via %1$s: i frame arrivano ancora via %2$s</string>
+    <string name="link_state_other">Passaggio a %1$s: i messaggi arrivano ancora via %2$s</string>
     <string name="link_state_relayed">Nessuna connessione diretta: sentito solo tramite altri membri</string>
     <string name="wd_host_me">Wi-Fi Direct: questo telefono ospita il gruppo, %1$s si unisce</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s ospita il gruppo, questo telefono si unisce</string>

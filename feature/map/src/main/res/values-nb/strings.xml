@@ -75,9 +75,10 @@
     <string name="link_exchanging">kobling: utveksler tilbud… (hørt via %1$s)</string>
     <string name="link_on">%1$s — tilkoblet</string>
     <string name="link_waiting_for">%1$s — tillatt, venter på %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s har tillatt det</string>
+    <string name="link_peer_wants">%1$s — ikke tillatt, %2$s har tillatt det</string>
     <string name="link_off">%1$s — av</string>
-    <string name="link_decide">%1$s — tillat?</string>
+    <string name="link_not_allowed">%1$s — ikke tillatt</string>
+    <string name="link_allowed">%1$s — tillatt, trykk for å koble til</string>
     <string name="link_allow">Tillat</string>
     <string name="link_decline">Nei</string>
     <string name="link_chip">kobling: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Ikke tilkoblet: %2$s må tillate %1$s på sin telefon</string>
     <string name="link_state_off">Ikke tilkoblet: du avviste alle forbindelser med %1$s</string>
     <string name="link_state_silent">Ikke hørt på %1$s: telefonen sover, radioen er av eller utenfor rekkevidde</string>
-    <string name="link_state_other">Ikke koblet via %1$s ennå: rammer kommer fortsatt over %2$s</string>
+    <string name="link_state_other">Bytter til %1$s: meldinger kommer fortsatt over %2$s</string>
     <string name="link_state_relayed">Ikke direkte koblet: høres bare gjennom andre medlemmer</string>
     <string name="wd_host_me">Wi-Fi Direct: denne telefonen er vert for gruppen, %1$s blir med</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s er vert for gruppen, denne telefonen blir med</string>

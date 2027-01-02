@@ -75,9 +75,10 @@
     <string name="link_exchanging">savienojums: notiek piedāvājumu apmaiņa… (dzirdēts caur %1$s)</string>
     <string name="link_on">%1$s — savienots</string>
     <string name="link_waiting_for">%1$s — atļauts, gaida: %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s to atļāva</string>
+    <string name="link_peer_wants">%1$s — nav atļauts, %2$s atļauj</string>
     <string name="link_off">%1$s — izslēgts</string>
-    <string name="link_decide">%1$s — atļaut?</string>
+    <string name="link_not_allowed">%1$s — nav atļauts</string>
+    <string name="link_allowed">%1$s — atļauts, pieskarieties, lai savienotu</string>
     <string name="link_allow">Atļaut</string>
     <string name="link_decline">Nē</string>
     <string name="link_chip">savienojums: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Nav savienots: %2$s jāatļauj %1$s savā tālrunī</string>
     <string name="link_state_off">Nav savienots: jūs noraidījāt visus savienojumus ar %1$s</string>
     <string name="link_state_silent">Nav dzirdēts %1$s: tālrunis guļ, radio izslēgts vai ārpus zonas</string>
-    <string name="link_state_other">Vēl nav savienots caur %1$s: kadri joprojām nāk caur %2$s</string>
+    <string name="link_state_other">Pāreja uz %1$s: ziņas vēl nāk caur %2$s</string>
     <string name="link_state_relayed">Nav tiešā savienojuma: dzirdams tikai caur citiem dalībniekiem</string>
     <string name="wd_host_me">Wi-Fi Direct: šis tālrunis vada grupu, %1$s pievienojas</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s vada grupu, šis tālrunis pievienojas</string>

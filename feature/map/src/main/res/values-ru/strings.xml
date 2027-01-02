@@ -75,9 +75,10 @@
     <string name="link_exchanging">связь: обмен предложениями… (слышно через %1$s)</string>
     <string name="link_on">%1$s — подключено</string>
     <string name="link_waiting_for">%1$s — разрешено, ждём: %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s разрешил(а)</string>
+    <string name="link_peer_wants">%1$s — не разрешено, %2$s разрешает</string>
     <string name="link_off">%1$s — выключено</string>
-    <string name="link_decide">%1$s — разрешить?</string>
+    <string name="link_not_allowed">%1$s — не разрешено</string>
+    <string name="link_allowed">%1$s — разрешено, нажмите, чтобы подключить</string>
     <string name="link_allow">Разрешить</string>
     <string name="link_decline">Нет</string>
     <string name="link_chip">связь: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Нет связи: %2$s должен разрешить %1$s на своём телефоне</string>
     <string name="link_state_off">Нет связи: вы отклонили все связи с %1$s</string>
     <string name="link_state_silent">Не слышно уже %1$s: телефон спит, радио выключено или вне зоны</string>
-    <string name="link_state_other">Через %1$s ещё не подключено: кадры пока идут через %2$s</string>
+    <string name="link_state_other">Переход на %1$s: сообщения пока идут через %2$s</string>
     <string name="link_state_relayed">Нет прямой связи: слышно только через других участников</string>
     <string name="wd_host_me">Wi-Fi Direct: этот телефон создаёт группу, %1$s подключается</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s создаёт группу, этот телефон подключается</string>

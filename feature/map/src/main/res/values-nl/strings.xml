@@ -75,9 +75,10 @@
     <string name="link_exchanging">verbinding: aanbiedingen uitwisselen… (gehoord via %1$s)</string>
     <string name="link_on">%1$s — verbonden</string>
     <string name="link_waiting_for">%1$s — toegestaan, wacht op %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s heeft het toegestaan</string>
+    <string name="link_peer_wants">%1$s — niet toegestaan, %2$s staat het toe</string>
     <string name="link_off">%1$s — uit</string>
-    <string name="link_decide">%1$s — toestaan?</string>
+    <string name="link_not_allowed">%1$s — niet toegestaan</string>
+    <string name="link_allowed">%1$s — toegestaan, tik om te verbinden</string>
     <string name="link_allow">Toestaan</string>
     <string name="link_decline">Nee</string>
     <string name="link_chip">verbinding: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Niet verbonden: %2$s moet %1$s op de eigen telefoon toestaan</string>
     <string name="link_state_off">Niet verbonden: je hebt elke verbinding met %1$s geweigerd</string>
     <string name="link_state_silent">Al %1$s niet gehoord: telefoon slaapt, radio uit of buiten bereik</string>
-    <string name="link_state_other">Nog niet verbonden via %1$s: frames komen nog via %2$s</string>
+    <string name="link_state_other">Overschakelen naar %1$s: berichten komen nog via %2$s</string>
     <string name="link_state_relayed">Niet direct verbonden: alleen gehoord via andere leden</string>
     <string name="wd_host_me">Wi-Fi Direct: deze telefoon host de groep, %1$s doet mee</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s host de groep, deze telefoon doet mee</string>

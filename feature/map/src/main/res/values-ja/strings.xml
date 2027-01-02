@@ -75,9 +75,10 @@
     <string name="link_exchanging">リンク: 候補を交換中…（%1$s で受信）</string>
     <string name="link_on">%1$s — 接続済み</string>
     <string name="link_waiting_for">%1$s — 許可済み、%2$s を待機中</string>
-    <string name="link_peer_wants">%1$s — %2$s が許可しました</string>
+    <string name="link_peer_wants">%1$s — 未許可、%2$s は許可済み</string>
     <string name="link_off">%1$s — オフ</string>
-    <string name="link_decide">%1$s — 許可しますか？</string>
+    <string name="link_not_allowed">%1$s — 未許可</string>
+    <string name="link_allowed">%1$s — 許可済み、タップして接続</string>
     <string name="link_allow">許可</string>
     <string name="link_decline">いいえ</string>
     <string name="link_chip">リンク: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">未接続: %2$s が自分の電話で %1$s を許可する必要があります</string>
     <string name="link_state_off">未接続: %1$s とのリンクをすべて拒否しました</string>
     <string name="link_state_silent">%1$s 応答なし: 電話がスリープ中、無線がオフ、または圏外です</string>
-    <string name="link_state_other">%1$s ではまだ接続されていません: フレームは今も %2$s 経由で届いています</string>
+    <string name="link_state_other">%1$s に切り替え中: メッセージはまだ %2$s 経由です</string>
     <string name="link_state_relayed">直接接続なし: 他のメンバー経由でのみ受信</string>
     <string name="wd_host_me">Wi-Fi Direct: この端末がグループをホストし、%1$s が参加します</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s がグループをホストし、この端末が参加します</string>

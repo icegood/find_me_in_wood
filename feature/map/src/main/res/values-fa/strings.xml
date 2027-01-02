@@ -75,9 +75,10 @@
     <string name="link_exchanging">پیوند: تبادل پیشنهادها… (شنیده‌شده از طریق %1$s)</string>
     <string name="link_on">%1$s — متصل</string>
     <string name="link_waiting_for">%1$s — مجاز، در انتظار %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s آن را مجاز کرد</string>
+    <string name="link_peer_wants">%1$s — مجاز نیست، %2$s اجازه داده است</string>
     <string name="link_off">%1$s — خاموش</string>
-    <string name="link_decide">%1$s — مجاز شود؟</string>
+    <string name="link_not_allowed">%1$s — مجاز نیست</string>
+    <string name="link_allowed">%1$s — مجاز، برای اتصال ضربه بزنید</string>
     <string name="link_allow">اجازه</string>
     <string name="link_decline">نه</string>
     <string name="link_chip">پیوند: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">متصل نیست: %2$s باید %1$s را در گوشی خود مجاز کند</string>
     <string name="link_state_off">متصل نیست: همه پیوندها با %1$s را رد کرده‌اید</string>
     <string name="link_state_silent">%1$s است که شنیده نشده: گوشی در خواب، رادیو خاموش یا خارج از برد</string>
-    <string name="link_state_other">هنوز از طریق %1$s وصل نیست: فریم‌ها هنوز از %2$s می‌آیند</string>
+    <string name="link_state_other">در حال تغییر به %1$s: پیام‌ها هنوز از %2$s می‌آیند</string>
     <string name="link_state_relayed">اتصال مستقیم نیست: فقط از طریق اعضای دیگر شنیده می‌شود</string>
     <string name="wd_host_me">Wi-Fi Direct: این گوشی میزبان گروه است و %1$s به آن می‌پیوندد</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s میزبان گروه است و این گوشی به آن می‌پیوندد</string>

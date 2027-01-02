@@ -331,9 +331,9 @@ class SessionManager(
 
     private fun live() = transports.filter { it.id !in muted }
 
-    /** Radios member frames go out on: the live ones agreed with peers (all before any). */
-    private fun routed(): List<Transport> {
-        val agreed = links?.radios() ?: return live()
+    /** Radios member frames go out on: the live ones of the peers' links, see [LinkNegotiator.radios]. */
+    private fun routed(control: Boolean = false): List<Transport> {
+        val agreed = links?.radios(control) ?: return live()
         return live().filter { it.id !in LinkNegotiator.RUNGS || it.id in agreed }
     }
 
@@ -509,7 +509,7 @@ class SessionManager(
         val wire = FrameCodec.encode(
             EncryptedFrame(profile.networkId, profile.myMemberId, s, INITIAL_TTL, sentAt, ct),
         )
-        routed().forEach { it.send(wire) }
+        routed(control = payload.link != null).forEach { it.send(wire) }
         bump { it.copy(sent = it.sent + 1) }
         onFrameSent?.invoke(wire)
     }
@@ -539,7 +539,8 @@ class SessionManager(
             profile.networkId, profile.myMemberId, s, INITIAL_TTL, sentAt, ct,
         )
         val wire = FrameCodec.encode(frame)
-        routed().filter { only == null || it.id in only }.forEach { it.send(wire) }
+        // Limited to some radios: the member list and keys, which may not miss those.
+        routed(control = only != null).filter { only == null || it.id in only }.forEach { it.send(wire) }
         bump { it.copy(sent = it.sent + 1) }
         if (beacon) onFrameSent?.invoke(wire)
     }
@@ -804,7 +805,7 @@ class SessionManager(
         if (relayEnabled && f.ttl > 1u) {
             val relayed = f.copy(ttl = (f.ttl - 1u).toUByte())
             val wire = FrameCodec.encode(relayed)
-            routed().filter { only == null || it.id in only }.forEach { t ->
+            routed(control = only != null).filter { only == null || it.id in only }.forEach { t ->
                 if (t.id != source) { if (t.relaysFrom(source)) t.send(wire) } else if (link != null) t.relay(wire, except = link)
             }
             bump { it.copy(relayed = it.relayed + 1) }

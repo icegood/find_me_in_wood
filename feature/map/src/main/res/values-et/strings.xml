@@ -75,9 +75,10 @@
     <string name="link_exchanging">ühendus: pakkumiste vahetus… (kuulda: %1$s)</string>
     <string name="link_on">%1$s — ühendatud</string>
     <string name="link_waiting_for">%1$s — lubatud, ootab: %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s lubas selle</string>
+    <string name="link_peer_wants">%1$s — pole lubatud, %2$s lubas</string>
     <string name="link_off">%1$s — väljas</string>
-    <string name="link_decide">%1$s — lubada?</string>
+    <string name="link_not_allowed">%1$s — pole lubatud</string>
+    <string name="link_allowed">%1$s — lubatud, ühendamiseks puudutage</string>
     <string name="link_allow">Luba</string>
     <string name="link_decline">Ei</string>
     <string name="link_chip">ühendus: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Ühendus puudub: %2$s peab oma telefonis lubama %1$s</string>
     <string name="link_state_off">Ühendus puudub: keeldusite kõigist ühendustest: %1$s</string>
     <string name="link_state_silent">Pole kuulda olnud %1$s: telefon magab, raadio väljas või levist väljas</string>
-    <string name="link_state_other">Veel pole ühendust üle %1$s: kaadrid tulevad endiselt üle %2$s</string>
+    <string name="link_state_other">Üleminek: %1$s; sõnumid tulevad veel üle %2$s</string>
     <string name="link_state_relayed">Otseühendust pole: kuuldav ainult teiste liikmete kaudu</string>
     <string name="wd_host_me">Wi-Fi Direct: see telefon on grupi host, %1$s liitub</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s on grupi host, see telefon liitub</string>

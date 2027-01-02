@@ -75,9 +75,10 @@
     <string name="link_exchanging">tautan: bertukar tawaran… (terdengar lewat %1$s)</string>
     <string name="link_on">%1$s — terhubung</string>
     <string name="link_waiting_for">%1$s — diizinkan, menunggu %2$s</string>
-    <string name="link_peer_wants">%1$s — %2$s mengizinkannya</string>
+    <string name="link_peer_wants">%1$s — tidak diizinkan, %2$s sudah mengizinkan</string>
     <string name="link_off">%1$s — mati</string>
-    <string name="link_decide">%1$s — izinkan?</string>
+    <string name="link_not_allowed">%1$s — tidak diizinkan</string>
+    <string name="link_allowed">%1$s — diizinkan, ketuk untuk menghubungkan</string>
     <string name="link_allow">Izinkan</string>
     <string name="link_decline">Tidak</string>
     <string name="link_chip">tautan: %1$s ▾</string>
@@ -110,7 +111,7 @@
     <string name="link_state_wait">Tidak terhubung: %2$s harus mengizinkan %1$s di ponselnya</string>
     <string name="link_state_off">Tidak terhubung: Anda menolak semua tautan dengan %1$s</string>
     <string name="link_state_silent">Tidak terdengar selama %1$s: ponsel tidur, radio mati, atau di luar jangkauan</string>
-    <string name="link_state_other">Belum terhubung lewat %1$s: frame masih datang lewat %2$s</string>
+    <string name="link_state_other">Beralih ke %1$s: pesan masih datang lewat %2$s</string>
     <string name="link_state_relayed">Tidak terhubung langsung: hanya terdengar lewat anggota lain</string>
     <string name="wd_host_me">Wi-Fi Direct: ponsel ini menjadi host grup, %1$s bergabung</string>
     <string name="wd_host_them">Wi-Fi Direct: %1$s menjadi host grup, ponsel ini bergabung</string>
