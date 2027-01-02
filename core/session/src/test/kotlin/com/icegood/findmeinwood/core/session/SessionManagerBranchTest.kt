@@ -263,9 +263,14 @@ class SessionManagerBranchTest {
             // Our user confirms; our beacon then carries our offers and the ack, signed.
             m.confirmLinks(other)
             m.sendBeaconSigned(BeaconPayload())
-            val ours = FrameCodec.decode(t.sentHistory.last()).let {
-                PayloadCodec.decode(AesGcmAead.open(profile.trafficKey, it.ciphertext, FrameCodec.aad(it.networkId, it.senderId, it.seq, it.sentAtMs)))
-            }.link!!
+            // Not simply the last frame: an answer sent in the background meanwhile may come after it.
+            fun withAck() = t.sentHistory.map { wire ->
+                FrameCodec.decode(wire).let {
+                    PayloadCodec.decode(AesGcmAead.open(profile.trafficKey, it.ciphertext, FrameCodec.aad(it.networkId, it.senderId, it.seq, it.sentAtMs)))
+                }.link
+            }.lastOrNull { it?.acks?.isNotEmpty() == true }
+            eventually { withAck() != null }
+            val ours = withAck()!!
             assertEquals("+1", ours.offers.last().addr)
             assertEquals(links.hash(other, theirOffers), ours.acks.single().h)
 
