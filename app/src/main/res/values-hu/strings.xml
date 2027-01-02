@@ -196,6 +196,16 @@
     <string name="node_signal_past">utolsó %1$d perc: átlag %2$s, leggyengébb %3$s dBm</string>
     <string name="node_traffic">Üzenetek %1$d perc alatt: %2$d erről a telefonról, %3$d erre</string>
     <string name="node_page_time">Oldalankénti idő a csomópont kijelzőjén</string>
+    <string name="logs">Naplók</string>
+    <string name="log_links">Kapcsolatok</string>
+    <string name="log_app">Alkalmazás</string>
+    <string name="log_everyone">Mindenki</string>
+    <string name="log_general">Tag nélküli sorok is</string>
+    <string name="log_filter">Csak az ezt tartalmazó sorok</string>
+    <string name="log_empty">Még nincsenek sorok</string>
+    <string name="log_file">Naplófájl: %1$s</string>
+    <string name="unit_min">perc</string>
+    <string name="unit_s">mp</string>
     <string name="p2p_host_hint">ez a telefon vezeti a csoportot (szerver, 192.168.49.1)</string>
     <string name="p2p_auto_hint">a szerepet a rendszer egyezteti</string>
     <string name="wd_band_24_hint">2,4 GHz: legnagyobb hatótáv (alapértelmezett)</string>

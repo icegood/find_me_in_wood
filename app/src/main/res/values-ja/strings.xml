@@ -196,6 +196,16 @@
     <string name="node_signal_past">直近 %1$d 分: 平均 %2$s、最低 %3$s dBm</string>
     <string name="node_traffic">%1$d 分間のメッセージ: この端末から %2$d、この端末へ %3$d</string>
     <string name="node_page_time">ノード画面の1ページの表示時間</string>
+    <string name="logs">ログ</string>
+    <string name="log_links">リンク</string>
+    <string name="log_app">アプリ</string>
+    <string name="log_everyone">全員</string>
+    <string name="log_general">メンバーに関係しない行も表示</string>
+    <string name="log_filter">次を含む行のみ</string>
+    <string name="log_empty">まだ行がありません</string>
+    <string name="log_file">ログファイル: %1$s</string>
+    <string name="unit_min">分</string>
+    <string name="unit_s">秒</string>
     <string name="p2p_host_hint">この電話がグループのホストです（サーバー、192.168.49.1）</string>
     <string name="p2p_auto_hint">役割はシステムが決定</string>
     <string name="wd_band_24_hint">2.4 GHz：最も遠くまで届く（既定）</string>

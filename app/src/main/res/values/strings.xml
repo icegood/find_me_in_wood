@@ -196,6 +196,16 @@
     <string name="node_signal_past">last %1$d min: average %2$s, lowest %3$s dBm</string>
     <string name="node_traffic">Messages in %1$d min: %2$d from this phone, %3$d to it</string>
     <string name="node_page_time">Time per page on the node’s display</string>
+    <string name="logs">Logs</string>
+    <string name="log_links">Links</string>
+    <string name="log_app">App</string>
+    <string name="log_everyone">Everyone</string>
+    <string name="log_general">Also lines about no member</string>
+    <string name="log_filter">Show only lines with</string>
+    <string name="log_empty">No lines yet</string>
+    <string name="log_file">Log file: %1$s</string>
+    <string name="unit_min">min</string>
+    <string name="unit_s">s</string>
     <string name="p2p_host_hint">this phone hosts the group (server, 192.168.49.1)</string>
     <string name="p2p_auto_hint">role negotiated by the system</string>
     <string name="wd_band_24_hint">2.4 GHz: reaches furthest (default)</string>

@@ -938,12 +938,11 @@ class MainActivity : ComponentActivity() {
                             color = MaterialTheme.colorScheme.tertiary,
                         )
                         if (BuildConfig.DEBUG) {
-                            Text(
-                                "debug link log: " + (SessionService.linkLogFile ?: "starts with the session"), // debug builds only
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                            SessionService.linkLogFile?.let {
+                                Text(stringResource(R.string.log_file, it), style = MaterialTheme.typography.bodySmall)
+                            }
                             var showLogs by remember { mutableStateOf(false) }
-                            TextButton(onClick = { showLogs = true }) { Text("Show logs") }
+                            TextButton(onClick = { showLogs = true }) { Text(stringResource(R.string.logs)) }
                             if (showLogs) LogDialog { showLogs = false }
                         }
                     }
@@ -1049,7 +1048,12 @@ class MainActivity : ComponentActivity() {
             "page_time" -> stringResource(R.string.node_page_time)
             else -> s.key // a newer node's setting this app has no text for
         }
-        Text("$name: ${Math.round(value)} ${s.unit}", style = MaterialTheme.typography.bodyMedium)
+        val unit = when (s.unit) {
+            "min" -> stringResource(R.string.unit_min)
+            "s" -> stringResource(R.string.unit_s)
+            else -> s.unit // dBm is the same everywhere
+        }
+        Text("$name: ${Math.round(value)} $unit", style = MaterialTheme.typography.bodyMedium)
         Slider(
             value = value,
             onValueChange = { value = it },

@@ -37,6 +37,14 @@ jobs:
               -validity 10000
           fi
 
+      # Robolectric downloads Android itself while the tests run; a failed download breaks the build.
+      - name: Keep Robolectric's Android files
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
+          restore-keys: robolectric-
+
       - name: Build & test
         run: ./gradlew build --stacktrace
 

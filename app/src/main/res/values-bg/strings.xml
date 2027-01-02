@@ -196,6 +196,16 @@
     <string name="node_signal_past">последните %1$d мин: средно %2$s, най-слабо %3$s dBm</string>
     <string name="node_traffic">Съобщения за %1$d мин: %2$d от този телефон, %3$d към него</string>
     <string name="node_page_time">Време за страница на екрана на възела</string>
+    <string name="logs">Дневници</string>
+    <string name="log_links">Връзки</string>
+    <string name="log_app">Приложение</string>
+    <string name="log_everyone">Всички</string>
+    <string name="log_general">И редове без участник</string>
+    <string name="log_filter">Само редове с</string>
+    <string name="log_empty">Още няма редове</string>
+    <string name="log_file">Файл на дневника: %1$s</string>
+    <string name="unit_min">мин</string>
+    <string name="unit_s">с</string>
     <string name="p2p_host_hint">този телефон е домакин на групата (сървър, 192.168.49.1)</string>
     <string name="p2p_auto_hint">ролята се договаря от системата</string>
     <string name="wd_band_24_hint">2,4 GHz: най-голям обхват (по подразбиране)</string>

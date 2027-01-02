@@ -196,6 +196,16 @@
     <string name="node_signal_past">최근 %1$d분: 평균 %2$s, 최저 %3$s dBm</string>
     <string name="node_traffic">%1$d분간 메시지: 이 휴대전화에서 %2$d, 이 휴대전화로 %3$d</string>
     <string name="node_page_time">노드 화면의 페이지당 표시 시간</string>
+    <string name="logs">로그</string>
+    <string name="log_links">연결</string>
+    <string name="log_app">앱</string>
+    <string name="log_everyone">모두</string>
+    <string name="log_general">구성원과 무관한 줄도 표시</string>
+    <string name="log_filter">다음이 포함된 줄만</string>
+    <string name="log_empty">아직 줄이 없습니다</string>
+    <string name="log_file">로그 파일: %1$s</string>
+    <string name="unit_min">분</string>
+    <string name="unit_s">초</string>
     <string name="p2p_host_hint">이 휴대전화가 그룹을 호스팅합니다(서버, 192.168.49.1)</string>
     <string name="p2p_auto_hint">역할은 시스템이 결정</string>
     <string name="wd_band_24_hint">2.4GHz: 가장 멀리 도달 (기본값)</string>

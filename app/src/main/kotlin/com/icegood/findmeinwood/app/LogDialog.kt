@@ -41,7 +41,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** The logs on screen, live, newest on top. Debug builds only, so its few words are not translated. */
+/** The logs on screen, live, newest on top. Debug builds only. The lines themselves stay English: they are searched and compared. */
 @Composable
 internal fun LogDialog(onDismiss: () -> Unit) {
     var kind by remember { mutableStateOf(LogBook.Kind.NODE) }
@@ -68,7 +68,7 @@ internal fun LogDialog(onDismiss: () -> Unit) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Logs", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.logs), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
                 }
                 val kinds = LogBook.Kind.entries
@@ -81,9 +81,9 @@ internal fun LogDialog(onDismiss: () -> Unit) {
                         ) {
                             Text(
                                 when (k) {
-                                    LogBook.Kind.NODE -> "LoRa node"
-                                    LogBook.Kind.LINKS -> "Links"
-                                    LogBook.Kind.APP -> "App"
+                                    LogBook.Kind.NODE -> stringResource(R.string.lora_node)
+                                    LogBook.Kind.LINKS -> stringResource(R.string.log_links)
+                                    LogBook.Kind.APP -> stringResource(R.string.log_app)
                                 },
                                 maxLines = 1,
                             )
@@ -94,20 +94,20 @@ internal fun LogDialog(onDismiss: () -> Unit) {
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilterChip(member == null, { member = null }, { Text("Everyone") })
+                    FilterChip(member == null, { member = null }, { Text(stringResource(R.string.log_everyone)) })
                     // The chosen one stays listed even if the session stops meanwhile.
                     (names.keys + setOfNotNull(member)).sortedBy { names[it] ?: it }.forEach { id ->
                         FilterChip(member == id, { member = id }, { Text(listOfNotNull(names[id], id.take(4)).joinToString(" · ")) })
                     }
                 }
                 if (member != null && kind != LogBook.Kind.NODE) {
-                    FilterChip(general, { general = !general }, { Text("Also lines about no member") })
+                    FilterChip(general, { general = !general }, { Text(stringResource(R.string.log_general)) })
                 }
                 OutlinedTextField(
                     filter, { filter = it }, Modifier.fillMaxWidth(),
-                    label = { Text("Show only lines with") }, singleLine = true,
+                    label = { Text(stringResource(R.string.log_filter)) }, singleLine = true,
                 )
-                if (lines.isEmpty()) Text("No lines yet", style = MaterialTheme.typography.bodyMedium)
+                if (lines.isEmpty()) Text(stringResource(R.string.log_empty), style = MaterialTheme.typography.bodyMedium)
                 SelectionContainer(Modifier.weight(1f)) {
                     LazyColumn(Modifier.fillMaxSize(), list, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(lines, key = { it.id }) {

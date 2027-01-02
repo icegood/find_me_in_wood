@@ -196,6 +196,16 @@
     <string name="node_signal_past">最近 %1$d 分鐘：平均 %2$s，最低 %3$s dBm</string>
     <string name="node_traffic">%1$d 分鐘內的訊息：本機送出 %2$d，本機收到 %3$d</string>
     <string name="node_page_time">節點螢幕每頁顯示時間</string>
+    <string name="logs">記錄</string>
+    <string name="log_links">連線</string>
+    <string name="log_app">應用程式</string>
+    <string name="log_everyone">所有人</string>
+    <string name="log_general">也顯示與成員無關的行</string>
+    <string name="log_filter">只顯示包含以下內容的行</string>
+    <string name="log_empty">尚無內容</string>
+    <string name="log_file">記錄檔：%1$s</string>
+    <string name="unit_min">分鐘</string>
+    <string name="unit_s">秒</string>
     <string name="p2p_host_hint">這支手機擔任群組主機（伺服器，192.168.49.1）</string>
     <string name="p2p_auto_hint">由系統協調角色</string>
     <string name="wd_band_24_hint">2.4 GHz：涵蓋距離最遠（預設）</string>

@@ -196,6 +196,16 @@
     <string name="node_signal_past">ultimele %1$d min: medie %2$s, minim %3$s dBm</string>
     <string name="node_traffic">Mesaje în %1$d min: %2$d de la acest telefon, %3$d către el</string>
     <string name="node_page_time">Timp pe pagină pe ecranul nodului</string>
+    <string name="logs">Jurnale</string>
+    <string name="log_links">Legături</string>
+    <string name="log_app">Aplicație</string>
+    <string name="log_everyone">Toți</string>
+    <string name="log_general">Și rândurile fără membru</string>
+    <string name="log_filter">Doar rândurile cu</string>
+    <string name="log_empty">Încă niciun rând</string>
+    <string name="log_file">Fișier jurnal: %1$s</string>
+    <string name="unit_min">min</string>
+    <string name="unit_s">s</string>
     <string name="p2p_host_hint">acest telefon găzduiește grupul (server, 192.168.49.1)</string>
     <string name="p2p_auto_hint">rol negociat de sistem</string>
     <string name="wd_band_24_hint">2,4 GHz: cea mai mare rază (implicit)</string>

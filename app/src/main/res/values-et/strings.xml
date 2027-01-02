@@ -196,6 +196,16 @@
     <string name="node_signal_past">viimased %1$d min: keskmine %2$s, nõrgim %3$s dBm</string>
     <string name="node_traffic">Sõnumeid %1$d min jooksul: %2$d sellest telefonist, %3$d siia</string>
     <string name="node_page_time">Lehe kuvamise aeg sõlme ekraanil</string>
+    <string name="logs">Logid</string>
+    <string name="log_links">Ühendused</string>
+    <string name="log_app">Rakendus</string>
+    <string name="log_everyone">Kõik</string>
+    <string name="log_general">Ka read ilma liikmeta</string>
+    <string name="log_filter">Ainult read, milles on</string>
+    <string name="log_empty">Ridu veel pole</string>
+    <string name="log_file">Logifail: %1$s</string>
+    <string name="unit_min">min</string>
+    <string name="unit_s">s</string>
     <string name="p2p_host_hint">see telefon majutab gruppi (server, 192.168.49.1)</string>
     <string name="p2p_auto_hint">rolli lepib kokku süsteem</string>
     <string name="wd_band_24_hint">2,4 GHz: suurim leviala (vaikimisi)</string>

@@ -196,6 +196,16 @@
     <string name="node_signal_past">最近 %1$d 分钟：平均 %2$s，最低 %3$s dBm</string>
     <string name="node_traffic">%1$d 分钟内的消息：本机发出 %2$d，本机收到 %3$d</string>
     <string name="node_page_time">节点屏幕每页显示时间</string>
+    <string name="logs">日志</string>
+    <string name="log_links">连接</string>
+    <string name="log_app">应用</string>
+    <string name="log_everyone">所有人</string>
+    <string name="log_general">也显示与成员无关的行</string>
+    <string name="log_filter">只显示包含以下内容的行</string>
+    <string name="log_empty">暂无内容</string>
+    <string name="log_file">日志文件：%1$s</string>
+    <string name="unit_min">分钟</string>
+    <string name="unit_s">秒</string>
     <string name="p2p_host_hint">此手机作为群组主机（服务器，192.168.49.1）</string>
     <string name="p2p_auto_hint">由系统协商角色</string>
     <string name="wd_band_24_hint">2.4 GHz：覆盖距离最远（默认）</string>

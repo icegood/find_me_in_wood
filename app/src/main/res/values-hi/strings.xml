@@ -196,6 +196,16 @@
     <string name="node_signal_past">पिछले %1$d मिनट: औसत %2$s, सबसे कम %3$s dBm</string>
     <string name="node_traffic">%1$d मिनट में संदेश: इस फ़ोन से %2$d, इस फ़ोन को %3$d</string>
     <string name="node_page_time">नोड की स्क्रीन पर हर पेज का समय</string>
+    <string name="logs">लॉग</string>
+    <string name="log_links">लिंक</string>
+    <string name="log_app">ऐप</string>
+    <string name="log_everyone">सभी</string>
+    <string name="log_general">बिना सदस्य वाली पंक्तियाँ भी</string>
+    <string name="log_filter">केवल इन शब्दों वाली पंक्तियाँ</string>
+    <string name="log_empty">अभी कोई पंक्ति नहीं</string>
+    <string name="log_file">लॉग फ़ाइल: %1$s</string>
+    <string name="unit_min">मिनट</string>
+    <string name="unit_s">से.</string>
     <string name="p2p_host_hint">यह फ़ोन समूह को होस्ट करता है (सर्वर, 192.168.49.1)</string>
     <string name="p2p_auto_hint">भूमिका सिस्टम तय करता है</string>
     <string name="wd_band_24_hint">2.4 GHz: सबसे अधिक दूरी (डिफ़ॉल्ट)</string>
