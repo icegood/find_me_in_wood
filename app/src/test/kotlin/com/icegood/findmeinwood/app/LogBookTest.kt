@@ -45,9 +45,9 @@ class LogBookTest {
         assertEquals(listOf("rx LORA from $ira"), shown(Kind.APP, pair))
         assertEquals(listOf("scan paused", "rx LORA from $ira"), shown(Kind.APP, pair.copy(general = true)))
 
-        LogBook.add(4, event("""{"ev":"snapshot","peers":[{"id":"$ira","via":"LORA"},{"id":"$oleh"}],"x":"#pair"}"""))
+        LogBook.add(4, event("""{"ev":"snapshot","peers":[{"id":"$ira","via":"LORA","distM":null,"x":"#pair"},{"id":"$oleh"}],"me":1}"""))
         LogBook.add(5, event("""{"ev":"peer_lost","peer":"$oleh","x":"#pair"}"""))
-        assertEquals(listOf("""snapshot peers=[{"id":"$ira","via":"LORA"}] x="""), LogBook.newest(Kind.LINKS, "#pair", pair).map { it.text.substringBefore("#") })
+        assertEquals(listOf("snapshot id=$ira via=LORA x="), LogBook.newest(Kind.LINKS, "#pair", pair).map { it.text.substringBefore("#") })
 
         fun node(member: String?, node: String, what: String, peer: String? = null) = LogBook.add(
             6,

@@ -48,7 +48,7 @@ internal object LogBook {
     fun newest(kind: Kind, filter: String = "", about: About? = null): List<Line> =
         lines.getValue(kind)
             .filter { about == null || concerns(kind, it, about) }
-            .map { l -> if (about != null && l.event?.get("peers") is JsonArray) l.copy(text = readable(only(l.event, about.id))) else l }
+            .map { l -> about?.let { ofMember(l, it.id) } ?: l }
             .filter { it.text.contains(filter.trim(), ignoreCase = true) }
             .asReversed()
 
@@ -61,12 +61,12 @@ internal object LogBook {
         return owner == null || owner == about.id
     }
 
-    /** A snapshot lists every member: keeps the one asked for. */
-    private fun only(event: JsonObject, id: String) = JsonObject(
-        event.mapValues { (k, v) ->
-            if (k == "peers" && v is JsonArray) JsonArray(v.filter { it is JsonObject && plain(it["id"]) == id }) else v
-        },
-    )
+    /** A snapshot lists every member: only what it says about [id]; null for any other line. */
+    private fun ofMember(line: Line, id: String): Line? {
+        val member = (line.event?.get("peers") as? JsonArray)
+            ?.firstOrNull { it is JsonObject && plain(it["id"]) == id } as? JsonObject ?: return null
+        return line.copy(text = readable(JsonObject(mapOf("ev" to JsonPrimitive("snapshot")) + member)))
+    }
 
     /** A link log event as people read it: "what key=value …", without its time and empty values. */
     fun readable(event: JsonObject): String {
