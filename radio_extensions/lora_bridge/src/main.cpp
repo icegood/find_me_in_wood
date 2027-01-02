@@ -33,7 +33,7 @@ constexpr int LORA_SF = 9;
 constexpr uint8_t WIFI_CHANNEL = 1;
 constexpr int WIFI_POWER_MAX_DBM = 18;  // + 2 dBi antenna = 20 dBm EIRP
 constexpr int LORA_POWER_MAX_DBM = 10;  // the band allows 10 mW ERP
-constexpr int FIRMWARE = 3;
+constexpr int FIRMWARE = 4;
 constexpr uint32_t LORA_PING_MS = 10000, LORA_LOST_MS = 45000;  // 4 pings missed
 constexpr uint32_t WIFI_PING_MS = 1000, WIFI_LOST_MS = 10000;
 constexpr uint32_t HEARTBEAT_MS = 10000;  // LoraTransport drops a node silent for 30 s
@@ -68,7 +68,7 @@ static volatile bool loraIrq;
 static QueueHandle_t phoneQ, airQ, controlQ;
 static NimBLECharacteristic *txChar;
 static volatile bool phoneOn;
-static volatile uint16_t phoneMtu = 23;
+static volatile uint16_t phoneMtu = 23, phoneConn;
 static TxSlot tx[4];
 static uint16_t nextId;
 static Reassembler joiner;
@@ -85,10 +85,12 @@ static Setting settings[] = {
     {"lora_power", "dBm", 2, LORA_POWER_MAX_DBM, LORA_POWER_DBM},
     {"wifi_power", "dBm", 2, WIFI_POWER_MAX_DBM, WIFI_POWER_MAX_DBM},
     {"window", "min", 1, Recent::MAX_MINUTES, 10},  // of the signal and traffic shown here and in the app
+    {"page_time", "s", 1, 60, 5},  // of a display page; last: hidden without a display
 };
-static Setting &loraPower = settings[0], &wifiPower = settings[1], &window = settings[2];
-static Control control(settings, 3, ring);
+static Setting &loraPower = settings[0], &wifiPower = settings[1], &window = settings[2], &pageTime = settings[3];
+static Control control(settings, 4, ring);
 static Recent recent;
+static PeerHistory history;  // filled only with a display to show it
 enum { LORA = 0, WIFI = 1 };
 struct ControlText { char text[64]; };
 
@@ -117,7 +119,11 @@ static bool due(uint32_t at) { return (int32_t)(millis() - at) >= 0; }
 
 // ---- phone (BLE) ----
 class ServerCb : public NimBLEServerCallbacks {
-  void onConnect(NimBLEServer *, NimBLEConnInfo &) override { phoneMtu = 23; phoneOn = true; }
+  void onConnect(NimBLEServer *, NimBLEConnInfo &info) override {
+    phoneMtu = 23;
+    phoneConn = info.getConnHandle();
+    phoneOn = true;
+  }
   void onDisconnect(NimBLEServer *, NimBLEConnInfo &, int) override {
     phoneOn = false;
     NimBLEDevice::startAdvertising();
@@ -218,7 +224,9 @@ static void sendStats(Control::Out out) {
     out(b);
   }
 }
+static void printPages();
 static void runControl(const char *text, Control::Out out) {
+  if (!usbPhone && out == answerUsb && !strcmp(text, "screen")) { printPages(); return; }
   if (!strcmp(text, "stats")) { sendStats(out); return; }
   const Setting *s = control.handle(text, millis(), out);
   if (!s) return;
@@ -249,6 +257,8 @@ static void onPacket(bool lora, const uint8_t *d, size_t n, int16_t rssi, int8_t
   const char *name = lora ? "LoRa" : "WiFi-LR";
   (lora ? loraRx : wifiRx)++;
   recent.heard(lora ? LORA : WIFI, rssi, millis());
+  Recent *past = oled ? history.of(src, millis()) : nullptr;
+  if (past) past->heard(lora ? LORA : WIFI, rssi, millis());
   bool found = false;
   Peer *p = (lora ? loraPeers : wifiPeers).heard(src, rssi, snr, millis(), found);
   if (found) {
@@ -258,7 +268,7 @@ static void onPacket(bool lora, const uint8_t *d, size_t n, int16_t rssi, int8_t
   if (d[1] == 'P') {
     Ping g;
     memcpy(&g, d, sizeof g);
-    if (p) p->hearsMe = g.heard == myId ? g.heardRssi : 0;
+    if (p) p->onPing(myId, g.heard, g.heardRssi);
     return;
   }
   size_t len;
@@ -271,12 +281,13 @@ static void onPacket(bool lora, const uint8_t *d, size_t n, int16_t rssi, int8_t
     say("TEST %s from %04X: id %u, %u bytes over %s, %d dBm\n", bad ? "BAD" : "OK", src, id, (unsigned)len, name, rssi);
   } else if (f) {
     say("[%.1f] frame from %04X, %u bytes, completed by %s\n", millis() / 1000.0, src, (unsigned)len, name);
+    if (past) past->out(millis());
     deliver(f, len);
   }
 }
 
-static Ping makePing(const Peers &peers, uint16_t seq) {
-  const Peer *b = peers.best();
+static Ping makePing(Peers &peers, uint16_t seq) {
+  const Peer *b = peers.nextNamed();
   return Ping{'F', 'P', myId, seq, b ? b->id : (uint16_t)0, b ? b->rssi : (int16_t)0};
 }
 
@@ -504,6 +515,72 @@ static String describe(const Peers &peers, bool ok) {
   return s;
 }
 
+// The display turns a page every pageTime, its numbers are fresh every second: this node and its phone, then a page per node heard.
+constexpr int PAGE_LINES = 6;
+static int countPeers(const Peers &peers) {
+  int n = 0;
+  for (auto &x : peers.p) n += x.present;
+  return n;
+}
+static void ownPage(String *l) {
+  uint32_t s = millis() / 1000, in, sent;
+  l[0] = "FMIW-" + String(idText) + "  up " + (s < 3600 ? String(s / 60) + " min" : String(s / 3600) + " h " + String(s / 60 % 60));
+  int8_t dbm = 0;
+  if (usbPhone) l[1] = "phone on USB";
+  else if (!phoneOn) l[1] = "no phone";
+  else l[1] = ble_gap_conn_rssi(phoneConn, &dbm) == 0 && dbm < 0 ? "phone ON  " + String(dbm) + " dBm" : String("phone ON");
+  auto air = [](const char *name, bool ok, const Setting &power, const Peers &peers) {
+    return String(name) + (ok ? " " + String(power.value) + " dBm, nodes: " + String(countPeers(peers)) : String(" RADIO ERROR"));
+  };
+  l[2] = air("LoRa", loraOk, loraPower, loraPeers);
+  l[3] = air("WiFi", wifiOk, wifiPower, wifiPeers);
+  recent.traffic(window.value, millis(), in, sent);
+  l[4] = String(window.value) + " min: in " + String(in) + "  out " + String(sent);
+  l[5] = "firmware " + String(FIRMWARE);
+}
+static void peerPage(const PeerHistory::Entry &e, int number, String *l) {
+  char id[5];
+  snprintf(id, sizeof id, "%04X", e.id);
+  uint32_t none, frames;
+  e.recent.traffic(window.value, millis(), none, frames);
+  // One node may be in reach of Wi-Fi, the next one of LoRa only.
+  bool lora = loraPeers.find(e.id), wifi = wifiPeers.find(e.id);
+  l[0] = "#" + String(number) + "  " + id + "  " + (lora && wifi ? "LoRa+WiFi" : lora ? "LoRa" : wifi ? "WiFi" : "lost");
+  auto radioLines = [&](const char *name, int radio, const Peers &peers, String *at) {
+    const Peer *p = peers.find(e.id);
+    Recent::Signal s = e.recent.signal(radio, window.value, millis());
+    // I hear it / it hears me
+    at[0] = String(name) + (p ? " " + String(p->rssi) + " / " + (p->hearsMe ? String(p->hearsMe) : String("-")) : String(" not heard"));
+    at[1] = s.n ? "   avg " + String(s.avg) + "  min " + String(s.min) : String("   -");
+  };
+  radioLines("LoRa", LORA, loraPeers, l + 1);
+  radioLines("WiFi", WIFI, wifiPeers, l + 3);
+  l[5] = String(window.value) + " min: " + String(frames) + " msgs from it";
+}
+// False: no such page. Page 0 always exists.
+static bool makePage(int n, String *l) {
+  if (n == 0) { ownPage(l); return true; }
+  const PeerHistory::Entry *e = history.shown(n - 1, window.value, millis());
+  if (e) peerPage(*e, n, l);
+  return e;
+}
+static void showPage() {
+  static int n = 0;
+  static uint32_t since = 0;
+  String l[PAGE_LINES];
+  if (millis() - since >= (uint32_t)pageTime.value * 1000) { n++; since = millis(); }
+  if (!makePage(n, l)) makePage(n = 0, l);
+  oled->clear();
+  for (int i = 0; i < PAGE_LINES; i++) oled->drawString(0, i * 10 + (i == PAGE_LINES - 1), l[i]);
+  oled->display();
+}
+// "screen" on a terminal: what the display shows, and the widest line (128 fit).
+static void printPages() {
+  String l[PAGE_LINES];
+  for (int n = 0; makePage(n, l); n++)
+    for (int i = 0; i < PAGE_LINES; i++) say("screen %d |%s| %d\n", n + 1, l[i].c_str(), oled ? oled->getStringWidth(l[i]) : 0);
+}
+
 static void checkLost() {
   auto lost = [](const Peer *p, const char *name) {
     say("[%.1f] --- LOST %04X over %s, last %d dBm\n", millis() / 1000.0, p->id, name, p->rssi);
@@ -534,20 +611,7 @@ static void status() {
   }
   if (oled && due(showNext)) {
     showNext = millis() + 1000;
-    oled->clear();
-    oled->drawString(0, 0, "FMIW-" + String(myId, HEX) + (phoneOn ? "  phone ON" : "  no phone"));
-    auto past = [](int radio) {
-      Recent::Signal s = recent.signal(radio, window.value, millis());
-      return s.n ? "  avg " + String(s.avg) + "  min " + String(s.min) : String("  nothing heard");
-    };
-    uint32_t in, sent;
-    recent.traffic(window.value, millis(), in, sent);
-    oled->drawString(0, 10, "LoRa " + describe(loraPeers, loraOk));
-    oled->drawString(0, 20, past(LORA));
-    oled->drawString(0, 30, "WiFi " + describe(wifiPeers, wifiOk));
-    oled->drawString(0, 40, past(WIFI));
-    oled->drawString(0, 51, String(window.value) + " min: in " + String(in) + "  out " + String(sent));
-    oled->display();
+    showPage();
   }
 }
 
@@ -582,6 +646,7 @@ void setup() {
       oled->setFont(ArialMT_Plain_10);
     }
   }
+  if (!oled) control.hideLast();
   loraOk = startLora();
   startBle();
   wifiOk = startWifi();

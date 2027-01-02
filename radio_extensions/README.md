@@ -20,8 +20,14 @@ DevKit + Ra-02); pins are chosen at boot by chip model. Boards: the `device-*` s
   Espressif Long Range 250 kbit/s, channel 1. The same on every node.
 - Power is a setting, kept in flash: LoRa 2-10 dBm (first value `LORA_POWER_DBM` in `platformio.ini`),
   Wi-Fi 2-18 dBm. Change it in the app (Settings -> LoRa node) or over USB.
-- The OLED (LILYGO) and the same place in the app show the signal now / how the other node hears us, its
-  average and lowest, and the frames in/out of the last `window` minutes (a setting, 10 at first).
+- The same place in the app shows the signal now / how the other node hears us, its average and lowest, and
+  the frames in/out of the last `window` minutes (a setting, 10 at first).
+- The OLED (LILYGO) turns a page every `page_time` seconds (a setting, 1-60, 5 at first): 1 = this node (phone and its signal, power, nodes heard, frames
+  in/out), then one page per node heard within the window (up to 5): which radio reaches it (LoRa, WiFi, both
+  or lost), signal now / how it hears us, average and lowest per radio. `screen` in a USB terminal prints
+  the pages.
+- A ping names one node its sender hears, each in turn, so with several nodes around every one learns how it
+  is heard.
 
 ## Control channel
 

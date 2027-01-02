@@ -1046,6 +1046,7 @@ class MainActivity : ComponentActivity() {
             "lora_power" -> stringResource(R.string.node_lora_power)
             "wifi_power" -> stringResource(R.string.node_wifi_power)
             "window" -> stringResource(R.string.node_window)
+            "page_time" -> stringResource(R.string.node_page_time)
             else -> s.key // a newer node's setting this app has no text for
         }
         Text("$name: ${Math.round(value)} ${s.unit}", style = MaterialTheme.typography.bodyMedium)

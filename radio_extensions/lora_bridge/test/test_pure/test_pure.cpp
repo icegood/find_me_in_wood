@@ -157,6 +157,47 @@ void recent_counts_only_the_window() {
   TEST_ASSERT_EQUAL(3, r.signal(0, 60, 60 * MIN).n);
 }
 
+void peers_are_named_in_turn() {
+  Peers t;
+  bool found;
+  TEST_ASSERT_NULL(t.nextNamed());
+  t.heard(0xA, -50, 0, 0, found);
+  TEST_ASSERT_EQUAL(0xA, t.nextNamed()->id);
+  TEST_ASSERT_EQUAL(0xA, t.nextNamed()->id);
+  t.heard(0xB, -90, 0, 0, found);
+  TEST_ASSERT_EQUAL(0xB, t.nextNamed()->id);
+  TEST_ASSERT_EQUAL(0xA, t.nextNamed()->id);
+  TEST_ASSERT_EQUAL(-90, t.find(0xB)->rssi);
+  TEST_ASSERT_NULL(t.find(0xC));
+  Peer p = {};
+  p.onPing(1, 1, -60);
+  for (int i = 0; i < 7; i++) p.onPing(1, 2, -40);  // it names others, too
+  TEST_ASSERT_EQUAL(-60, p.hearsMe);
+  p.onPing(1, 2, -40);
+  TEST_ASSERT_EQUAL(0, p.hearsMe);                  // but never me any more
+  p.onPing(1, 1, -61);
+  p.onPing(1, 0, 0);                                // it hears nobody
+  TEST_ASSERT_EQUAL(0, p.hearsMe);
+}
+
+void history_keeps_each_node_apart() {
+  PeerHistory h;
+  const uint32_t MIN = 60000;
+  h.of(0xA, 0)->heard(0, -50, 0);
+  h.of(0xB, 1000)->heard(0, -80, 1000);
+  h.of(0xA, 2000)->heard(0, -60, 2000);
+  TEST_ASSERT_EQUAL(0xA, h.shown(0, 10, 3000)->id);  // in the order they appeared
+  TEST_ASSERT_EQUAL(-55, h.shown(0, 10, 3000)->recent.signal(0, 10, 3000).avg);
+  TEST_ASSERT_EQUAL(-80, h.shown(1, 10, 3000)->recent.signal(0, 10, 3000).min);
+  TEST_ASSERT_NULL(h.shown(2, 10, 3000));
+  h.of(0xB, 9 * MIN);
+  TEST_ASSERT_EQUAL(0xB, h.shown(0, 5, 9 * MIN)->id);  // 0xA is silent for too long
+  TEST_ASSERT_NULL(h.shown(1, 5, 9 * MIN));
+  for (uint16_t id = 1; id < PeerHistory::N; id++) h.of(id, 10 * MIN + id);  // one too many: 0xA gives way
+  TEST_ASSERT_NULL(h.shown(PeerHistory::N, 60, 11 * MIN));
+  for (size_t i = 0; i < PeerHistory::N; i++) TEST_ASSERT_NOT_EQUAL(0xA, h.shown(i, 60, 11 * MIN)->id);
+}
+
 void channel_waits_for_others_and_stays_quiet_after_own() {
   ChannelAccess c;
   TEST_ASSERT_TRUE(c.mayStart(false, 0));
@@ -189,6 +230,8 @@ int main() {
   RUN_TEST(control_describes_and_changes_settings);
   RUN_TEST(log_is_read_in_pieces_and_restarts_after_a_reboot);
   RUN_TEST(recent_counts_only_the_window);
+  RUN_TEST(peers_are_named_in_turn);
+  RUN_TEST(history_keeps_each_node_apart);
   RUN_TEST(channel_waits_for_others_and_stays_quiet_after_own);
   RUN_TEST(duty_is_ten_percent);
   return UNITY_END();

@@ -192,6 +192,7 @@ node_window=Statistikos laikotarpis
 node_signal_now=%1$s: %2$s dBm, kitas mazgas mus girdi %3$s dBm lygiu
 node_signal_past=paskutinės %1$d min.: vidurkis %2$s, silpniausias %3$s dBm
 node_traffic=Žinutės per %1$d min.: %2$d iš šio telefono, %3$d į jį
+node_page_time=Puslapio rodymo laikas mazgo ekrane
 p2p_host_hint=šis telefonas yra grupės šeimininkas (serveris, 192.168.49.1)
 p2p_auto_hint=vaidmenį nustato sistema
 wd_band_24_hint=2,4 GHz: didžiausias nuotolis (numatytasis)

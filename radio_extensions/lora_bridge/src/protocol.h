@@ -10,6 +10,7 @@
 //   ping: 'F' 'P' | src u16 | seq u16 | heard u16 | heardRssi i16
 // Parts heard on either radio complete the same frame; a finished frame is delivered once.
 #pragma once
+#include <new>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -121,7 +122,16 @@ class Reassembler {
 };
 
 // Who is heard, one table per radio: unknown -> found (any packet) -> lost (silent) -> found...
-struct Peer { uint16_t id; bool present; uint32_t last; int16_t rssi; int8_t snr; int16_t hearsMe; };
+struct Peer {
+  uint16_t id; bool present; uint32_t last; int16_t rssi; int8_t snr;
+  int16_t hearsMe;   // dBm, 0 = unknown
+  uint8_t unnamed;   // its pings in a row that named another node
+  // A ping names one node its sender hears, each in turn: not being named a few times means nothing yet.
+  void onPing(uint16_t myId, uint16_t heard, int16_t heardRssi) {
+    if (heard == myId) { hearsMe = heardRssi; unnamed = 0; }
+    else if (!heard || ++unnamed >= 8) { hearsMe = 0; unnamed = 0; }
+  }
+};
 class Peers {
  public:
   static constexpr size_t N = 8;
@@ -143,11 +153,26 @@ class Peers {
     for (auto &x : p) if (x.present && now - x.last > silentMs) { x.present = false; x.hearsMe = 0; return &x; }
     return nullptr;
   }
+  // The node to name in the next ping: every present one in turn.
+  const Peer *nextNamed() {
+    for (size_t i = 1; i <= N; i++) {
+      size_t k = (named_ + i) % N;
+      if (p[k].present) { named_ = k; return &p[k]; }
+    }
+    return nullptr;
+  }
+  const Peer *find(uint16_t id) const {
+    for (auto &x : p) if (x.present && x.id == id) return &x;
+    return nullptr;
+  }
   const Peer *best() const {
     const Peer *b = nullptr;
     for (auto &x : p) if (x.present && (!b || x.rssi > b->rssi)) b = &x;
     return b;
   }
+
+ private:
+  size_t named_ = N - 1;
 };
 
 // When a node may start a LoRa packet: free -> (busy heard) waiting -> free; sent -> quiet -> free.
@@ -241,6 +266,35 @@ class Recent {
   }
 };
 
+// Recent per node, for the display: in the order the nodes appeared. A new node takes the place of the
+// one silent for longest. Recent's "out" counts here the frames that came from that node.
+class PeerHistory {
+ public:
+  static constexpr size_t N = 5;
+  struct Entry { uint16_t id; uint32_t last; Recent recent; };
+  ~PeerHistory() { for (Entry *e : e_) delete e; }
+  Recent *of(uint16_t id, uint32_t nowMs) {
+    Entry **slot = nullptr;
+    for (Entry *&e : e_) {
+      if (e && e->id == id) { e->last = nowMs; return &e->recent; }
+      if (!slot || (*slot && (!e || (int32_t)(e->last - (*slot)->last) < 0))) slot = &e;
+    }
+    if (!*slot) *slot = new (std::nothrow) Entry;  // on the heap: static memory is full
+    if (!*slot) return nullptr;
+    **slot = Entry{id, nowMs, Recent()};
+    return &(*slot)->recent;
+  }
+  // The i-th node heard within the last minutes; null = no more.
+  const Entry *shown(size_t i, int minutes, uint32_t nowMs) const {
+    for (const Entry *e : e_)
+      if (e && nowMs - e->last < (uint32_t)minutes * 60000 && i-- == 0) return e;
+    return nullptr;
+  }
+
+ private:
+  Entry *e_[N] = {};
+};
+
 // The last log lines, kept for the phone: each has a number, so a phone asks only for what it has not read.
 class LogRing {
  public:
@@ -282,6 +336,7 @@ class Control {
   static constexpr int LINES_PER_ANSWER = 16;
   using Out = void (*)(const char *text);
   Control(Setting *s, size_t n, LogRing &log) : s_(s), n_(n), log_(log) {}
+  void hideLast() { n_--; }  // a setting this board has no use for
   void begin(const char *id, int firmware, uint32_t boot) { id_ = id; fw_ = firmware; boot_ = boot; }
 
   // Returns the setting that was changed, for the caller to apply and store; nullptr when none was.

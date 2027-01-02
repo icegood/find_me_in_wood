@@ -195,6 +195,7 @@
     <string name="node_signal_now">%1$s: %2$s dBm، گرهٔ دیگر ما را با %3$s dBm می‌شنود</string>
     <string name="node_signal_past">%1$d دقیقهٔ اخیر: میانگین %2$s، کمترین %3$s dBm</string>
     <string name="node_traffic">پیام‌ها در %1$d دقیقه: %2$d از این گوشی، %3$d به آن</string>
+    <string name="node_page_time">زمان نمایش هر صفحه روی نمایشگر گره</string>
     <string name="p2p_host_hint">این تلفن میزبان گروه است (سرور، 192.168.49.1)</string>
     <string name="p2p_auto_hint">نقش را سیستم تعیین می‌کند</string>
     <string name="wd_band_24_hint">۲٫۴ گیگاهرتز: بیشترین برد (پیش‌فرض)</string>

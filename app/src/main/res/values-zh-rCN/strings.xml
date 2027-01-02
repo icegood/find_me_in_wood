@@ -195,6 +195,7 @@
     <string name="node_signal_now">%1$s：%2$s dBm，对方节点收到我们的信号为 %3$s dBm</string>
     <string name="node_signal_past">最近 %1$d 分钟：平均 %2$s，最低 %3$s dBm</string>
     <string name="node_traffic">%1$d 分钟内的消息：本机发出 %2$d，本机收到 %3$d</string>
+    <string name="node_page_time">节点屏幕每页显示时间</string>
     <string name="p2p_host_hint">此手机作为群组主机（服务器，192.168.49.1）</string>
     <string name="p2p_auto_hint">由系统协商角色</string>
     <string name="wd_band_24_hint">2.4 GHz：覆盖距离最远（默认）</string>

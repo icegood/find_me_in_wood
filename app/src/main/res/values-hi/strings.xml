@@ -195,6 +195,7 @@
     <string name="node_signal_now">%1$s: %2$s dBm, दूसरा नोड हमें %3$s dBm पर सुनता है</string>
     <string name="node_signal_past">पिछले %1$d मिनट: औसत %2$s, सबसे कम %3$s dBm</string>
     <string name="node_traffic">%1$d मिनट में संदेश: इस फ़ोन से %2$d, इस फ़ोन को %3$d</string>
+    <string name="node_page_time">नोड की स्क्रीन पर हर पेज का समय</string>
     <string name="p2p_host_hint">यह फ़ोन समूह को होस्ट करता है (सर्वर, 192.168.49.1)</string>
     <string name="p2p_auto_hint">भूमिका सिस्टम तय करता है</string>
     <string name="wd_band_24_hint">2.4 GHz: सबसे अधिक दूरी (डिफ़ॉल्ट)</string>
